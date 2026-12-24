@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-24.9"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title>
+<html lang="ru" data-version="2026-12-24.10"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#5d687a;--line:#d8deea;--blue:#245edb;--red:#b42318;--green:#087443}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}header{background:#142748;color:white;padding:16px max(16px,calc((100vw - 980px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}header h1{font-size:20px;margin:0}header p{font-size:12px;margin:4px 0 0;color:#d7e3f7}main{max-width:980px;margin:18px auto;padding:0 14px;display:grid;gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 10px #1720330a}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.split{display:flex;justify-content:space-between;gap:10px;align-items:center}.muted{color:var(--muted);font-size:13px}.status{font-weight:700}.good{color:var(--green)}.bad{color:var(--red)}button{border:0;border-radius:8px;background:var(--blue);color:white;padding:10px 13px;font-weight:650;cursor:pointer}button.secondary{background:#526074}button.danger{background:#a52b2b}button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}button.mode-active{background:#087443;box-shadow:0 0 0 3px #08744333}button.secondary.mode-active{background:#9a6700}button.danger.mode-active{background:#8f1d1d}button.mode-pending{background:#8a5a00;box-shadow:0 0 0 3px #8a5a0033}button:active{transform:translateY(1px)}button:disabled{opacity:.7;cursor:wait}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);color:var(--ink);font:inherit}textarea{min-height:96px;resize:vertical}.field{display:grid;gap:5px;min-width:180px;flex:1}.task{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}.task h3{font-size:15px;margin:0 0 6px}.task pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#77809114;padding:10px;border-radius:8px;max-height:260px;overflow:auto;font-size:12px}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#75839a22;font-size:12px}.hide{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:650px){main{margin:10px auto}.grid{grid-template-columns:1fr}.card{padding:13px}header{padding:14px}header h1{font-size:18px}.split{align-items:flex-start;flex-direction:column}}
 
@@ -47,7 +47,7 @@ header p{display:none}
 <div class="statebar" id="stateBar"><span class="dot"></span><span id="stateText">Проверка подключения…</span></div>
 <section id="pairCard" class="card"><h2>Подключить компьютер</h2><p class="muted">На компьютере откройте программу и нажмите «Код веб-пульта». Введите здесь показанные две цифры, затем подтвердите подключение в окне программы.</p><div class="row"><div class="field"><label for="pairCode">Код с компьютера</label><input id="pairCode" type="text" inputmode="numeric" pattern="[0-9]{2}" autocomplete="one-time-code" maxlength="2" placeholder="00"></div><button id="pairBtn">Подключить</button></div><p id="pairError" class="bad"></p></section>
 <section id="panel" class="hide">
-<div class="card tab-both"><h2>Голос</h2><div id="voiceBox" class="row"><button id="voiceToggle" class="ghost" aria-pressed="false">🔊 Голосовые уведомления: выкл</button><button id="micBtn" class="secondary" aria-pressed="false">🎙 Голосовые команды</button><button id="speakCurrentBtn" class="ghost">Озвучить текущее действие</button><span id="voiceStatus" class="muted">Голос: выключен</span></div><div id="voiceLog" class="muted" aria-live="polite">Последние фразы: пока пусто · версия страницы 2026-12-24.9</div></div>
+<div class="card tab-both"><h2>Голос</h2><div id="voiceBox" class="row"><button id="voiceToggle" class="ghost" aria-pressed="false">🔊 Голосовые уведомления: выкл</button><button id="micBtn" class="secondary" aria-pressed="false">🎙 Голосовые команды</button><button id="speakCurrentBtn" class="ghost">Озвучить текущее действие</button><span id="voiceStatus" class="muted">Голос: выключен</span></div><div id="voiceLog" class="muted" aria-live="polite">Последние фразы: пока пусто · версия страницы 2026-12-24.10</div></div>
 <div class="card tab-pc"><div class="split"><div><h2>Состояние компьютера</h2><div id="conn" class="status">Проверка подключения…</div><div id="mode" class="muted"></div><div id="controlMsg" class="status" aria-live="polite">Готово.</div></div><div class="row"><button id="listenBtn" aria-pressed="false">Выполнять подтверждённые действия</button><button id="pauseBtn" class="secondary" aria-pressed="false">Пауза</button><button id="stopBtn" class="danger" aria-pressed="false">Остановить</button><button id="runLastBuildBtn" class="secondary">▶ Запустить последнюю сборку</button></div></div><p class="muted">Сначала подтвердите конкретное действие в списке ниже. Эта кнопка только разрешает компьютеру получать уже подтверждённые действия.</p></div>
 <div class="card tab-pc" id="pcFunctions"><h2>Функции компьютера</h2>
 <div class="row" style="align-items:flex-end"><div style="flex:1"><div class="lvl" id="sndLevel">—</div><div class="bar"><i id="sndBar" style="width:0%"></i></div></div></div>
@@ -60,9 +60,14 @@ header p{display:none}
 <div class="row"><button type="button" id="streamToggle">Трансляция экрана — включить</button><button type="button" id="frameRefresh" class="hide">Обновить кадр</button></div>
 <div class="hide" id="screenBox" style="margin-top:8px"><img id="screenImg" alt="Снимок экрана" style="width:100%;border:3px inset #808080;background:#ffffff"><p class="muted" id="screenMsg"></p></div>
 <div class="hide" id="winBox" style="margin-top:8px"><p class="muted" id="winMsg"></p><div id="winItems"></div></div>
-<div class="row"><button type="button" disabled>Запустить программу <span class="soon">в работе</span></button><button type="button" disabled>Закрыть программу <span class="soon">в работе</span></button></div>
-<div class="row"><button type="button" disabled>Открыть файл <span class="soon">в работе</span></button><button type="button" disabled>Сообщение на экран <span class="soon">в работе</span></button></div>
-<div class="row"><button type="button" disabled>Текст с ПК <span class="soon">в работе</span></button><button type="button" disabled>Текст на ПК <span class="soon">в работе</span></button></div>
+<div class="field"><label for="appName">Какая программа?</label><select id="appName"><option value="notepad">Блокнот</option><option value="calc">Калькулятор</option><option value="mspaint">Paint</option><option value="explorer">Проводник</option><option value="write">WordPad</option><option value="chrome">Chrome</option><option value="telegram">Telegram</option><option value="word">Word</option><option value="excel">Excel</option></select></div>
+<div class="row"><button type="button" id="appStartBtn">Запустить программу</button><button type="button" id="appCloseBtn">Закрыть программу</button><button type="button" disabled>Открыть файл <span class="soon">в работе</span></button></div>
+<div class="hide" id="textFromPcBox" style="margin-top:8px"><label for="textFromPc">Текст из буфера обмена ПК</label><textarea id="textFromPc" readonly placeholder="Здесь появится текст с компьютера"></textarea><button type="button" id="textCopyBtn" class="ghost">Скопировать в телефон</button></div>
+<div class="field" style="margin-top:8px"><label for="textToPc">Текст на ПК (в буфер обмена компьютера)</label><textarea id="textToPc" placeholder="Например: адрес, номер заказа или длинная ссылка"></textarea></div>
+<div class="row"><button type="button" id="textGetBtn">Текст с ПК</button><button type="button" id="textSetBtn">Текст на ПК</button></div>
+<div class="field" style="margin-top:8px"><label for="msgText">Сообщение на экран компьютера</label><input id="msgText" placeholder="Например: Позвони маме"></div>
+<div class="row"><button type="button" id="msgShowBtn">Сообщение на экран</button><span id="pcMsg" class="muted"></span></div>
+<p class="muted">Голосом: «запусти блокнот», «закрой хром», «текст с ПК», «покажи сообщение позвони маме». Запуск разрешён только для программ из списка.</p>
 <div class="row"><button type="button" disabled>Копировать файл с ПК на телефон <span class="soon">в работе</span></button></div>
 <div class="row"><button type="button" disabled>Печать документа <span class="soon">в работе</span></button></div>
 <div class="row"><button type="button" disabled>Заблокировать компьютер <span class="soon">в работе</span></button></div>
@@ -91,8 +96,8 @@ function showError(text){$('pairError').textContent=text||''}
 $('pairBtn').onclick=async()=>{showError('');const code=$('pairCode').value.trim();if(!/^[0-9]{2}$/.test(code)){showError('Введите ровно две цифры.');return}try{const x=await api('pair_exchange',{code});showError('Запрос отправлен. Подтвердите подключение в окне программы на компьютере…');const until=Date.now()+110000;while(Date.now()<until){await new Promise(r=>setTimeout(r,1500));const p=await api('pair_poll',{request_id:x.request_id,candidate_token:x.token});if(p.approved){token=p.token;device=p.device_id;sessionStorage.setItem('aw_token',token);sessionStorage.setItem('aw_device',device);$('pairCode').value='';showError('');setPaired(true);await refresh();return}}showError('Время ожидания истекло. Запустите сопряжение заново на ПК.')}catch(e){showError(e.message)}};
 function safeText(v){return v==null?'':String(v)}
 function taskLabel(t){return ({needs_input:'Нужно подтвердить',queued:'Ожидает выполнения',approved:'Подтверждено',running:'Выполняется',completed:'Готово',failed:'Не выполнено',rejected:'Отклонено'})[t]||'Состояние: '+safeText(t)}
-function taskTitle(t){return ({create_text_file:'Создать текстовый файл',inspect_zip_artifact:'Проверить ZIP-архив',extract_zip_artifact:'Распаковать ZIP-архив',build_app:'Собрать программу',list_files:'Показать список файлов',read_text_file:'Прочитать текстовый файл',open_text_file:'Открыть текстовый файл',syntax_check:'Проверить файл программы',python_smoke:'Безопасная проверка',stage_build:'Распаковать сборку',install_build:'Распаковать и запустить сборку',run_build:'Собрать сборку и запустить'})[t.task_type]||'Действие'}
-function taskDescription(t){const p=t.payload||{};if(t.task_type==='stage_build')return 'Распаковать проверенный архив сборки в новую папку builds внутри D:/AI-Work. Программа не запускается — можно спокойно посмотреть файлы.';if(t.task_type==='install_build')return 'Распаковать проверенный архив сборки в новую папку builds внутри D:/AI-Work и сразу запустить EXE. Старая сборка остаётся на месте.';if(t.task_type==='run_build')return 'Запустить уже распакованную сборку из папки builds (по умолчанию — самую свежую).';if(t.task_type==='create_text_file')return 'Создать файл «'+safeText(p.filename)+'» в папке D:\\AI-Work\\inbox.\n\nТекст:\n'+safeText(p.preview!==undefined?p.preview:p.content);if(t.task_type==='build_app')return 'Собрать программу в отдельной папке. Имеющаяся сборка останется без изменений.';if(t.task_type==='inspect_zip_artifact')return 'Проверить архив «'+safeText(p.file_name)+'» ('+safeText(p.byte_size)+' байт). Показать содержимое; ничего не распаковывать и не запускать.';if(t.task_type==='extract_zip_artifact')return 'Распаковать ранее проверенный архив в отдельную новую папку внутри D:\\AI-Work\\jobs. Существующие файлы не объединяются и не заменяются.';return 'Выполнить выбранное безопасное действие.'}
+function taskTitle(t){return ({create_text_file:'Создать текстовый файл',inspect_zip_artifact:'Проверить ZIP-архив',extract_zip_artifact:'Распаковать ZIP-архив',build_app:'Собрать программу',list_files:'Показать список файлов',read_text_file:'Прочитать текстовый файл',open_text_file:'Открыть текстовый файл',syntax_check:'Проверить файл программы',python_smoke:'Безопасная проверка',stage_build:'Распаковать сборку',install_build:'Распаковать и запустить сборку',run_build:'Собрать сборку и запустить',app_start:'Запустить программу',app_close:'Закрыть программу',text_get:'Текст с ПК',text_set:'Текст на ПК',message_show:'Сообщение на экран'})[t.task_type]||'Действие'}
+function taskDescription(t){const p=t.payload||{};if(t.task_type==='stage_build')return 'Распаковать проверенный архив сборки в новую папку builds внутри D:/AI-Work. Программа не запускается — можно спокойно посмотреть файлы.';if(t.task_type==='install_build')return 'Распаковать проверенный архив сборки в новую папку builds внутри D:/AI-Work и сразу запустить EXE. Старая сборка остаётся на месте.';if(t.task_type==='run_build')return 'Запустить уже распакованную сборку из папки builds (по умолчанию — самую свежую).';if(t.task_type==='create_text_file')return 'Создать файл «'+safeText(p.filename)+'» в папке D:\\AI-Work\\inbox.\n\nТекст:\n'+safeText(p.preview!==undefined?p.preview:p.content);if(t.task_type==='build_app')return 'Собрать программу в отдельной папке. Имеющаяся сборка останется без изменений.';if(t.task_type==='app_start')return 'Запустить на компьютере программу «'+safeText(p.title||p.name)+'». Запуск разрешён только для программ из списка пульта.';if(t.task_type==='app_close')return 'Послать программе «'+safeText(p.title||p.name)+'» команду закрытия, как нажатие крестика. Ничего не удаляется.';if(t.task_type==='text_get')return 'Прочитать буфер обмена компьютера и показать текст на пульте. Длиннее 8000 знаков — обрежется.';if(t.task_type==='text_set')return 'Положить текст с пульта в буфер обмена компьютера. Программа сверит буфер после записи.\n\nТекст:\n'+safeText(p.text);if(t.task_type==='message_show')return 'Показать на экране компьютера окно с сообщением: «'+safeText(p.text)+'».';if(t.task_type==='inspect_zip_artifact')return 'Проверить архив «'+safeText(p.file_name)+'» ('+safeText(p.byte_size)+' байт). Показать содержимое; ничего не распаковывать и не запускать.';if(t.task_type==='extract_zip_artifact')return 'Распаковать ранее проверенный архив в отдельную новую папку внутри D:\\AI-Work\\jobs. Существующие файлы не объединяются и не заменяются.';return 'Выполнить выбранное безопасное действие.'}
 
 let draftSteps=[];
 function renderDraftSteps(){const root=$('draftSteps');root.replaceChildren();draftSteps.forEach((s,i)=>{const row=document.createElement('article');row.className='task';const text=document.createElement('div');text.textContent=(i+1)+'. '+s.label+' ['+s.step_type+']';row.appendChild(text);const b=document.createElement('button');b.textContent='Убрать';b.className='ghost';b.onclick=()=>{draftSteps.splice(i,1);renderDraftSteps()};row.appendChild(b);root.appendChild(row)})}
@@ -289,7 +294,7 @@ function isOwnPhrase(s){
     return heard.length>2?share>=0.7:share===1&&p.words.length===2;
   });
 }
-const PAGE_VERSION='2026-12-24.9';
+const PAGE_VERSION='2026-12-24.10';
 let soundTimer=0,soundBusy=false,soundLevel=null,soundMuted=false;
 // Задания, которые пульт создал сам: о них говорит свой блок, а не общие фразы уведомлений.
 const quietTaskIds=new Set();
@@ -509,6 +514,10 @@ if(s.includes('снимок')||s.includes('скрин')||s.includes('что на
 if(s.includes('окн')&&(s.includes('какие')||s.includes('открыт')||s.includes('список'))){windowsDo();return;}
 if(s.includes('трансляц')){streamOn=!streamOn;paintStream();if(streamOn)shotDo('frame');else speakForce('Трансляция экрана выключена.');return;}
 if(s.includes('обнови кадр')||s.includes('новый кадр')){shotDo('frame');return;}
+if(/^(запусти|открой|включи)/.test(s)&&!/сборк/.test(s)){const key=pcProgramFromSpeech(s);if(key){if($('appName'))$('appName').value=key;const t=PROGRAM_TITLES[key];pcRun('Запускаю '+t,async()=>{const r=await pcTask('app',{kind:'start',name:key});pcSay(r.message||('Запустил '+t),true);await refresh();});return;}}
+if(/^закрой/.test(s)&&!/сборк/.test(s)){const key=pcProgramFromSpeech(s);if(key){const t=PROGRAM_TITLES[key];pcRun('Закрываю '+t,async()=>{const r=await pcTask('app',{kind:'close',name:key});pcSay(r.message||('Закрываю '+t),true);await refresh();});return;}}
+if(s.includes('текст')&&(s.includes('с пк')||s.includes('с компьютера')||s.includes('с компа'))){$('textGetBtn').onclick();return;}
+if(s.includes('сообщени')&&!/текст/.test(s)){const text=s.replace(/^.*?сообщени[еяю]\s*/,'').replace(/^на экране?\s*/,'').trim();if(!text){pcSay('Скажите так: покажи сообщение позвони маме.',true);return;}if($('msgText'))$('msgText').value=text;pcRun('Показываю сообщение на ПК',async()=>{const r=await pcTask('message',{text});pcSay(r.message||'Сообщение показано',true);await refresh();});return;}
 if(s.includes('собер')||s.includes('собрат')||s.includes('сборку собрат')){armBuildAction('run');return;}
 if(/расп[ао]к/.test(s)&&/запуст|запуск/.test(s)){armBuildAction('install');return;}
 if(/расп[ао]к/.test(s)){armBuildAction('stage');return;}
@@ -521,8 +530,71 @@ if(s.includes('пауз')||s.includes('приостанов')){control('paused',
 if(s.includes('обнов')){refresh();speakForce('Обновляю список.');return;}
 if(s.includes('останов')){control('stopped','Остановлено.');return;}
 voiceNote('Команда не распознана: '+s);voiceLog('miss',s);}
+function pcProgramFromSpeech(s){
+  const map=[['блокнот','notepad'],['нотепад','notepad'],['калькулятор','calc'],['калькул','calc'],['пейнт','mspaint'],['паинт','mspaint'],['paint','mspaint'],
+    ['проводник','explorer'],['проводн','explorer'],['вордпад','write'],['wordpad','write'],['chrome','chrome'],['хром','chrome'],['телеграм','telegram'],['телега','telegram'],
+    ['word','word'],['ворд','word'],['excel','excel'],['эксель','excel']];
+  for(const pair of map){if(s.includes(pair[0]))return pair[1];}
+  return null;
+}
 function startMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){voiceNote('Голосовые команды недоступны в этом браузере',true);return;}if(!voiceOn){voiceOn=true;sessionStorage.setItem('aw_voice','1');}if(recog){stopMic();return;}try{recog=new SR();recog.lang='ru-RU';recog.continuous=true;recog.interimResults=false;recog.onresult=(ev)=>{for(let i=ev.resultIndex;i<ev.results.length;i++){if(ev.results[i].isFinal)handleVoiceCommand(ev.results[i][0].transcript);}};recog.onerror=(ev)=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){micOn=false;recog=null;paintVoice();voiceNote('Микрофон недоступен: разрешите доступ в браузере',true);}};recog.onend=()=>{if(micOn){try{recog.start();}catch(e){}}};micOn=true;recog.start();paintVoice();}catch(e){micOn=false;voiceNote('Не удалось включить микрофон: '+e.message,true);}}
 $('micBtn').onclick=()=>{if(micOn)stopMic();else startMic();};
+
+
+// --- Блок 2: программы, текст с ПК и на ПК, сообщение на экран ---
+const PROGRAM_TITLES={notepad:'Блокнот',calc:'Калькулятор',mspaint:'Paint',explorer:'Проводник',write:'WordPad',chrome:'Chrome',telegram:'Telegram',word:'Word',excel:'Excel'};
+function pcSay(text,loud){const box=$('pcMsg');if(box)box.textContent=text||'';if(loud)speakForce(text);else speak(text);}
+let pcBusy=false;
+async function pcTask(action,extra){
+  if(!token)throw new Error('пульт не подключён к компьютеру');
+  const created=await buildApi(action,extra||{});
+  const id=created&&created.task&&created.task.id;
+  if(!id)throw new Error('сервер не вернул задание');
+  quietTaskIds.add(id);
+  const approved=await api('approve',{task_id:id});
+  if(approved&&approved.accepted!==true)throw new Error('задание не подтверждено');
+  const result=await soundWait(id,10,1200);
+  if(!result){
+    if(lastMode!=='running')throw new Error('компьютер не берёт задания: режим «остановлено». Нажмите «Получать задания».');
+    throw new Error('отчёт не пришёл: проверьте, что программа на ПК запущена');
+  }
+  return result;
+}
+async function pcRun(label,work){
+  if(pcBusy)return;
+  pcBusy=true;
+  try{pcSay(label+'…');await work();}catch(e){pcSay(label+' не выполнено: '+e.message,true);}finally{pcBusy=false;}
+}
+function chosenProgram(){
+  const box=$('appName');
+  const key=box&&box.value?String(box.value):'notepad';
+  return {key,title:PROGRAM_TITLES[key]||key};
+}
+$('appStartBtn').onclick=()=>{const p=chosenProgram();pcRun('Запускаю '+p.title,async()=>{const r=await pcTask('app',{kind:'start',name:p.key});pcSay(r.message||('Запустил '+p.title),true);await refresh();});};
+$('appCloseBtn').onclick=()=>{const p=chosenProgram();pcRun('Закрываю '+p.title,async()=>{const r=await pcTask('app',{kind:'close',name:p.key});pcSay(r.message||('Закрываю '+p.title),true);await refresh();});};
+$('textGetBtn').onclick=()=>{pcRun('Забираю текст с ПК',async()=>{
+  const r=await pcTask('clipboard',{kind:'get'});
+  const box=$('textFromPcBox'),area=$('textFromPc');
+  if(area)area.value=String(r.text||'');
+  if(box)box.classList.toggle('hide',!r.text);
+  pcSay(r.message||'Текст получен',true);
+  await refresh();});};
+$('textCopyBtn').onclick=async()=>{
+  const area=$('textFromPc');const text=area?String(area.value||''):'';
+  if(!text){pcSay('Копировать нечего: сначала возьмите текст с ПК.',true);return;}
+  try{await navigator.clipboard.writeText(text);pcSay('Текст скопирован в телефон.',true);}
+  catch(e){pcSay('Телефон не дал доступ к буферу. Выделите текст и скопируйте вручную.',true);}
+};
+$('textSetBtn').onclick=()=>{
+  const area=$('textToPc');const text=area?String(area.value||''):'';
+  if(!text.trim()){pcSay('Сначала напишите текст, который положить в буфер обмена ПК.',true);return;}
+  pcRun('Отправляю текст на ПК',async()=>{const r=await pcTask('clipboard',{kind:'set',text});pcSay(r.message||'Текст отправлен',true);await refresh();});
+};
+$('msgShowBtn').onclick=()=>{
+  const box=$('msgText');const text=box?String(box.value||'').trim():'';
+  if(!text){pcSay('Напишите, что показать на экране ПК.',true);return;}
+  pcRun('Показываю сообщение на ПК',async()=>{const r=await pcTask('message',{text});pcSay(r.message||'Сообщение показано',true);await refresh();});
+};
 
 function showTab(name){
   const wanted=name==='pc'?'pc':(name==='log'?'log':'ai');
