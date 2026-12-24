@@ -7,7 +7,7 @@
 <main>
 <section id="pairCard" class="card"><h2>Подключить компьютер</h2><p class="muted">На компьютере откройте программу и нажмите «Код веб-пульта». Введите здесь показанные две цифры, затем подтвердите подключение в окне программы.</p><div class="row"><div class="field"><label for="pairCode">Код с компьютера</label><input id="pairCode" type="text" inputmode="numeric" pattern="[0-9]{2}" autocomplete="one-time-code" maxlength="2" placeholder="00"></div><button id="pairBtn">Подключить</button></div><p id="pairError" class="bad"></p></section>
 <section id="panel" class="hide">
-<div class="card"><div class="split"><div><h2>Состояние компьютера</h2><div id="conn" class="status">Проверка подключения…</div><div id="mode" class="muted"></div><div id="controlMsg" class="status" aria-live="polite">Готово.</div></div><div class="row"><button id="listenBtn" aria-pressed="false">Выполнять подтверждённые действия</button><button id="pauseBtn" class="secondary" aria-pressed="false">Пауза</button><button id="stopBtn" class="danger" aria-pressed="false">Остановить</button><button id="runLastBuildBtn" class="secondary">▶ Запустить последнюю сборку</button></div><div id="voiceBox" class="row" style="margin-top:10px"><button id="voiceToggle" class="ghost" aria-pressed="false">🔊 Голосовые уведомления: выкл</button><button id="micBtn" class="secondary" aria-pressed="false">🎙 Голосовые команды</button><button id="speakCurrentBtn" class="ghost">Озвучить текущее действие</button><span id="voiceStatus" class="muted">Голос: выключен</span></div></div><p class="muted">Сначала подтвердите конкретное действие в списке ниже. Эта кнопка только разрешает компьютеру получать уже подтверждённые действия.</p></div>
+<div class="card"><div class="split"><div><h2>Состояние компьютера</h2><div id="conn" class="status">Проверка подключения…</div><div id="mode" class="muted"></div><div id="controlMsg" class="status" aria-live="polite">Готово.</div></div><div class="row"><button id="listenBtn" aria-pressed="false">Выполнять подтверждённые действия</button><button id="pauseBtn" class="secondary" aria-pressed="false">Пауза</button><button id="stopBtn" class="danger" aria-pressed="false">Остановить</button><button id="runLastBuildBtn" class="secondary">▶ Запустить последнюю сборку</button></div><div id="voiceBox" class="row" style="margin-top:10px"><button id="voiceToggle" class="ghost" aria-pressed="false">🔊 Голосовые уведомления: выкл</button><button id="micBtn" class="secondary" aria-pressed="false">🎙 Голосовые команды</button><button id="speakCurrentBtn" class="ghost">Озвучить текущее действие</button><span id="voiceStatus" class="muted">Голос: выключен</span></div><div id="voiceLog" class="muted" aria-live="polite"></div></div><p class="muted">Сначала подтвердите конкретное действие в списке ниже. Эта кнопка только разрешает компьютеру получать уже подтверждённые действия.</p></div>
 <div class="card"><div class="split"><div><h2>Новое действие</h2><p class="muted">Выберите одно понятное действие. Перед выполнением компьютер попросит отдельное подтверждение.</p></div></div><div class="grid"><div class="field"><label for="op">Что сделать?</label><select id="op"><option value="create_text_file">Создать текстовый файл</option><option value="inspect_zip_artifact">Проверить ZIP-архив без распаковки</option><option value="build_app">Собрать программу</option></select></div><div id="pathWrap" class="field hide"><label id="pathLabel" for="relPath">Относительный путь внутри D:\\AI-Work</label><input id="relPath" placeholder="например, agent_console.py"></div><div id="nameWrap" class="field hide"><label for="filename">Как назвать файл?</label><input id="filename" placeholder="заметка.txt"></div></div><div id="zipWrap" class="field hide" style="margin-top:10px"><label for="zipArtifactFile">Выберите ZIP-архив</label><input id="zipArtifactFile" type="file" accept=".zip,application/zip,application/octet-stream"><div class="muted">Сначала архив проверяется. Распаковка возможна только отдельно, после просмотра результата и вашего подтверждения.</div><div id="zipPreview" class="muted" aria-live="polite"></div></div><div id="contentWrap" class="field hide" style="margin-top:10px"><label for="chatTextFile">При желании выберите готовый текстовый файл</label><input id="chatTextFile" type="file" accept=".txt,text/plain"><label for="content" style="margin-top:8px">Или напишите текст здесь</label><textarea id="content" placeholder="Текст для нового файла"></textarea><div id="artifactPreview" class="muted" aria-live="polite"></div></div><div class="row" style="margin-top:12px"><button id="submitTask">Подготовить действие</button><span id="submitMsg" class="muted"></span></div></div>
 <div class="card hide"><div class="split"><div><h2>Технический план</h2><p class="muted">Доступны проверка состояния, пауза для проверки человеком и отдельный тест приватного ZIP: он только скачивает карантинный тест-архив, проверяет SHA-256 и структуру, не распаковывая его. Создание плана не запускает его. Одобрение разрешит только первый шаг; следующий откроется после завершения предыдущего. Очередь ПК должна быть отдельно включена.</p></div><button id="jobsRefresh" class="ghost">Обновить планы</button></div><div class="grid"><div class="field"><label for="jobTitle">Название плана</label><input id="jobTitle" maxlength="200" placeholder="Например: проверить тестовый файл"></div><div class="field"><label for="stepLabel">Описание шага</label><input id="stepLabel" maxlength="200" placeholder="Что именно будет сделано"></div><div class="field"><label for="stepType">Тип шага</label><select id="stepType"><option value="status_check">Безопасная проверка состояния ПК</option><option value="human_check">Остановка для проверки человеком</option><option value="artifact_transport_test">Проверить приватную загрузку тестового ZIP</option></select></div></div><div class="field" style="margin-top:10px"><label for="stepInput">Входные данные шага — JSON object; для шагов без параметров оставьте {}</label><textarea id="stepInput" placeholder='{}'></textarea></div><div class="row" style="margin-top:10px"><button id="addPlanStep" class="secondary">Добавить шаг вручную</button><button id="addTestPlan" class="secondary">Заполнить готовый тест-план (3 шага)</button><button id="addArtifactTest" class="secondary">Заполнить тест приватного ZIP</button><button id="createPlan">Создать план на сервере</button><span id="planMsg" class="muted"></span></div><div id="draftSteps"></div><div id="jobs"></div><h3>События планов</h3><div id="jobEvents"></div></div>
 <div class="card"><div class="split"><div><h2>Действия и результаты</h2><p class="muted">Здесь вы подтверждаете действия и видите, что получилось.</p></div><button id="refreshBtn" class="ghost">Обновить список</button></div><div id="tasks"></div></div>
@@ -215,12 +215,30 @@ function isOwnPhrase(s){
     return heard.length>2?share>=0.7:share===1&&p.words.length===2;
   });
 }
-function handleVoiceCommand(raw){
+const voiceHistory=[];
+function voiceLog(kind,text){
+  const mark={ok:'принято',own:'пропущено как своя речь',early:'придержано до конца подсказки',miss:'не распознано'}[kind]||'услышано';
+  voiceHistory.unshift(mark+' «'+String(text||'').slice(0,60)+'»');
+  if(voiceHistory.length>3)voiceHistory.length=3;
+  const box=$('voiceLog');if(box)box.textContent='Последние фразы: '+voiceHistory.join(' · ');
+}
+function isShortConfirmPhrase(s){
+  // Короткое «подтвердить»/«отклонить» не считаем эхом собственной подсказки пульта.
+  const w=wordsOf(s);if(!w.length||w.length>3)return false;
+  if(!w.some(x=>/подтверд|отклон/.test(x)))return false;
+  const stop=['повтори','повторите','скажите','еще','для','выполнения','подсказка'];
+  return !w.some(x=>stop.includes(x));
+}
+function handleVoiceCommand(raw,retry){
 const s=String(raw||'').toLowerCase().replace(/[«»".,!?]/g,' ').replace(/\s+/g,' ').trim();if(!s)return;
-if(isOwnPhrase(s)){voiceNote('Похоже на фразу пульта, пропущено: '+s);return;}
-if(panelSpeaking()){voiceNote('Пульт ещё говорил, команда не принята: '+s);return;}
+const bypass=isShortConfirmPhrase(s);
+if(isOwnPhrase(s)&&!bypass){voiceNote('Похоже на фразу пульта, пропущено: '+s);voiceLog('own',s);return;}
+if(panelSpeaking()&&!bypass){
+  if(!retry){voiceNote('Пульт ещё говорил — выполню сразу после подсказки: '+s);voiceLog('early',s);setTimeout(()=>handleVoiceCommand(s,true),1500);return;}
+  voiceNote('Пульт ещё говорил, команда не принята: '+s);voiceLog('miss',s);return;
+}
 if((' '+s+' ').includes(' не ')){voiceNote('Команда с «не» не выполняется: '+s);return;}
-voiceNote('Распознано: '+s);
+voiceLog('ok',s);voiceNote('Распознано: '+s);
 if(s.includes('включить голос')){if(!voiceOn){voiceOn=true;sessionStorage.setItem('aw_voice','1');paintVoice();}speakForce('Голосовые уведомления включены.');return;}
 if(s.includes('выключить голос')){voiceOn=false;sessionStorage.setItem('aw_voice','0');paintVoice();return;}
 if(s.includes('микрофон')||s.includes('голосовые команды выкл')||s.includes('остановить команды')){stopMic();return;}
@@ -237,7 +255,7 @@ if(s.includes('выполнять')||s.includes('включить выполне
 if(s.includes('пауз')||s.includes('приостанов')){control('paused','Пауза.');return;}
 if(s.includes('обнов')){refresh();speakForce('Обновляю список.');return;}
 if(s.includes('останов')){control('stopped','Остановлено.');return;}
-voiceNote('Команда не распознана: '+s);}
+voiceNote('Команда не распознана: '+s);voiceLog('miss',s);}
 function startMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){voiceNote('Голосовые команды недоступны в этом браузере',true);return;}if(!voiceOn){voiceOn=true;sessionStorage.setItem('aw_voice','1');}if(recog){stopMic();return;}try{recog=new SR();recog.lang='ru-RU';recog.continuous=true;recog.interimResults=false;recog.onresult=(ev)=>{for(let i=ev.resultIndex;i<ev.results.length;i++){if(ev.results[i].isFinal)handleVoiceCommand(ev.results[i][0].transcript);}};recog.onerror=(ev)=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){micOn=false;recog=null;paintVoice();voiceNote('Микрофон недоступен: разрешите доступ в браузере',true);}};recog.onend=()=>{if(micOn){try{recog.start();}catch(e){}}};micOn=true;recog.start();paintVoice();}catch(e){micOn=false;voiceNote('Не удалось включить микрофон: '+e.message,true);}}
 $('micBtn').onclick=()=>{if(micOn)stopMic();else startMic();};
 
