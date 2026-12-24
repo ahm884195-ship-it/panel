@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-24.11"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title>
+<html lang="ru" data-version="2026-12-24.13"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#5d687a;--line:#d8deea;--blue:#245edb;--red:#b42318;--green:#087443}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}header{background:#142748;color:white;padding:16px max(16px,calc((100vw - 980px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}header h1{font-size:20px;margin:0}header p{font-size:12px;margin:4px 0 0;color:#d7e3f7}main{max-width:980px;margin:18px auto;padding:0 14px;display:grid;gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 10px #1720330a}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.split{display:flex;justify-content:space-between;gap:10px;align-items:center}.muted{color:var(--muted);font-size:13px}.status{font-weight:700}.good{color:var(--green)}.bad{color:var(--red)}button{border:0;border-radius:8px;background:var(--blue);color:white;padding:10px 13px;font-weight:650;cursor:pointer}button.secondary{background:#526074}button.danger{background:#a52b2b}button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}button.mode-active{background:#087443;box-shadow:0 0 0 3px #08744333}button.secondary.mode-active{background:#9a6700}button.danger.mode-active{background:#8f1d1d}button.mode-pending{background:#8a5a00;box-shadow:0 0 0 3px #8a5a0033}button:active{transform:translateY(1px)}button:disabled{opacity:.7;cursor:wait}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);color:var(--ink);font:inherit}textarea{min-height:96px;resize:vertical}.field{display:grid;gap:5px;min-width:180px;flex:1}.task{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}.task h3{font-size:15px;margin:0 0 6px}.task pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#77809114;padding:10px;border-radius:8px;max-height:260px;overflow:auto;font-size:12px}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#75839a22;font-size:12px}.hide{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:650px){main{margin:10px auto}.grid{grid-template-columns:1fr}.card{padding:13px}header{padding:14px}header h1{font-size:18px}.split{align-items:flex-start;flex-direction:column}}
 
@@ -19,6 +19,22 @@ header h1{color:#fff !important;font-size:15px !important;margin:0}
 header p{display:none}
 .pill{background:#c0c0c0 !important;color:#000 !important;border:1px solid #fff !important;border-right-color:#404040 !important;border-bottom-color:#404040 !important;border-radius:0 !important;padding:1px 6px !important;font-size:11px !important}
 .tabsbar button{background:#c0c0c0 !important;color:#000 !important;border:1px solid #fff !important;border-right-color:#404040 !important;border-bottom-color:#404040 !important;border-radius:0 !important;font-weight:400 !important;min-height:46px;font-size:15px !important;box-shadow:none !important}
+.pick{position:relative}
+.pick-btn{text-align:left;width:100%;max-width:420px}
+.pick-menu{position:absolute;z-index:30;left:0;top:100%;margin-top:2px;width:min(460px,92vw);background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:2px 2px 0 #004040;padding:4px}
+.pick-menu input{width:100%;margin-bottom:4px}
+.pick-menu .pick-item{background:#ffffff !important;color:#000000 !important;min-height:32px !important;border:0 !important;border-bottom:1px solid #a0a0a0 !important;border-radius:0 !important;padding:6px 8px !important;font:inherit !important;font-weight:400 !important;text-align:left !important;width:100% !important}
+.pick-menu .pick-item:hover,.pick-menu .pick-item.on{background:#000080 !important;color:#ffffff !important;font-weight:700 !important}
+.pick-list{max-height:320px;overflow:auto;background:#ffffff;border:2px inset #808080}
+.pick-inline{max-height:240px;margin-top:6px}
+.pick-group{background:#c0c0c0;color:#000;font-weight:bold;padding:2px 6px;border-bottom:1px solid #808080;position:sticky;top:0}
+.pick-item{display:block;width:100%;text-align:left;background:#ffffff;border:0;padding:4px 8px;font:inherit;cursor:pointer}
+.pick-item:hover,.pick-item.on{background:#000080;color:#ffffff}
+.file-row{display:block !important;width:100% !important;min-height:44px !important;text-align:left !important;background:#ffffff !important;color:#000000 !important;border:0 !important;border-bottom:1px solid #a0a0a0 !important;border-radius:0 !important;padding:10px 8px !important;font:inherit !important;font-weight:400 !important;cursor:pointer !important}
+.file-row.on{background:#000080 !important;color:#ffffff !important;font-weight:700 !important}
+.file-row .sz{display:block;font-size:11px;font-weight:400;opacity:.85}
+.file-chosen{margin:6px 0 0;padding:4px 6px;background:#ffffff;color:#000080;border:2px inset #808080;font-weight:700;word-break:break-all}
+.dl{display:inline-block;margin-top:6px;padding:4px 10px;background:#c0c0c0;color:#000;text-decoration:none;border:2px solid;border-color:#fff #404040 #404040 #fff}
 .voice-on{background:#008000 !important;color:#ffffff !important;border-top-color:#00b000 !important;border-left-color:#00b000 !important;border-right-color:#004000 !important;border-bottom-color:#004000 !important;font-weight:700 !important}
 .voice-off{background:#c0c0c0 !important;color:#000000 !important}
 .tabsbar button.on{font-weight:700 !important;background:#ffffff !important;border-bottom-color:#ffffff !important;box-shadow:0 0 0 1px #000080 inset}
@@ -47,7 +63,7 @@ header p{display:none}
 <div class="statebar" id="stateBar"><span class="dot"></span><span id="stateText">Проверка подключения…</span></div>
 <section id="pairCard" class="card"><h2>Подключить компьютер</h2><p class="muted">На компьютере откройте программу и нажмите «Код веб-пульта». Введите здесь показанные две цифры, затем подтвердите подключение в окне программы.</p><div class="row"><div class="field"><label for="pairCode">Код с компьютера</label><input id="pairCode" type="text" inputmode="numeric" pattern="[0-9]{2}" autocomplete="one-time-code" maxlength="2" placeholder="00"></div><button id="pairBtn">Подключить</button></div><p id="pairError" class="bad"></p></section>
 <section id="panel" class="hide">
-<div class="card tab-both"><h2>Голос</h2><div id="voiceBox" class="row"><button id="voiceToggle" class="ghost" aria-pressed="false">🔊 Голосовые уведомления: выкл</button><button id="micBtn" class="secondary" aria-pressed="false">🎙 Голосовые команды</button><button id="speakCurrentBtn" class="ghost">Озвучить текущее действие</button><span id="voiceStatus" class="muted">Голос: выключен</span></div><div id="voiceLog" class="muted" aria-live="polite">Последние фразы: пока пусто · версия страницы 2026-12-24.11</div></div>
+<div class="card tab-both"><h2>Голос</h2><div id="voiceBox" class="row"><button id="voiceToggle" class="ghost" aria-pressed="false">🔊 Голосовые уведомления: выкл</button><button id="micBtn" class="secondary" aria-pressed="false">🎙 Голосовые команды</button><button id="speakCurrentBtn" class="ghost">Озвучить текущее действие</button><span id="voiceStatus" class="muted">Голос: выключен</span></div><div id="voiceLog" class="muted" aria-live="polite">Последние фразы: пока пусто · версия страницы 2026-12-24.12</div></div>
 <div class="card tab-pc"><div class="split"><div><h2>Состояние компьютера</h2><div id="conn" class="status">Проверка подключения…</div><div id="mode" class="muted"></div><div id="controlMsg" class="status" aria-live="polite">Готово.</div></div><div class="row"><button id="listenBtn" aria-pressed="false">Выполнять подтверждённые действия</button><button id="pauseBtn" class="secondary" aria-pressed="false">Пауза</button><button id="stopBtn" class="danger" aria-pressed="false">Остановить</button><button id="runLastBuildBtn" class="secondary">▶ Запустить последнюю сборку</button></div></div><p class="muted">Сначала подтвердите конкретное действие в списке ниже. Эта кнопка только разрешает компьютеру получать уже подтверждённые действия.</p></div>
 <div class="card tab-pc" id="pcFunctions"><h2>Функции компьютера</h2>
 <div class="row" style="align-items:flex-end"><div style="flex:1"><div class="lvl" id="sndLevel">—</div><div class="bar"><i id="sndBar" style="width:0%"></i></div></div></div>
@@ -60,16 +76,19 @@ header p{display:none}
 <div class="row"><button type="button" id="streamToggle">Трансляция экрана — включить</button><button type="button" id="frameRefresh" class="hide">Обновить кадр</button></div>
 <div class="hide" id="screenBox" style="margin-top:8px"><img id="screenImg" alt="Снимок экрана" style="width:100%;border:3px inset #808080;background:#ffffff"><p class="muted" id="screenMsg"></p></div>
 <div class="hide" id="winBox" style="margin-top:8px"><p class="muted" id="winMsg"></p><div id="winItems"></div></div>
-<div class="field"><label for="appName">Какая программа?</label><select id="appName"><option value="notepad">Блокнот</option><option value="calc">Калькулятор</option><option value="mspaint">Paint</option><option value="explorer">Проводник</option><option value="write">WordPad</option><option value="chrome">Chrome</option><option value="telegram">Telegram</option><option value="word">Word</option><option value="excel">Excel</option></select></div>
+<div class="field"><label>Какая программа?</label><div class="pick"><button type="button" id="appPickBtn" class="pick-btn">Программа: выберите… ▾</button><div id="appMenu" class="pick-menu hide"><input id="appSearch" placeholder="Поиск: начните печатать название"><div id="appMenuList" class="pick-list"></div></div></div></div>
 <div class="row"><button type="button" id="appListBtn">Список программ с ПК</button><span id="appListMsg" class="muted">пока список не получен — ниже девять известных</span></div>
-<div class="row"><button type="button" id="appStartBtn">Запустить программу</button><button type="button" id="appCloseBtn">Закрыть программу</button><button type="button" disabled>Открыть файл <span class="soon">в работе</span></button></div>
+<div class="row"><button type="button" id="appStartBtn">Запустить программу</button><button type="button" id="appCloseBtn">Закрыть программу</button></div>
+<div class="row"><button type="button" id="fileListBtn">Файлы на ПК</button><button type="button" id="fileOpenBtn">Открыть файл на ПК</button><button type="button" id="fileSendBtn">Копировать файл на телефон</button></div>
+<p class="file-chosen" id="fileChosen">Файл не выбран</p>
+<div class="hide" id="fileBox"><p class="muted" id="fileMsg"></p><div id="fileList" class="pick-list pick-inline"></div></div>
+<div class="hide" id="downloadBox"><p class="muted" id="downloadMsg"></p><a id="downloadLink" class="dl" download>Скачать файл</a></div>
 <div class="hide" id="textFromPcBox" style="margin-top:8px"><label for="textFromPc">Текст из буфера обмена ПК</label><textarea id="textFromPc" readonly placeholder="Здесь появится текст с компьютера"></textarea><button type="button" id="textCopyBtn" class="ghost">Скопировать в телефон</button></div>
 <div class="field" style="margin-top:8px"><label for="textToPc">Текст на ПК (в буфер обмена компьютера)</label><textarea id="textToPc" placeholder="Например: адрес, номер заказа или длинная ссылка"></textarea></div>
 <div class="row"><button type="button" id="textGetBtn">Текст с ПК</button><button type="button" id="textSetBtn">Текст на ПК</button></div>
 <div class="field" style="margin-top:8px"><label for="msgText">Сообщение на экран компьютера</label><input id="msgText" placeholder="Например: Позвони маме"></div>
 <div class="row"><button type="button" id="msgShowBtn">Сообщение на экран</button><button type="button" id="msgCloseBtn" class="hide">Закрыть сообщение на ПК</button><span id="pcMsg" class="muted"></span></div>
 <p class="muted">Голосом: «запусти блокнот», «закрой хром», «текст с ПК», «покажи сообщение позвони маме». Запуск разрешён только для программ из списка.</p>
-<div class="row"><button type="button" disabled>Копировать файл с ПК на телефон <span class="soon">в работе</span></button></div>
 <div class="row"><button type="button" disabled>Печать документа <span class="soon">в работе</span></button></div>
 <div class="row"><button type="button" disabled>Заблокировать компьютер <span class="soon">в работе</span></button></div>
 <div class="row"><button type="button" disabled>Перезагрузка <span class="soon">в работе</span></button><button type="button" disabled>Выключить <span class="soon">в работе</span></button></div>
@@ -251,10 +270,15 @@ function handleVoiceNotifications(d,jd){
     if(seenEventIds.has(e.key))continue;
     const t=tasks.get(e.task_id),phrase=t&&taskPhrase(t,e.to_status);
     // Звук сам называет результат («Громкость 60 %»): общие фразы о нём только мешают слушать команды.
-    if(t&&(/^sound_/.test(String(t.task_type||''))||quietTaskIds.has(t.id)||quietTaskIds.has(e.task_id))){seenEventIds.add(e.key);seenTaskStatus.set(t.id,t.status);continue;}
-    let text=e.summary;
-    // О новом, завершённом и невыполненном действии говорит его название, один раз и только пока это так.
-    if(phrase)text=t.status===e.to_status&&seenTaskStatus.get(t.id)!==t.status?phrase(taskTitle(t)):'';
+    if(quietTaskIds.has(e.task_id)){seenEventIds.add(e.key);if(t)seenTaskStatus.set(t.id,t.status);continue;}
+    if(t&&/^sound_/.test(String(t.task_type||''))){seenEventIds.add(e.key);seenTaskStatus.set(t.id,t.status);continue;}
+    // Служебные сводки сервера («Появилось новое предложение») вслух не читаются никогда.
+    // По известному заданию говорим своими словами, по незнакомому (его нет в списке) — молчим.
+    let text='';
+    if(t){
+      if(phrase)text=t.status===e.to_status&&seenTaskStatus.get(t.id)!==t.status?phrase(taskTitle(t)):'';
+      else if(e.summary&&!/предложени/i.test(String(e.summary)))text=String(e.summary);
+    }
     if(text){if(!left)return;speak(text);left--;}
     if(phrase&&text)seenTaskStatus.set(t.id,t.status);
     seenEventIds.add(e.key);
@@ -295,7 +319,7 @@ function isOwnPhrase(s){
     return heard.length>2?share>=0.7:share===1&&p.words.length===2;
   });
 }
-const PAGE_VERSION='2026-12-24.11';
+const PAGE_VERSION='2026-12-24.13';
 let soundTimer=0,soundBusy=false,soundLevel=null,soundMuted=false;
 // Задания, которые пульт создал сам: о них говорит свой блок, а не общие фразы уведомлений.
 const quietTaskIds=new Set();
@@ -515,10 +539,13 @@ if(s.includes('снимок')||s.includes('скрин')||s.includes('что на
 if(s.includes('окн')&&(s.includes('какие')||s.includes('открыт')||s.includes('список'))){windowsDo();return;}
 if(s.includes('трансляц')){streamOn=!streamOn;paintStream();if(streamOn)shotDo('frame');else speakForce('Трансляция экрана выключена.');return;}
 if(s.includes('обнови кадр')||s.includes('новый кадр')){shotDo('frame');return;}
-if(/^(запусти|открой|включи)/.test(s)&&!/сборк/.test(s)){const key=pcProgramFromSpeech(s);if(key){if($('appName'))$('appName').value=key;const t=PROGRAM_TITLES[key];pcRun('Запускаю '+t,async()=>{const r=await pcTask('app',{kind:'start',name:key});pcSay(r.message||('Запустил '+t),true);await refresh();});return;}}
+if(/^(запусти|открой|включи)/.test(s)&&!/сборк/.test(s)){const key=pcProgramFromSpeech(s);if(key){chosenApp=key;paintAppChoice();const t=PROGRAM_TITLES[key]||key;pcRun('Запускаю '+t,async()=>{const r=await pcTask('app',{kind:'start',name:key});pcSay(r.message||('Запустил '+t),true);await refresh();});return;}}
 if(/закрой/.test(s)&&s.includes('сообщени')){closeMessage();return;}
 if(s.includes('программ')&&(s.includes('список')||s.includes('какие')||s.includes('что установлено'))){$('appListBtn').onclick();return;}
-if(/^закрой/.test(s)&&!/сборк/.test(s)){const key=pcProgramFromSpeech(s);if(key){const t=PROGRAM_TITLES[key];pcRun('Закрываю '+t,async()=>{const r=await pcTask('app',{kind:'close',name:key});pcSay(r.message||('Закрываю '+t),true);await refresh();});return;}}
+if(s.includes('файл')&&(s.includes('какие')||s.includes('список')||s.includes('что есть'))){$('fileListBtn').onclick();return;}
+if(s.includes('файл')&&s.includes('телефон')){$('fileSendBtn').onclick();return;}
+if(s.includes('файл')&&(s.includes('открой')||s.includes('открыть'))){$('fileOpenBtn').onclick();return;}
+if(/^закрой/.test(s)&&!/сборк/.test(s)){const key=pcProgramFromSpeech(s);if(key){chosenApp=key;paintAppChoice();const t=PROGRAM_TITLES[key]||key;pcRun('Закрываю '+t,async()=>{const r=await pcTask('app',{kind:'close',name:key});pcSay(r.message||('Закрываю '+t),true);await refresh();});return;}}
 if(s.includes('текст')&&(s.includes('с пк')||s.includes('с компьютера')||s.includes('с компа'))){$('textGetBtn').onclick();return;}
 if(s.includes('сообщени')&&!/текст/.test(s)){const text=s.replace(/^.*?сообщени[еяю]\s*/,'').replace(/^на экране?\s*/,'').trim();if(!text){pcSay('Скажите так: покажи сообщение позвони маме.',true);return;}if($('msgText'))$('msgText').value=text;pcRun('Показываю сообщение на ПК',async()=>{const r=await pcTask('message',{text});pcSay(r.message||'Сообщение показано',true);await refresh();});return;}
 if(s.includes('собер')||s.includes('собрат')||s.includes('сборку собрат')){armBuildAction('run');return;}
@@ -545,10 +572,10 @@ function startMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecogn
 $('micBtn').onclick=()=>{if(micOn)stopMic();else startMic();};
 
 
-// --- Блок 2: программы, текст с ПК и на ПК, сообщение на экран ---
+// --- Блок 2 и 3: программы, текст, сообщение, файлы ---
 const PROGRAM_TITLES={notepad:'Блокнот',calc:'Калькулятор',mspaint:'Paint',explorer:'Проводник',write:'WordPad',chrome:'Chrome',telegram:'Telegram',word:'Word',excel:'Excel'};
+let pcBusy=false,appList=[],appListLoaded=false,chosenApp='',lastMessageId='',fileList=[],chosenFile='';
 function pcSay(text,loud){const box=$('pcMsg');if(box)box.textContent=text||'';if(loud)speakForce(text);else speak(text);}
-let pcBusy=false;
 async function pcTask(action,extra){
   if(!token)throw new Error('пульт не подключён к компьютеру');
   const created=await buildApi(action,extra||{});
@@ -569,40 +596,64 @@ async function pcRun(label,work){
   pcBusy=true;
   try{pcSay(label+'…');await work();}catch(e){pcSay(label+' не выполнено: '+e.message,true);}finally{pcBusy=false;}
 }
-let appList=[],appListLoaded=false,lastMessageId='';
+// --- выбор программы: меню в стиле 95-98, а не браузерный список ---
 function appItemValue(item){return item.kind==='running'?(item.process||item.title):item.title}
+function paintAppChoice(){
+  const btn=$('appPickBtn');if(!btn)return;
+  btn.textContent='Программа: '+(chosenApp||'выберите…')+' ▾';
+}
+function renderAppMenu(){
+  const list=$('appMenuList');if(!list)return;
+  const q=String($('appSearch')?$('appSearch').value:'').toLowerCase().trim();
+  if(list.replaceChildren)list.replaceChildren();
+  const groups=[['Простые программы',appList.filter(x=>x.kind==='known')],
+                ['Открыто сейчас',appList.filter(x=>x.kind==='running')],
+                ['Меню Пуск и рабочий стол',appList.filter(x=>x.kind==='shortcut')]];
+  let shown=0;
+  for(const pair of groups){
+    const all=pair[1];
+    const fit=q?all.filter(x=>String(x.title||'').toLowerCase().includes(q)||String(x.folder||'').toLowerCase().includes(q)):all;
+    if(!fit.length)continue;
+    const head=document.createElement('div');head.className='pick-group';
+    head.textContent=pair[0]+(q?' · найдено '+fit.length+' из '+all.length:'');
+    list.appendChild(head);
+    for(const item of fit){
+      const b=document.createElement('button');b.type='button';b.className='pick-item';
+      b.textContent=(item.folder?item.folder+' → ':'')+item.title;
+      b.onclick=()=>{chosenApp=appItemValue(item);paintAppChoice();const menu=$('appMenu');if(menu)menu.classList.add('hide');};
+      list.appendChild(b);shown++;
+    }
+  }
+  if(!shown){const empty=document.createElement('div');empty.className='pick-group';
+    empty.textContent=appListLoaded?'Ничего не найдено — измените запрос':'Сначала нажмите «Список программ с ПК»';list.appendChild(empty);}
+}
 function fillAppList(items){
-  const box=$('appName');if(!box)return;
   appList=Array.isArray(items)?items:[];
-  if(box.replaceChildren)box.replaceChildren();
-  const put=(list,label)=>{
-    if(!list.length)return;
-    const head=document.createElement('option');head.value='';head.disabled=true;head.textContent=label;box.appendChild(head);
-    for(const item of list){const o=document.createElement('option');o.value=appItemValue(item);o.textContent=item.kind==='running'?(item.title+' — открыто сейчас'):item.title;box.appendChild(o);}
-  };
-  put(appList.filter(x=>x.kind==='running'),'— Открыто сейчас —');
-  put(appList.filter(x=>x.kind!=='running'),'— Из меню Пуск этого ПК —');
-  if(!appList.length){const o=document.createElement('option');o.value='';o.textContent='ПК не прислал ни одной программы';box.appendChild(o);}
-  const first=appList.find(x=>x.kind!=='running')||appList[0];
-  if(first)box.value=appItemValue(first);
   const note=$('appListMsg');
   if(note)note.textContent=appList.length?('Список с ПК: '+appList.length+' программ'):'ПК не прислал ни одной программы';
+  if(!chosenApp){
+    const first=appList.find(x=>x.kind==='known')||appList[0];
+    if(first)chosenApp=appItemValue(first);
+  }
+  paintAppChoice();renderAppMenu();
 }
 async function loadApps(){
-  if(!token)throw new Error('пульт не подключён к компьютеру');
   const r=await pcTask('apps',{});
-  fillAppList(r.items||[]);
-  appListLoaded=true;
+  fillAppList(r.items||[]);appListLoaded=true;
   return r;
 }
+function closeAppMenu(){const menu=$('appMenu');if(menu)menu.classList.add('hide');}
+$('appPickBtn').onclick=()=>{const menu=$('appMenu');if(!menu)return;menu.classList.toggle('hide');renderAppMenu();};
+document.addEventListener('click',(ev)=>{const pick=document.querySelector('.pick');if(pick&&ev&&ev.target&&pick.contains&&!pick.contains(ev.target))closeAppMenu();});
+if($('appSearch'))$('appSearch').oninput=()=>renderAppMenu();
 $('appListBtn').onclick=()=>{pcRun('Спрашиваю у ПК список программ',async()=>{
   const r=await loadApps();
   pcSay(r.message||('Список программ с ПК: '+appList.length),true);
   await refresh();
 });};
 function chosenProgram(){
-  const box=$('appName');
-  const key=box&&box.value?String(box.value):'notepad';
+  const key=chosenApp||'Блокнот';
+  const key2=PROGRAM_TITLES[key]?key:key;
   return {key,title:PROGRAM_TITLES[key]||key};
 }
 $('appStartBtn').onclick=()=>{const p=chosenProgram();pcRun('Запускаю '+p.title,async()=>{const r=await pcTask('app',{kind:'start',name:p.key});pcSay(r.message||('Запустил '+p.title),true);await refresh();});};
@@ -648,7 +699,68 @@ function closeMessage(){
   });
 }
 $('msgCloseBtn').onclick=()=>{closeMessage();};
-
+// --- Блок 3: файлы с ПК ---
+function humanSize(bytes){const n=Number(bytes)||0;return n<1024?(n+' Б'):(n<1048576?(Math.round(n/1024)+' КБ'):(Math.round(n/1048576*10)/10+' МБ'))}
+function paintChosenFile(){
+  const box=$('fileChosen');if(!box)return;
+  box.textContent=chosenFile?('Выбран файл: '+chosenFile):'Файл не выбран — нажмите строку в списке';
+  box.classList.toggle('bad',!chosenFile);
+}
+function chooseFile(path){
+  chosenFile=path;paintFiles();paintChosenFile();
+  const note=$('fileMsg');if(note)note.textContent='Выбран файл: '+path;
+}
+function paintFiles(){
+  const list=$('fileList');if(!list)return;
+  if(list.replaceChildren)list.replaceChildren();
+  if(!fileList.length){const empty=document.createElement('div');empty.className='pick-group';empty.textContent='Файлов нет — нажмите «Файлы на ПК»';list.appendChild(empty);paintChosenFile();return;}
+  for(const item of fileList){
+    const on=item.relative_path===chosenFile;
+    const b=document.createElement('div');
+    b.className='file-row pick-item'+(on?' on':'');
+    b.setAttribute('role','button');
+    b.setAttribute('tabindex','0');
+    b.dataset.path=item.relative_path;
+    const name=document.createElement('span');name.textContent=(on?'▸ ':'')+item.relative_path;
+    const size=document.createElement('span');size.className='sz';size.textContent=humanSize(item.bytes);
+    b.appendChild(name);b.appendChild(size);
+    b.onclick=()=>chooseFile(item.relative_path);
+    b.onkeydown=(ev)=>{if(ev&&(ev.key==='Enter'||ev.key===' '))chooseFile(item.relative_path)};
+    list.appendChild(b);
+  }
+  paintChosenFile();
+}
+$('fileListBtn').onclick=()=>{closeAppMenu();pcRun('Спрашиваю у ПК файлы',async()=>{
+  const r=await pcTask('files',{});
+  fileList=Array.isArray(r.items)?r.items:[];
+  const box=$('fileBox');if(box)box.classList.remove('hide');
+  const note=$('fileMsg');if(note)note.textContent=r.message||('Файлов: '+fileList.length);
+  paintFiles();pcSay(r.message||('Файлов на ПК: '+fileList.length),true);
+  await refresh();});};
+$('fileOpenBtn').onclick=()=>{
+  closeAppMenu();
+  if(!chosenFile){pcSay('Сначала нажмите «Файлы на ПК» и выберите файл.',true);return;}
+  pcRun('Открываю файл на ПК',async()=>{const r=await pcTask('file_open',{relative_path:chosenFile});pcSay(r.message||'Файл открыт',true);await refresh();});
+};
+$('fileSendBtn').onclick=()=>{
+  closeAppMenu();
+  if(!chosenFile){pcSay('Сначала нажмите «Файлы на ПК» и выберите файл.',true);return;}
+  pcRun('Готовлю файл для телефона',async()=>{
+    const r=await pcTask('file_send',{relative_path:chosenFile});
+    const box=$('downloadBox'),note=$('downloadMsg'),link=$('downloadLink');
+    if(r.b64){
+      try{
+        const bytes=Uint8Array.from(atob(String(r.b64)),c=>c.charCodeAt(0));
+        const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+        if(link){link.href=url;link.download=String(r.file_name||'file');link.textContent='Скачать '+(r.file_name||'файл')+' ('+humanSize(r.bytes)+')';}
+      }catch(e){}
+    }
+    if(box)box.classList.remove('hide');
+    if(note)note.textContent=r.message||'Файл готов';
+    pcSay(r.message||'Файл готов',true);
+    await refresh();
+  });
+};
 function showTab(name){
   const wanted=name==='pc'?'pc':(name==='log'?'log':'ai');
   const cards=document.querySelectorAll('.tab-ai,.tab-pc,.tab-log,.tab-both');
