@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-24.5"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title>
+<html lang="ru" data-version="2026-12-24.6"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#5d687a;--line:#d8deea;--blue:#245edb;--red:#b42318;--green:#087443}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}header{background:#142748;color:white;padding:16px max(16px,calc((100vw - 980px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}header h1{font-size:20px;margin:0}header p{font-size:12px;margin:4px 0 0;color:#d7e3f7}main{max-width:980px;margin:18px auto;padding:0 14px;display:grid;gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 10px #1720330a}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.split{display:flex;justify-content:space-between;gap:10px;align-items:center}.muted{color:var(--muted);font-size:13px}.status{font-weight:700}.good{color:var(--green)}.bad{color:var(--red)}button{border:0;border-radius:8px;background:var(--blue);color:white;padding:10px 13px;font-weight:650;cursor:pointer}button.secondary{background:#526074}button.danger{background:#a52b2b}button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}button.mode-active{background:#087443;box-shadow:0 0 0 3px #08744333}button.secondary.mode-active{background:#9a6700}button.danger.mode-active{background:#8f1d1d}button.mode-pending{background:#8a5a00;box-shadow:0 0 0 3px #8a5a0033}button:active{transform:translateY(1px)}button:disabled{opacity:.7;cursor:wait}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);color:var(--ink);font:inherit}textarea{min-height:96px;resize:vertical}.field{display:grid;gap:5px;min-width:180px;flex:1}.task{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}.task h3{font-size:15px;margin:0 0 6px}.task pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#77809114;padding:10px;border-radius:8px;max-height:260px;overflow:auto;font-size:12px}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#75839a22;font-size:12px}.hide{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:650px){main{margin:10px auto}.grid{grid-template-columns:1fr}.card{padding:13px}header{padding:14px}header h1{font-size:18px}.split{align-items:flex-start;flex-direction:column}}
 
@@ -45,7 +45,7 @@ header p{display:none}
 <div class="statebar" id="stateBar"><span class="dot"></span><span id="stateText">Проверка подключения…</span></div>
 <section id="pairCard" class="card"><h2>Подключить компьютер</h2><p class="muted">На компьютере откройте программу и нажмите «Код веб-пульта». Введите здесь показанные две цифры, затем подтвердите подключение в окне программы.</p><div class="row"><div class="field"><label for="pairCode">Код с компьютера</label><input id="pairCode" type="text" inputmode="numeric" pattern="[0-9]{2}" autocomplete="one-time-code" maxlength="2" placeholder="00"></div><button id="pairBtn">Подключить</button></div><p id="pairError" class="bad"></p></section>
 <section id="panel" class="hide">
-<div class="card tab-both"><h2>Голос</h2><div id="voiceBox" class="row"><button id="voiceToggle" class="ghost" aria-pressed="false">🔊 Голосовые уведомления: выкл</button><button id="micBtn" class="secondary" aria-pressed="false">🎙 Голосовые команды</button><button id="speakCurrentBtn" class="ghost">Озвучить текущее действие</button><span id="voiceStatus" class="muted">Голос: выключен</span></div><div id="voiceLog" class="muted" aria-live="polite">Последние фразы: пока пусто · версия страницы 2026-12-24.5</div></div>
+<div class="card tab-both"><h2>Голос</h2><div id="voiceBox" class="row"><button id="voiceToggle" class="ghost" aria-pressed="false">🔊 Голосовые уведомления: выкл</button><button id="micBtn" class="secondary" aria-pressed="false">🎙 Голосовые команды</button><button id="speakCurrentBtn" class="ghost">Озвучить текущее действие</button><span id="voiceStatus" class="muted">Голос: выключен</span></div><div id="voiceLog" class="muted" aria-live="polite">Последние фразы: пока пусто · версия страницы 2026-12-24.6</div></div>
 <div class="card tab-pc"><div class="split"><div><h2>Состояние компьютера</h2><div id="conn" class="status">Проверка подключения…</div><div id="mode" class="muted"></div><div id="controlMsg" class="status" aria-live="polite">Готово.</div></div><div class="row"><button id="listenBtn" aria-pressed="false">Выполнять подтверждённые действия</button><button id="pauseBtn" class="secondary" aria-pressed="false">Пауза</button><button id="stopBtn" class="danger" aria-pressed="false">Остановить</button><button id="runLastBuildBtn" class="secondary">▶ Запустить последнюю сборку</button></div></div><p class="muted">Сначала подтвердите конкретное действие в списке ниже. Эта кнопка только разрешает компьютеру получать уже подтверждённые действия.</p></div>
 <div class="card tab-pc" id="pcFunctions"><h2>Функции компьютера</h2>
 <div class="row" style="align-items:flex-end"><div style="flex:1"><div class="lvl" id="sndLevel">—</div><div class="bar"><i id="sndBar" style="width:0%"></i></div></div></div>
@@ -230,6 +230,8 @@ function handleVoiceNotifications(d,jd){
   for(const e of voiceEvents(d,jd)){
     if(seenEventIds.has(e.key))continue;
     const t=tasks.get(e.task_id),phrase=t&&taskPhrase(t,e.to_status);
+    // Звук сам называет результат («Громкость 60 %»): общие фразы о нём только мешают слушать команды.
+    if(t&&/^sound_/.test(String(t.task_type||''))){seenEventIds.add(e.key);seenTaskStatus.set(t.id,t.status);continue;}
     let text=e.summary;
     // О новом, завершённом и невыполненном действии говорит его название, один раз и только пока это так.
     if(phrase)text=t.status===e.to_status&&seenTaskStatus.get(t.id)!==t.status?phrase(taskTitle(t)):'';
@@ -239,6 +241,7 @@ function handleVoiceNotifications(d,jd){
   }
   for(const t of [...tasks.values()].reverse()){ // события могло не быть, а состояние изменилось
     if(seenTaskStatus.get(t.id)===t.status)continue;
+    if(/^sound_/.test(String(t.task_type||''))){seenTaskStatus.set(t.id,t.status);continue;}
     const phrase=TASK_PHRASES[t.status];
     if(phrase){if(!left)return;speak(phrase(taskTitle(t)));left--;}
     seenTaskStatus.set(t.id,t.status);
@@ -272,7 +275,7 @@ function isOwnPhrase(s){
     return heard.length>2?share>=0.7:share===1&&p.words.length===2;
   });
 }
-const PAGE_VERSION='2026-12-24.5';
+const PAGE_VERSION='2026-12-24.6';
 let soundTimer=0,soundBusy=false,soundLevel=null,soundMuted=false;
 function paintSound(){
   const lvl=$('sndLevel'),bar=$('sndBar'),msg=$('sndMsg');
@@ -282,9 +285,14 @@ function paintSound(){
   bar.style.width=(soundMuted?0:soundLevel)+'%';
 }
 function soundSay(text){const msg=$('sndMsg');if(msg)msg.textContent=text;speakForce(text)}
-async function soundApply(kind,extra){
-  if(!token){soundSay('Пульт не подключён к компьютеру.');return}
-  if(soundBusy)return;
+async function soundApply(kind,extra,silent){
+  if(!token){if(!silent)soundSay('Пульт не подключён к компьютеру.');return}
+  if(soundBusy){
+    if(silent)return;
+    // Автообновление могло занять звук: ждём его конца, но команду не выбрасываем.
+    for(let i=0;i<30&&soundBusy;i++)await new Promise(r=>setTimeout(r,500));
+    if(soundBusy){soundSay('Звук занят проверкой: повторите через пару секунд.');return}
+  }
   soundBusy=true;
   try{
     const created=await buildApi('sound',Object.assign({kind},extra||{}));
@@ -292,27 +300,27 @@ async function soundApply(kind,extra){
     if(!task||!task.id)throw new Error('Сервер не вернул задание');
     const approved=await api('approve',{task_id:task.id});
     if(approved&&approved.accepted!==true)throw new Error('Задание не подтверждено');
-    const result=await soundWait(task.id);
+    const result=await soundWait(task.id,silent?5:8,silent?1000:1500);
     if(result){
       if(typeof result.level==='number')soundLevel=result.level;
       if(typeof result.muted==='boolean')soundMuted=result.muted;
       paintSound();
-      if(result.message)soundSay(result.message);
-    }else if(lastMode!=='running'){
-      soundSay('Компьютер не берёт задания: режим «остановлено». Нажмите «Получать задания».');
-    }else{
-      soundSay('Задание принято, но отчёт не пришёл. Проверьте, что программа на ПК запущена.');
+      if(result.message&&!silent)soundSay(result.message);
+    }else if(!silent){
+      if(lastMode!=='running')soundSay('Компьютер не берёт задания: режим «остановлено». Нажмите «Получать задания».');
+      else soundSay('Задание принято, но отчёт не пришёл. Проверьте, что программа на ПК запущена.');
     }
-    await refresh();
+    if(!silent)await refresh();
   }catch(e){
-    soundSay('Звук не изменился: '+e.message);
+    if(!silent)soundSay('Звук не изменился: '+e.message);
   }finally{
     soundBusy=false;
   }
 }
-async function soundWait(taskId){
-  for(let i=0;i<8;i++){
-    await new Promise(r=>setTimeout(r,1500));
+async function soundWait(taskId,tries,pause){
+  const count=tries||8,gap=pause||1500;
+  for(let i=0;i<count;i++){
+    await new Promise(r=>setTimeout(r,gap));
     try{
       const d=await api('status');
       lastTasks=d.tasks||[];
@@ -336,7 +344,7 @@ function soundNumbers(text){
   }
   return found?Math.max(0,Math.min(100,total)):null;
 }
-function soundTick(){if(token)soundApply('get')}
+function soundTick(){if(token)soundApply('get',null,true)}
 const voiceHistory=[];
 function voiceLog(kind,text){
   const mark={ok:'принято',own:'пропущено как своя речь',early:'придержано до конца подсказки',miss:'не распознано'}[kind]||'услышано';
@@ -351,13 +359,28 @@ function isShortConfirmPhrase(s){
   const stop=['повтори','повторите','скажите','еще','для','выполнения','подсказка'];
   return !w.some(x=>stop.includes(x));
 }
+function isSoundCommand(s){
+  return /громкост|громче|тише|убав|прибав|звук/.test(s);
+}
+function isOwnSoundEcho(s){
+  // Пульт сам говорит «Громкость 60 %». Если распознано то же число — это эхо, а не команда.
+  const mine=soundNumbers(s);
+  if(mine===null)return false;
+  return ownPhrases.some(p=>{
+    if(!p.endedAt||Date.now()-p.endedAt>15000)return false;
+    const spoken=p.u&&typeof p.u.text==='string'?p.u.text:(p.words||[]).join(' ');
+    return soundNumbers(spoken)===mine;
+  });
+}
 function handleVoiceCommand(raw,retry){
 const s=String(raw||'').toLowerCase().replace(/[«»".,!?]/g,' ').replace(/\s+/g,' ').trim();if(!s)return;
-const bypass=isShortConfirmPhrase(s);
+const bypass=isShortConfirmPhrase(s)||(isSoundCommand(s)&&!isOwnSoundEcho(s));
 if(isOwnPhrase(s)&&!bypass){voiceNote('Похоже на фразу пульта, пропущено: '+s);voiceLog('own',s);return;}
 if(panelSpeaking()&&!bypass){
   if(!retry){voiceNote('Пульт ещё говорил — выполню сразу после подсказки: '+s);voiceLog('early',s);setTimeout(()=>handleVoiceCommand(s,true),1500);return;}
-  voiceNote('Пульт ещё говорил, команда не принята: '+s);voiceLog('miss',s);return;
+  // Второй раз ждать бессмысленно: останавливаем подсказку и выполняем команду.
+  try{if(window.speechSynthesis&&window.speechSynthesis.cancel)window.speechSynthesis.cancel()}catch(e){}
+  voiceNote('Подсказку прервал ради команды: '+s);voiceLog('ok',s);
 }
 if((' '+s+' ').includes(' не ')){voiceNote('Команда с «не» не выполняется: '+s);return;}
 voiceLog('ok',s);voiceNote('Распознано: '+s);
@@ -367,13 +390,16 @@ if(s.includes('микрофон')||s.includes('голосовые команды
 if(s.includes('что подтвердить')||s.includes('какое действие')||s.includes('текущее действие')){const t=currentPendingTask();speakForce(t?taskDescription(t):'Нет действий, ожидающих подтверждения.');return;}
 if(s.includes('вариант')||s.includes('что можно')){speakBuildOptions();return;}
 if(/громкост|громче|тише|убав|прибав|звук/.test(s)){
-  const num=soundNumbers(s);
+  const num=soundNumbers(s),echo=$('sndMsg');
+  if(echo)echo.textContent='Услышано: «'+s+'»';
   if(s.includes('громкост')&&num!==null){soundApply('level',{level:num});return;}
-  if(s.includes('выключ')&&s.includes('звук')||s.includes('без звука')){soundApply('mute',{mute:true});return;}
-  if(s.includes('включ')&&s.includes('звук')){soundApply('mute',{mute:false});return;}
+  if((s.includes('выключ')&&s.includes('звук'))||s.includes('без звука')){soundApply('mute',{mute:true});return;}
+  if((s.includes('включ')&&s.includes('звук'))||s.includes('верни звук')){soundApply('mute',{mute:false});return;}
   if(s.includes('громче')||s.includes('прибав')){soundApply('delta',{delta:10});return;}
   if(s.includes('тише')||s.includes('убав')){soundApply('delta',{delta:-10});return;}
-  if(s.includes('громкост')&&num===null){soundApply('get');return;}
+  if(s.includes('громкост')){soundApply('get');return;}
+  soundSay('Не понял команду по звуку. Скажите: громкость шестьдесят, громче, тише, звук выключить.');
+  return;
 }
 if(s.includes('собер')||s.includes('собрат')||s.includes('сборку собрат')){armBuildAction('run');return;}
 if(/расп[ао]к/.test(s)&&/запуст|запуск/.test(s)){armBuildAction('install');return;}
