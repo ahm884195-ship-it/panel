@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-24.13"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title>
+<html lang="ru" data-version="2026-12-24.14"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#5d687a;--line:#d8deea;--blue:#245edb;--red:#b42318;--green:#087443}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}header{background:#142748;color:white;padding:16px max(16px,calc((100vw - 980px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}header h1{font-size:20px;margin:0}header p{font-size:12px;margin:4px 0 0;color:#d7e3f7}main{max-width:980px;margin:18px auto;padding:0 14px;display:grid;gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 10px #1720330a}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.split{display:flex;justify-content:space-between;gap:10px;align-items:center}.muted{color:var(--muted);font-size:13px}.status{font-weight:700}.good{color:var(--green)}.bad{color:var(--red)}button{border:0;border-radius:8px;background:var(--blue);color:white;padding:10px 13px;font-weight:650;cursor:pointer}button.secondary{background:#526074}button.danger{background:#a52b2b}button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}button.mode-active{background:#087443;box-shadow:0 0 0 3px #08744333}button.secondary.mode-active{background:#9a6700}button.danger.mode-active{background:#8f1d1d}button.mode-pending{background:#8a5a00;box-shadow:0 0 0 3px #8a5a0033}button:active{transform:translateY(1px)}button:disabled{opacity:.7;cursor:wait}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);color:var(--ink);font:inherit}textarea{min-height:96px;resize:vertical}.field{display:grid;gap:5px;min-width:180px;flex:1}.task{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}.task h3{font-size:15px;margin:0 0 6px}.task pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#77809114;padding:10px;border-radius:8px;max-height:260px;overflow:auto;font-size:12px}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#75839a22;font-size:12px}.hide{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:650px){main{margin:10px auto}.grid{grid-template-columns:1fr}.card{padding:13px}header{padding:14px}header h1{font-size:18px}.split{align-items:flex-start;flex-direction:column}}
 
@@ -89,9 +89,11 @@ header p{display:none}
 <div class="field" style="margin-top:8px"><label for="msgText">Сообщение на экран компьютера</label><input id="msgText" placeholder="Например: Позвони маме"></div>
 <div class="row"><button type="button" id="msgShowBtn">Сообщение на экран</button><button type="button" id="msgCloseBtn" class="hide">Закрыть сообщение на ПК</button><span id="pcMsg" class="muted"></span></div>
 <p class="muted">Голосом: «запусти блокнот», «закрой хром», «текст с ПК», «покажи сообщение позвони маме». Запуск разрешён только для программ из списка.</p>
-<div class="row"><button type="button" disabled>Печать документа <span class="soon">в работе</span></button></div>
-<div class="row"><button type="button" disabled>Заблокировать компьютер <span class="soon">в работе</span></button></div>
-<div class="row"><button type="button" disabled>Перезагрузка <span class="soon">в работе</span></button><button type="button" disabled>Выключить <span class="soon">в работе</span></button></div>
+<div class="row"><button type="button" id="prnListBtn">Принтеры на ПК</button><button type="button" id="printFileBtn">Печать файла с ПК</button></div>
+<div class="hide" id="prnBox"><p class="muted" id="prnMsg"></p><div id="prnList" class="pick-list pick-inline"></div></div>
+<div class="row"><button type="button" id="lockBtn">Заблокировать компьютер</button></div>
+<div class="row"><button type="button" id="powerRestartBtn">Перезагрузить через 60 с</button><button type="button" id="powerOffBtn">Выключить через 60 с</button><button type="button" id="powerCancelBtn">Отменить выключение</button></div>
+<div class="hide" id="powerBox"><p id="powerMsg" class="file-chosen"></p></div>
 <p class="muted">Перед перезагрузкой и выключением — окно «Отменить в течение 60 секунд»</p>
 </div>
 <div class="card tab-ai"><div class="split"><div><h2>Новое действие</h2><p class="muted">Выберите одно понятное действие. Перед выполнением компьютер попросит отдельное подтверждение.</p></div></div><div class="grid"><div class="field"><label for="op">Что сделать?</label><select id="op"><option value="create_text_file">Создать текстовый файл</option><option value="inspect_zip_artifact">Проверить ZIP-архив без распаковки</option><option value="build_app">Собрать программу</option></select></div><div id="pathWrap" class="field hide"><label id="pathLabel" for="relPath">Относительный путь внутри D:\\AI-Work</label><input id="relPath" placeholder="например, agent_console.py"></div><div id="nameWrap" class="field hide"><label for="filename">Как назвать файл?</label><input id="filename" placeholder="заметка.txt"></div></div><div id="zipWrap" class="field hide" style="margin-top:10px"><label for="zipArtifactFile">Выберите ZIP-архив</label><input id="zipArtifactFile" type="file" accept=".zip,application/zip,application/octet-stream"><div class="muted">Сначала архив проверяется. Распаковка возможна только отдельно, после просмотра результата и вашего подтверждения.</div><div id="zipPreview" class="muted" aria-live="polite"></div></div><div id="contentWrap" class="field hide" style="margin-top:10px"><label for="chatTextFile">При желании выберите готовый текстовый файл</label><input id="chatTextFile" type="file" accept=".txt,text/plain"><label for="content" style="margin-top:8px">Или напишите текст здесь</label><textarea id="content" placeholder="Текст для нового файла"></textarea><div id="artifactPreview" class="muted" aria-live="polite"></div></div><div class="row" style="margin-top:12px"><button id="submitTask">Подготовить действие</button><span id="submitMsg" class="muted"></span></div></div>
@@ -319,7 +321,7 @@ function isOwnPhrase(s){
     return heard.length>2?share>=0.7:share===1&&p.words.length===2;
   });
 }
-const PAGE_VERSION='2026-12-24.13';
+const PAGE_VERSION='2026-12-24.14';
 let soundTimer=0,soundBusy=false,soundLevel=null,soundMuted=false;
 // Задания, которые пульт создал сам: о них говорит свой блок, а не общие фразы уведомлений.
 const quietTaskIds=new Set();
@@ -543,6 +545,11 @@ if(/^(запусти|открой|включи)/.test(s)&&!/сборк/.test(s))
 if(/закрой/.test(s)&&s.includes('сообщени')){closeMessage();return;}
 if(s.includes('программ')&&(s.includes('список')||s.includes('какие')||s.includes('что установлено'))){$('appListBtn').onclick();return;}
 if(s.includes('файл')&&(s.includes('какие')||s.includes('список')||s.includes('что есть'))){$('fileListBtn').onclick();return;}
+if(s.includes('отмен')&&(s.includes('выключ')||s.includes('перезагруз'))){$('powerCancelBtn').onclick();return;}
+if(s.includes('заблок')){$('lockBtn').onclick();return;}
+if(s.includes('принтер')&&(s.includes('какие')||s.includes('список')||s.includes('что')||s.includes('есть'))){$('prnListBtn').onclick();return;}
+if(s.includes('печат')&&s.includes('файл')){$('printFileBtn').onclick();return;}
+if((s.includes('выключ')||s.includes('перезагруз'))&&(s.includes('компьютер')||s.includes('пк')||s.includes('пк '))){if(s.includes('перезагруз')){$('powerRestartBtn').onclick();}else{$('powerOffBtn').onclick();}return;}
 if(s.includes('файл')&&s.includes('телефон')){$('fileSendBtn').onclick();return;}
 if(s.includes('файл')&&(s.includes('открой')||s.includes('открыть'))){$('fileOpenBtn').onclick();return;}
 if(/^закрой/.test(s)&&!/сборк/.test(s)){const key=pcProgramFromSpeech(s);if(key){chosenApp=key;paintAppChoice();const t=PROGRAM_TITLES[key]||key;pcRun('Закрываю '+t,async()=>{const r=await pcTask('app',{kind:'close',name:key});pcSay(r.message||('Закрываю '+t),true);await refresh();});return;}}
@@ -574,7 +581,7 @@ $('micBtn').onclick=()=>{if(micOn)stopMic();else startMic();};
 
 // --- Блок 2 и 3: программы, текст, сообщение, файлы ---
 const PROGRAM_TITLES={notepad:'Блокнот',calc:'Калькулятор',mspaint:'Paint',explorer:'Проводник',write:'WordPad',chrome:'Chrome',telegram:'Telegram',word:'Word',excel:'Excel'};
-let pcBusy=false,appList=[],appListLoaded=false,chosenApp='',lastMessageId='',fileList=[],chosenFile='';
+let pcBusy=false,appList=[],appListLoaded=false,chosenApp='',lastMessageId='',fileList=[],chosenFile='',printerList=[];
 function pcSay(text,loud){const box=$('pcMsg');if(box)box.textContent=text||'';if(loud)speakForce(text);else speak(text);}
 async function pcTask(action,extra){
   if(!token)throw new Error('пульт не подключён к компьютеру');
@@ -761,6 +768,75 @@ $('fileSendBtn').onclick=()=>{
     await refresh();
   });
 };
+// --- Блок 4: печать, блокировка, перезагрузка и выключение ---
+let powerTimer=0,powerLeft=0;
+function paintPower(){
+  const box=$('powerBox'),msg=$('powerMsg');
+  if(!box||!msg)return;
+  if(powerLeft>0){
+    box.classList.remove('hide');
+    msg.textContent='ПК выключится через '+powerLeft+' с. Отменить — «Отменить выключение».';
+    msg.classList.remove('bad');
+  } else if(powerLeft===0&&!box.classList.contains('hide')){
+    msg.textContent='Время вышло: ПК выключается.';
+    msg.classList.add('bad');
+  }
+}
+function startPowerCountdown(seconds){
+  powerLeft=Math.max(0,Number(seconds)||60);
+  if(powerTimer){clearInterval(powerTimer);powerTimer=0;}
+  paintPower();
+  powerTimer=setInterval(()=>{powerLeft=Math.max(0,powerLeft-1);paintPower();if(!powerLeft){clearInterval(powerTimer);powerTimer=0;}},1000);
+}
+function stopPowerCountdown(text){
+  if(powerTimer){clearInterval(powerTimer);powerTimer=0;}
+  powerLeft=0;
+  const box=$('powerBox'),msg=$('powerMsg');
+  if(box&&msg){box.classList.remove('hide');msg.classList.remove('bad');msg.textContent=text||'Запланированного выключения нет.';}
+}
+function paintPrinters(){
+  const list=$('prnList');if(!list)return;
+  if(list.replaceChildren)list.replaceChildren();
+  if(!printerList.length){
+    const empty=document.createElement('div');empty.className='pick-group';empty.textContent='Принтеров не видно';list.appendChild(empty);return;
+  }
+  for(const item of printerList){
+    const row=document.createElement('div');row.className='file-row';
+    const name=document.createElement('span');name.textContent=item.name;
+    const mark=document.createElement('span');mark.className='sz';mark.textContent=item.default?'по умолчанию':'';
+    row.appendChild(name);row.appendChild(mark);
+    list.appendChild(row);
+  }
+}
+$('prnListBtn').onclick=()=>{closeAppMenu();pcRun('Спрашиваю принтеры',async()=>{
+  const r=await pcTask('printers',{});
+  printerList=Array.isArray(r.items)?r.items:[];
+  const box=$('prnBox');if(box)box.classList.remove('hide');
+  const note=$('prnMsg');if(note)note.textContent=r.message||('Принтеры на ПК: '+printerList.length);
+  paintPrinters();pcSay(r.message||'Принтеры получены.',true);await refresh();});};
+$('printFileBtn').onclick=()=>{
+  closeAppMenu();
+  if(!chosenFile){pcSay('Сначала нажмите «Файлы на ПК» и выберите файл для печати.',true);return;}
+  pcRun('Отправляю на печать',async()=>{const r=await pcTask('print_file',{relative_path:chosenFile});pcSay(r.message||'Отправил на печать',true);await refresh();});
+};
+$('lockBtn').onclick=()=>{closeAppMenu();pcRun('Блокирую экран ПК',async()=>{
+  const r=await pcTask('lock',{});pcSay(r.message||'Заблокировал экран ПК.',true);await refresh();});};
+function askPower(kind){
+  const word=kind==='restart'?'перезагрузить':'выключить';
+  if(!confirm('Точно '+word+' компьютер через 60 секунд? Отменить можно кнопкой «Отменить выключение».'))return;
+  pcRun('Готовлю '+word,async()=>{
+    const r=await pcTask('power',{kind});
+    if(powerLeft)stopPowerCountdown('');
+    startPowerCountdown(r.delay||60);
+    pcSay(r.message||('ПК будет выключаться через 60 секунд.'),true);await refresh();});
+}
+$('powerRestartBtn').onclick=()=>askPower('restart');
+$('powerOffBtn').onclick=()=>askPower('shutdown');
+$('powerCancelBtn').onclick=()=>{closeAppMenu();pcRun('Отменяю выключение',async()=>{
+  const r=await pcTask('power_cancel',{});
+  if(r&&r.message&&/Отменил/.test(r.message))stopPowerCountdown(r.message);
+  else stopPowerCountdown('Отменять нечего.');
+  pcSay(r.message||'Отменил выключение.',true);await refresh();});};
 function showTab(name){
   const wanted=name==='pc'?'pc':(name==='log'?'log':'ai');
   const cards=document.querySelectorAll('.tab-ai,.tab-pc,.tab-log,.tab-both');
