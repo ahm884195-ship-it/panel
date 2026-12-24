@@ -48,10 +48,11 @@ header p{display:none}
 <div class="card tab-both"><h2>Голос</h2><div id="voiceBox" class="row"><button id="voiceToggle" class="ghost" aria-pressed="false">🔊 Голосовые уведомления: выкл</button><button id="micBtn" class="secondary" aria-pressed="false">🎙 Голосовые команды</button><button id="speakCurrentBtn" class="ghost">Озвучить текущее действие</button><span id="voiceStatus" class="muted">Голос: выключен</span></div><div id="voiceLog" class="muted" aria-live="polite">Последние фразы: пока пусто · версия страницы 2026-12-24.4</div></div>
 <div class="card tab-pc"><div class="split"><div><h2>Состояние компьютера</h2><div id="conn" class="status">Проверка подключения…</div><div id="mode" class="muted"></div><div id="controlMsg" class="status" aria-live="polite">Готово.</div></div><div class="row"><button id="listenBtn" aria-pressed="false">Выполнять подтверждённые действия</button><button id="pauseBtn" class="secondary" aria-pressed="false">Пауза</button><button id="stopBtn" class="danger" aria-pressed="false">Остановить</button><button id="runLastBuildBtn" class="secondary">▶ Запустить последнюю сборку</button></div></div><p class="muted">Сначала подтвердите конкретное действие в списке ниже. Эта кнопка только разрешает компьютеру получать уже подтверждённые действия.</p></div>
 <div class="card tab-pc" id="pcFunctions"><h2>Функции компьютера</h2>
-<div class="row" style="align-items:flex-end"><div style="flex:1"><div class="lvl">40 %</div><div class="bar"><i></i></div></div></div>
-<div class="row"><button type="button" disabled>−10 % <span class="soon">в работе</span></button><button type="button" disabled>+10 % <span class="soon">в работе</span></button><button type="button" disabled>Без звука <span class="soon">в работе</span></button></div>
-<div class="row"><button type="button" disabled>Пауза · Играть <span class="soon">в работе</span></button><button type="button" disabled>Трек назад <span class="soon">в работе</span></button><button type="button" disabled>Трек вперёд <span class="soon">в работе</span></button></div>
-<p class="muted">Голосом: «громкость шестьдесят», «громче», «тише», «звук выключить»</p>
+<div class="row" style="align-items:flex-end"><div style="flex:1"><div class="lvl" id="sndLevel">—</div><div class="bar"><i id="sndBar" style="width:0%"></i></div></div></div>
+<div class="row"><button type="button" id="sndDown">−10 %</button><button type="button" id="sndUp">+10 %</button><button type="button" id="sndMute">Без звука</button></div>
+<div class="row"><button type="button" id="sndCheck">Проверить громкость</button><button type="button" id="sndMuteOff">Включить звук</button></div>
+<div class="row"><button type="button" id="sndPlay">Пауза · Играть</button><button type="button" id="sndPrev">Трек назад</button><button type="button" id="sndNext">Трек вперёд</button></div>
+<p class="muted" id="sndMsg">Голосом: «громкость шестьдесят», «громче», «тише», «звук выключить». Управление разрешено, пока пульт подключён.</p>
 <div class="row"><button type="button" disabled>Снимок экрана <span class="soon">в работе</span></button><button type="button" disabled>Открытые окна <span class="soon">в работе</span></button></div>
 <div class="row"><button type="button" disabled>Трансляция экрана — включить <span class="soon">в работе</span></button></div>
 <div class="row"><button type="button" disabled>Запустить программу <span class="soon">в работе</span></button><button type="button" disabled>Закрыть программу <span class="soon">в работе</span></button></div>
@@ -272,6 +273,68 @@ function isOwnPhrase(s){
   });
 }
 const PAGE_VERSION='2026-12-24.4';
+let soundTimer=0,soundBusy=false,soundLevel=null,soundMuted=false;
+function paintSound(){
+  const lvl=$('sndLevel'),bar=$('sndBar'),msg=$('sndMsg');
+  if(!lvl||!bar)return;
+  if(soundLevel===null){lvl.textContent='—';bar.style.width='0%';return}
+  lvl.textContent=(soundMuted?'Звук выключен · было ':'')+soundLevel+' %';
+  bar.style.width=(soundMuted?0:soundLevel)+'%';
+}
+function soundSay(text){const msg=$('sndMsg');if(msg)msg.textContent=text;speakForce(text)}
+async function soundApply(kind,extra){
+  if(!token){soundSay('Пульт не подключён к компьютеру.');return}
+  if(soundBusy)return;
+  soundBusy=true;
+  try{
+    const created=await buildApi('sound',Object.assign({kind},extra||{}));
+    const task=created&&created.task;
+    if(!task||!task.id)throw new Error('Сервер не вернул задание');
+    const approved=await api('approve',{task_id:task.id});
+    if(approved&&approved.accepted!==true)throw new Error('Задание не подтверждено');
+    const result=await soundWait(task.id);
+    if(result){
+      if(typeof result.level==='number')soundLevel=result.level;
+      if(typeof result.muted==='boolean')soundMuted=result.muted;
+      paintSound();
+      if(result.message)soundSay(result.message);
+    }else{
+      soundSay('Задание принято, отчёт ещё не пришёл.');
+    }
+    await refresh();
+  }catch(e){
+    soundSay('Звук не изменился: '+e.message);
+  }finally{
+    soundBusy=false;
+  }
+}
+async function soundWait(taskId){
+  for(let i=0;i<8;i++){
+    await new Promise(r=>setTimeout(r,1500));
+    try{
+      const d=await api('status');
+      lastTasks=d.tasks||[];
+      const t=lastTasks.find(x=>x.id===taskId);
+      if(t&&(t.status==='completed'||t.status==='failed')){
+        return t.status==='completed'?(t.result||{}):null;
+      }
+    }catch(e){}
+  }
+  return null;
+}
+function soundNumbers(text){
+  const digits=text.match(/\d{1,3}/);
+  if(digits)return Math.max(0,Math.min(100,parseInt(digits[0],10)));
+  const tens={'двадцать':20,'тридцать':30,'сорок':40,'пятьдесят':50,'шестьдесят':60,'семьдесят':70,'восемьдесят':80,'девяносто':90,'сто':100};
+  const ones={'ноль':0,'один':1,'два':2,'три':3,'четыре':4,'пять':5,'шесть':6,'семь':7,'восемь':8,'девять':9,'десять':10,'одиннадцать':11,'двенадцать':12,'тринадцать':13,'четырнадцать':14,'пятнадцать':15,'шестнадцать':16,'семнадцать':17,'восемнадцать':18,'девятнадцать':19};
+  let total=0,found=false;
+  for(const w of wordsOf(text)){
+    if(tens[w]!==undefined){total+=tens[w];found=true}
+    else if(ones[w]!==undefined){total+=ones[w];found=true}
+  }
+  return found?Math.max(0,Math.min(100,total)):null;
+}
+function soundTick(){if(token)soundApply('get')}
 const voiceHistory=[];
 function voiceLog(kind,text){
   const mark={ok:'принято',own:'пропущено как своя речь',early:'придержано до конца подсказки',miss:'не распознано'}[kind]||'услышано';
@@ -301,6 +364,15 @@ if(s.includes('выключить голос')){voiceOn=false;sessionStorage.set
 if(s.includes('микрофон')||s.includes('голосовые команды выкл')||s.includes('остановить команды')){stopMic();return;}
 if(s.includes('что подтвердить')||s.includes('какое действие')||s.includes('текущее действие')){const t=currentPendingTask();speakForce(t?taskDescription(t):'Нет действий, ожидающих подтверждения.');return;}
 if(s.includes('вариант')||s.includes('что можно')){speakBuildOptions();return;}
+if(/громкост|громче|тише|убав|прибав|звук/.test(s)){
+  const num=soundNumbers(s);
+  if(s.includes('громкост')&&num!==null){soundApply('level',{level:num});return;}
+  if(s.includes('выключ')&&s.includes('звук')||s.includes('без звука')){soundApply('mute',{mute:true});return;}
+  if(s.includes('включ')&&s.includes('звук')){soundApply('mute',{mute:false});return;}
+  if(s.includes('громче')||s.includes('прибав')){soundApply('delta',{delta:10});return;}
+  if(s.includes('тише')||s.includes('убав')){soundApply('delta',{delta:-10});return;}
+  if(s.includes('громкост')&&num===null){soundApply('get');return;}
+}
 if(s.includes('собер')||s.includes('собрат')||s.includes('сборку собрат')){armBuildAction('run');return;}
 if(/расп[ао]к/.test(s)&&/запуст|запуск/.test(s)){armBuildAction('install');return;}
 if(/расп[ао]к/.test(s)){armBuildAction('stage');return;}
@@ -325,6 +397,9 @@ function showTab(name){
   }
   for(const b of document.querySelectorAll('#tabsBar button'))b.classList.toggle('on',b.dataset.tab===wanted);
   sessionStorage.setItem('aw_tab',wanted);
+  if(wanted==='pc'){
+    if(!soundTimer){soundTick();soundTimer=setInterval(soundTick,15000);}
+  }else if(soundTimer){clearInterval(soundTimer);soundTimer=0;}
 }
 for(const b of document.querySelectorAll('#tabsBar button'))b.onclick=()=>showTab(b.dataset.tab);
 function paintState(){
@@ -336,6 +411,9 @@ function paintState(){
 }
 if(!token&&$('stateBar'))$('stateText').textContent='Пульт не подключён';
 showTab(sessionStorage.getItem('aw_tab')||'ai');
+const SOUND_BUTTONS=[['sndDown','delta',{delta:-10}],['sndUp','delta',{delta:10}],['sndMute','mute',{mute:true}],['sndMuteOff','mute',{mute:false}],['sndCheck','get',{}],['sndPlay','media',{media:'play_pause'}],['sndPrev','media',{media:'prev'}],['sndNext','media',{media:'next'}]];
+for(const [id,kind,extra] of SOUND_BUTTONS){const el=$(id);if(el)el.onclick=()=>soundApply(kind,extra);}
+paintSound();
 paintVoice();setPaired(Boolean(token));if(token)refresh();setInterval(refresh,20000);
 
 // Страница сама подтягивает свежую версию с сервера: GitHub хранит копию в телефоне 10 минут.
