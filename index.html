@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#5d687a;--line:#d8deea;--blue:#245edb;--red:#b42318;--green:#087443}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}header{background:#142748;color:white;padding:16px max(16px,calc((100vw - 980px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}header h1{font-size:20px;margin:0}header p{font-size:12px;margin:4px 0 0;color:#d7e3f7}main{max-width:980px;margin:18px auto;padding:0 14px;display:grid;gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 10px #1720330a}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.split{display:flex;justify-content:space-between;gap:10px;align-items:center}.muted{color:var(--muted);font-size:13px}.status{font-weight:700}.good{color:var(--green)}.bad{color:var(--red)}button{border:0;border-radius:8px;background:var(--blue);color:white;padding:10px 13px;font-weight:650;cursor:pointer}button.secondary{background:#526074}button.danger{background:#a52b2b}button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}button.mode-active{background:#087443;box-shadow:0 0 0 3px #08744333}button.secondary.mode-active{background:#9a6700}button.danger.mode-active{background:#8f1d1d}button.mode-pending{background:#8a5a00;box-shadow:0 0 0 3px #8a5a0033}button:active{transform:translateY(1px)}button:disabled{opacity:.7;cursor:wait}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);color:var(--ink);font:inherit}textarea{min-height:96px;resize:vertical}.field{display:grid;gap:5px;min-width:180px;flex:1}.task{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}.task h3{font-size:15px;margin:0 0 6px}.task pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#77809114;padding:10px;border-radius:8px;max-height:260px;overflow:auto;font-size:12px}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#75839a22;font-size:12px}.hide{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:650px){main{margin:10px auto}.grid{grid-template-columns:1fr}.card{padding:13px}header{padding:14px}header h1{font-size:18px}.split{align-items:flex-start;flex-direction:column}}
+</style></head><body>
+<header><div><h1>AI Work Control</h1><p>Управление файлами и программой на вашем компьютере</p></div><span id="deviceBadge" class="pill">не подключено</span></header>
+<main>
+<section id="pairCard" class="card"><h2>Подключить компьютер</h2><p class="muted">На компьютере откройте программу и нажмите «Код веб-пульта». Введите здесь показанные две цифры, затем подтвердите подключение в окне программы.</p><div class="row"><div class="field"><label for="pairCode">Код с компьютера</label><input id="pairCode" type="text" inputmode="numeric" pattern="[0-9]{2}" autocomplete="one-time-code" maxlength="2" placeholder="00"></div><button id="pairBtn">Подключить</button></div><p id="pairError" class="bad"></p></section>
+<section id="panel" class="hide">
+<div class="card"><div class="split"><div><h2>Состояние компьютера</h2><div id="conn" class="status">Проверка подключения…</div><div id="mode" class="muted"></div><div id="controlMsg" class="status" aria-live="polite">Готово.</div></div><div class="row"><button id="listenBtn" aria-pressed="false">Выполнять подтверждённые действия</button><button id="pauseBtn" class="secondary" aria-pressed="false">Пауза</button><button id="stopBtn" class="danger" aria-pressed="false">Остановить</button></div><div id="voiceBox" class="row" style="margin-top:10px"><button id="voiceToggle" class="ghost" aria-pressed="false">🔊 Голосовые уведомления: выкл</button><button id="micBtn" class="secondary" aria-pressed="false">🎙 Голосовые команды</button><button id="speakCurrentBtn" class="ghost">Озвучить текущее действие</button><span id="voiceStatus" class="muted">Голос: выключен</span></div></div><p class="muted">Сначала подтвердите конкретное действие в списке ниже. Эта кнопка только разрешает компьютеру получать уже подтверждённые действия.</p></div>
+<div class="card"><div class="split"><div><h2>Новое действие</h2><p class="muted">Выберите одно понятное действие. Перед выполнением компьютер попросит отдельное подтверждение.</p></div></div><div class="grid"><div class="field"><label for="op">Что сделать?</label><select id="op"><option value="create_text_file">Создать текстовый файл</option><option value="inspect_zip_artifact">Проверить ZIP-архив без распаковки</option><option value="build_app">Собрать программу</option></select></div><div id="pathWrap" class="field hide"><label id="pathLabel" for="relPath">Относительный путь внутри D:\\AI-Work</label><input id="relPath" placeholder="например, agent_console.py"></div><div id="nameWrap" class="field hide"><label for="filename">Как назвать файл?</label><input id="filename" placeholder="заметка.txt"></div></div><div id="zipWrap" class="field hide" style="margin-top:10px"><label for="zipArtifactFile">Выберите ZIP-архив</label><input id="zipArtifactFile" type="file" accept=".zip,application/zip,application/octet-stream"><div class="muted">Сначала архив проверяется. Распаковка возможна только отдельно, после просмотра результата и вашего подтверждения.</div><div id="zipPreview" class="muted" aria-live="polite"></div></div><div id="contentWrap" class="field hide" style="margin-top:10px"><label for="chatTextFile">При желании выберите готовый текстовый файл</label><input id="chatTextFile" type="file" accept=".txt,text/plain"><label for="content" style="margin-top:8px">Или напишите текст здесь</label><textarea id="content" placeholder="Текст для нового файла"></textarea><div id="artifactPreview" class="muted" aria-live="polite"></div></div><div class="row" style="margin-top:12px"><button id="submitTask">Подготовить действие</button><span id="submitMsg" class="muted"></span></div></div>
+<div class="card hide"><div class="split"><div><h2>Технический план</h2><p class="muted">Доступны проверка состояния, пауза для проверки человеком и отдельный тест приватного ZIP: он только скачивает карантинный тест-архив, проверяет SHA-256 и структуру, не распаковывая его. Создание плана не запускает его. Одобрение разрешит только первый шаг; следующий откроется после завершения предыдущего. Очередь ПК должна быть отдельно включена.</p></div><button id="jobsRefresh" class="ghost">Обновить планы</button></div><div class="grid"><div class="field"><label for="jobTitle">Название плана</label><input id="jobTitle" maxlength="200" placeholder="Например: проверить тестовый файл"></div><div class="field"><label for="stepLabel">Описание шага</label><input id="stepLabel" maxlength="200" placeholder="Что именно будет сделано"></div><div class="field"><label for="stepType">Тип шага</label><select id="stepType"><option value="status_check">Безопасная проверка состояния ПК</option><option value="human_check">Остановка для проверки человеком</option><option value="artifact_transport_test">Проверить приватную загрузку тестового ZIP</option></select></div></div><div class="field" style="margin-top:10px"><label for="stepInput">Входные данные шага — JSON object; для шагов без параметров оставьте {}</label><textarea id="stepInput" placeholder='{}'></textarea></div><div class="row" style="margin-top:10px"><button id="addPlanStep" class="secondary">Добавить шаг вручную</button><button id="addTestPlan" class="secondary">Заполнить готовый тест-план (3 шага)</button><button id="addArtifactTest" class="secondary">Заполнить тест приватного ZIP</button><button id="createPlan">Создать план на сервере</button><span id="planMsg" class="muted"></span></div><div id="draftSteps"></div><div id="jobs"></div><h3>События планов</h3><div id="jobEvents"></div></div>
+<div class="card"><div class="split"><div><h2>Действия и результаты</h2><p class="muted">Здесь вы подтверждаете действия и видите, что получилось.</p></div><button id="refreshBtn" class="ghost">Обновить список</button></div><div id="tasks"></div></div>
+<div class="card hide"><h2>Журнал событий</h2><p class="muted">Внутренний журнал.</p><div id="events"></div></div>
+<div class="row"><button id="logoutBtn" class="ghost">Отключить этот браузер</button><span class="muted">Сеанс ограничен по времени; код сопряжения одноразовый.</span></div>
+</section>
+</main>
+<script>
+const API='https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/remote-control';
+const JOB_API='https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/agent-jobs';
+const TEXT_ARTIFACT_API='https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/artifact-text';
+const ZIP_ARTIFACT_API='https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/artifact-zip';
+const $=(id)=>document.getElementById(id); let token=sessionStorage.getItem('aw_token')||''; let device=sessionStorage.getItem('aw_device')||''; let busy=false;
+function authHeaders(){return {'Content-Type':'application/json','Authorization':'Bearer '+token}}
+async function api(action,extra={}){const endpoint=['continue_job','jobs_status','create_job','approve_job','cancel_job'].includes(action)?JOB_API:API;const r=await fetch(endpoint,{method:'POST',headers:token?authHeaders():{'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});let j={};try{j=await r.json()}catch{}if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+function setPaired(on){$('pairCard').classList.toggle('hide',on);$('panel').classList.toggle('hide',!on);$('deviceBadge').textContent=on?'Пульт подключён':'не подключено'}
+function showError(text){$('pairError').textContent=text||''}
+$('pairBtn').onclick=async()=>{showError('');const code=$('pairCode').value.trim();if(!/^[0-9]{2}$/.test(code)){showError('Введите ровно две цифры.');return}try{const x=await api('pair_exchange',{code});showError('Запрос отправлен. Подтвердите подключение в окне программы на компьютере…');const until=Date.now()+110000;while(Date.now()<until){await new Promise(r=>setTimeout(r,1500));const p=await api('pair_poll',{request_id:x.request_id,candidate_token:x.token});if(p.approved){token=p.token;device=p.device_id;sessionStorage.setItem('aw_token',token);sessionStorage.setItem('aw_device',device);$('pairCode').value='';showError('');setPaired(true);await refresh();return}}showError('Время ожидания истекло. Запустите сопряжение заново на ПК.')}catch(e){showError(e.message)}};
+function safeText(v){return v==null?'':String(v)}
+function taskLabel(t){return ({needs_input:'Нужно подтвердить',queued:'Ожидает выполнения',approved:'Подтверждено',running:'Выполняется',completed:'Готово',failed:'Не выполнено',rejected:'Отклонено'})[t]||'Состояние: '+safeText(t)}
+function taskTitle(t){return ({create_text_file:'Создать текстовый файл',inspect_zip_artifact:'Проверить ZIP-архив',extract_zip_artifact:'Распаковать ZIP-архив',build_app:'Собрать программу',list_files:'Показать список файлов',read_text_file:'Прочитать текстовый файл',open_text_file:'Открыть текстовый файл',syntax_check:'Проверить файл программы',python_smoke:'Безопасная проверка'})[t.task_type]||'Действие'}
+function taskDescription(t){const p=t.payload||{};if(t.task_type==='create_text_file')return 'Создать файл «'+safeText(p.filename)+'» в папке D:\\AI-Work\\inbox.\n\nТекст:\n'+safeText(p.preview!==undefined?p.preview:p.content);if(t.task_type==='build_app')return 'Собрать программу в отдельной папке. Имеющаяся сборка останется без изменений.';if(t.task_type==='inspect_zip_artifact')return 'Проверить архив «'+safeText(p.file_name)+'» ('+safeText(p.byte_size)+' байт). Показать содержимое; ничего не распаковывать и не запускать.';if(t.task_type==='extract_zip_artifact')return 'Распаковать ранее проверенный архив в отдельную новую папку внутри D:\\AI-Work\\jobs. Существующие файлы не объединяются и не заменяются.';return 'Выполнить выбранное безопасное действие.'}
+
+let draftSteps=[];
+function renderDraftSteps(){const root=$('draftSteps');root.replaceChildren();draftSteps.forEach((s,i)=>{const row=document.createElement('article');row.className='task';const text=document.createElement('div');text.textContent=(i+1)+'. '+s.label+' ['+s.step_type+']';row.appendChild(text);const b=document.createElement('button');b.textContent='Убрать';b.className='ghost';b.onclick=()=>{draftSteps.splice(i,1);renderDraftSteps()};row.appendChild(b);root.appendChild(row)})}
+async function jobAction(action,id){if(!confirm(action==='approve_job'?'Одобрить план? Будет разрешён только первый шаг.':action==='cancel_job'?'Отменить план?':'Продолжить после проверки человеком?'))return;try{const r=await api(action,{job_id:id});if(r.accepted!==true)throw new Error('План уже изменился или действие недоступно');await refreshJobs()}catch(e){alert(e.message)}}
+function renderJobs(data){const root=$('jobs');root.replaceChildren();const jobs=data?.jobs||[],steps=data?.steps||[];if(!jobs.length){root.textContent='Планов пока нет.';return}for(const j of jobs){const box=document.createElement('article');box.className='task';const title=document.createElement('h3');title.textContent=j.title+' · '+j.status;box.appendChild(title);const meta=document.createElement('div');meta.className='muted';meta.textContent='ID '+j.id+' · '+new Date(j.created_at).toLocaleString();box.appendChild(meta);const list=document.createElement('ol');for(const s of steps.filter(x=>x.job_id===j.id)){const li=document.createElement('li');li.textContent=s.step_index+'. '+s.step_type+' — '+s.status;list.appendChild(li)}box.appendChild(list);const row=document.createElement('div');row.className='row';if(j.status==='waiting_for_approval'){const a=document.createElement('button');a.textContent='Одобрить план';a.onclick=()=>jobAction('approve_job',j.id);const c=document.createElement('button');c.textContent='Отклонить / отменить';c.className='danger';c.onclick=()=>jobAction('cancel_job',j.id);row.append(a,c)}if(j.status==='waiting_for_human_check'){const c=document.createElement('button');c.textContent='Продолжить после моей проверки';c.onclick=()=>jobAction('continue_job',j.id);row.appendChild(c)}if(!['completed','failed','rejected','cancelled','expired'].includes(j.status)&&j.status!=='waiting_for_approval'){const c=document.createElement('button');c.textContent='Отменить план';c.className='danger';c.onclick=()=>jobAction('cancel_job',j.id);row.appendChild(c)}box.appendChild(row);root.appendChild(box)}}
+function renderJobEvents(events){const root=$('jobEvents');root.replaceChildren();if(!events||!events.length){root.textContent='Пока нет событий планов.';return}for(const e of events.slice(0,20)){const card=document.createElement('article');card.className='task';const title=document.createElement('b');title.textContent=e.summary||e.event_type||'Событие';const meta=document.createElement('div');meta.className='muted';meta.textContent=new Date(e.created_at).toLocaleString()+' · план '+safeText(e.job_id).slice(0,8)+' · '+safeText(e.from_status||'новое')+' → '+safeText(e.to_status||'');card.append(title,meta);if('speechSynthesis'in window){const speak=document.createElement('button');speak.textContent='🔊 Озвучить';speak.className='ghost';speak.onclick=()=>{const u=new SpeechSynthesisUtterance(title.textContent);u.lang='ru-RU';window.speechSynthesis.cancel();window.speechSynthesis.speak(u)};card.appendChild(speak)}root.appendChild(card)}}
+async function refreshJobs(){try{const d=await api('jobs_status');renderJobs(d);renderJobEvents(d.events||[])}catch(e){$('jobs').textContent='Ошибка чтения планов: '+e.message}}
+$('addPlanStep').onclick=()=>{try{const input=JSON.parse($('stepInput').value||'{}');if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Ожидается JSON object');const type=$('stepType').value,label=$('stepLabel').value.trim();if(!label)throw new Error('Укажите описание шага');if(draftSteps.length>=10)throw new Error('В плане максимум 10 шагов');draftSteps.push({step_type:type,label,idempotency_key:'ui-'+Date.now()+'-'+Math.random().toString(16).slice(2),input});$('stepLabel').value='';$('stepInput').value='{}';renderDraftSteps();$('planMsg').textContent='Шаг добавлен только в черновик браузера.'}catch(e){$('planMsg').textContent='Ошибка: '+e.message}};
+$('addTestPlan').onclick=()=>{const stamp=Date.now();draftSteps=[{step_type:'status_check',label:'Шаг 1 — проверить состояние ПК',idempotency_key:'test-'+stamp+'-1',input:{}},{step_type:'human_check',label:'Шаг 2 — остановиться для проверки человеком',idempotency_key:'test-'+stamp+'-2',input:{}},{step_type:'status_check',label:'Шаг 3 — проверить состояние после продолжения',idempotency_key:'test-'+stamp+'-3',input:{}}];$('jobTitle').value='Тестовый план из трёх шагов';renderDraftSteps();$('planMsg').textContent='Готовый тест-план заполнен только в браузере. Нажмите «Создать план на сервере» для отправки.'};
+$('addArtifactTest').onclick=()=>{const stamp=Date.now();draftSteps=[{step_type:'artifact_transport_test',label:'Скачать карантинный тестовый ZIP, сверить SHA-256 и проверить структуру без распаковки',idempotency_key:'artifact-test-'+stamp,input:{artifact_id:'1e9478aa-970d-4c2d-ada7-68a209ee7cbe'}}];$('jobTitle').value='Тест приватной передачи ZIP';renderDraftSteps();$('planMsg').textContent='Заполнен тестовый план: только скачать, сверить SHA-256 и проверить ZIP; содержимое не запускается.'};
+$('createPlan').onclick=async()=>{if(!draftSteps.length){$('planMsg').textContent='Добавьте минимум один шаг.';return}const title=$('jobTitle').value.trim();if(!title){$('planMsg').textContent='Введите название плана.';return}if(!confirm('Создать план «'+title+'»? Он только появится в списке ожидания; выполнения без отдельного одобрения не будет.'))return;try{const r=await api('create_job',{title,steps:draftSteps});$('planMsg').textContent='Создан план '+r.job_id+'; пока ожидает отдельного одобрения.';draftSteps=[];$('jobTitle').value='';renderDraftSteps();await refreshJobs()}catch(e){$('planMsg').textContent='Не создано: '+e.message}};
+$('jobsRefresh').onclick=refreshJobs;
+async function proposeExtraction(inspectionTaskId){try{const r=await api('create_task',{task_type:'extract_zip_artifact',payload:{inspection_task_id:inspectionTaskId}});$('submitMsg').textContent='Появилось отдельное действие «Распаковать ZIP». Подтвердите его в списке ниже.';await refresh()}catch(e){$('submitMsg').textContent='Не удалось подготовить распаковку: '+e.message}}
+function renderTasks(tasks){const root=$('tasks');root.replaceChildren();if(!tasks||!tasks.length){root.textContent='Пока действий нет.';return}for(const t of tasks){const box=document.createElement('article');box.className='task';const h=document.createElement('h3');h.textContent=taskTitle(t)+' · '+taskLabel(t.status);box.appendChild(h);const meta=document.createElement('div');meta.className='muted';meta.textContent=t.created_at?'Добавлено: '+new Date(t.created_at).toLocaleString():'';box.appendChild(meta);const pre=document.createElement('pre');pre.textContent=taskDescription(t);box.appendChild(pre);const row=document.createElement('div');row.className='row';if(t.status==='needs_input'||t.status==='queued'){const yes=document.createElement('button');yes.textContent='Подтвердить это действие';yes.onclick=()=>decide(t.id,true,t);const no=document.createElement('button');no.textContent='Отклонить';no.className='danger';no.onclick=()=>decide(t.id,false,t);row.append(yes,no)}if(t.task_type==='inspect_zip_artifact'&&t.status==='completed'){const extract=document.createElement('button');extract.textContent='Предложить распаковку в новую папку';extract.className='secondary';extract.onclick=()=>proposeExtraction(t.id);row.appendChild(extract)}if(['completed','failed','rejected'].includes(t.status)){const detail=document.createElement('button');detail.textContent='Показать итог';detail.className='secondary';detail.onclick=()=>details(t.id);row.appendChild(detail)}box.appendChild(row);root.appendChild(box)}}
+function renderEvents(events){const root=$('events');root.replaceChildren();if(!events||!events.length){root.textContent='Пока нет событий.';return}for(const e of events.slice(0,25)){const card=document.createElement('article');card.className='task';const title=document.createElement('b');title.textContent=e.summary||e.event_type||'Событие';const meta=document.createElement('div');meta.className='muted';const time=e.created_at?new Date(e.created_at).toLocaleString():'';meta.textContent=time+' · задание '+safeText(e.task_id||'').slice(0,8)+' · '+safeText(e.from_status||'новое')+' → '+safeText(e.to_status||'');card.append(title,meta);root.appendChild(card)}}
+async function refresh(){if(!token||busy)return;busy=true;try{const results=await Promise.allSettled([api('status'),api('jobs_status')]);if(results[0].status==='rejected')throw results[0].reason;const d=results[0].value;device=d.device_id||device;sessionStorage.setItem('aw_device',device);$('conn').textContent='Связь с пультом установлена';$('conn').className='status good';paintMode(d.control?.mode||'stopped');lastTasks=d.tasks||[];renderTasks(d.tasks||[]);renderEvents(d.events||[]);const jd=results[1].status==='fulfilled'?results[1].value:null;if(jd){renderJobs(jd);renderJobEvents(jd.events||[])}else $('jobs').textContent='Ошибка чтения планов: '+results[1].reason.message;handleVoiceNotifications(d,jd);}catch(e){$('conn').textContent='Ошибка связи: '+e.message;$('conn').className='status bad';if((e.message||'').includes('Session'))logoutLocal()}finally{busy=false}}
+async function decide(id,yes,task){const action=task?taskTitle(task):'это действие';if(!confirm((yes?'Выполнить':'Отклонить')+' действие «'+action+'»?\n\n'+(task?taskDescription(task):'')))return;try{const r=await api(yes?'approve':'reject',{task_id:id});if(r.accepted!==true)throw new Error('Это действие уже изменилось или больше не ожидает подтверждения.');await refresh()}catch(e){alert(e.message)}}
+function readableResult(task){const r=task?.result||{};if(task?.status==='failed'){const e=safeText(r.error);if(e.includes('..')||e.includes('абсолютный путь'))return 'Архив отклонён: внутри обнаружен путь за пределы папки. Ничего не распаковано.';if(e.toLowerCase().includes('already exists')||e.includes('уже существует'))return 'Не распаковано: папка назначения уже существует. Имеющиеся файлы не изменены.';return 'Действие не выполнено: '+(e||safeText(r.message)||'неизвестная ошибка')}if(task?.task_type==='inspect_zip_artifact'){const files=(r.files||[]).map(f=>'• '+f.name+' ('+f.uncompressed_bytes+' байт)').join('\n');return 'Архив проверен. Файлов: '+safeText(r.file_count)+'; общий размер после распаковки: '+safeText(r.uncompressed_bytes)+' байт.\n'+files+'\n\nАрхив не распаковывался.'}if(task?.task_type==='extract_zip_artifact'){const files=(r.files||[]).map(f=>'• '+f.name).join('\n');return 'Распаковка завершена. Папка: '+safeText(r.path)+'\nФайлов: '+safeText(r.file_count)+'\n'+files}if(r.path)return 'Готово. Путь: '+r.path+(r.bytes?'\nРазмер: '+r.bytes+' байт':'');return safeText(r.message)||'Действие завершено.'}
+async function details(id){try{const d=await api('task_detail',{task_id:id});alert(readableResult(d.task))}catch(e){alert(e.message)}}
+let controlBusy=false,lastMode='stopped';
+function paintMode(mode){lastMode=mode;const items=[['running',$('listenBtn'),'Выполнять подтверждённые действия','✓ Выполнение включено'],['paused',$('pauseBtn'),'Пауза','Ⅱ Приостановлено'],['stopped',$('stopBtn'),'Остановить','■ Остановлено']];for(const [value,button,idle,active] of items){const selected=value===mode;button.classList.toggle('mode-active',selected);button.classList.remove('mode-pending');button.setAttribute('aria-pressed',selected?'true':'false');button.textContent=selected?active:idle} $('mode').textContent='Состояние: '+({running:'выполнение разрешённых действий включено',paused:'пауза',stopped:'остановлено'}[mode]||'неизвестно')}
+async function control(mode,phrase){if(controlBusy){if(phrase)speakForce('Команда не выполнена: предыдущая ещё отправляется.');return}controlBusy=true;const buttons=[$('listenBtn'),$('pauseBtn'),$('stopBtn')];buttons.forEach(b=>b.disabled=true);const chosen=buttons[mode==='running'?0:mode==='paused'?1:2];chosen.classList.add('mode-pending');chosen.textContent='Отправляю команду…';$('controlMsg').textContent='Обновляю состояние…';try{await api('control',{mode});if(phrase)speakForce(phrase);paintMode(mode);$('controlMsg').textContent='Состояние обновлено.';await refresh()}catch(e){if(phrase)speakForce('Команда не выполнена: '+e.message);paintMode(lastMode);$('controlMsg').textContent='Команда не подтверждена: '+e.message;alert(e.message)}finally{controlBusy=false;buttons.forEach(b=>b.disabled=false)}}
+$('listenBtn').onclick=()=>control('running');$('pauseBtn').onclick=()=>control('paused');$('stopBtn').onclick=()=>control('stopped');$('refreshBtn').onclick=refresh;
+function logoutLocal(){try{stopMic()}catch{}voiceSeeded=jobsSeeded=false;seenTaskStatus.clear();seenEventIds.clear();token='';device='';sessionStorage.removeItem('aw_token');sessionStorage.removeItem('aw_device');setPaired(false)}
+$('logoutBtn').onclick=async()=>{try{await api('logout')}catch{}logoutLocal()};
+function updateOp(){const op=$('op').value;const needsPath=['read_text_file','syntax_check','open_text_file'].includes(op);$('pathWrap').classList.toggle('hide',!needsPath);$('nameWrap').classList.toggle('hide',op!=='create_text_file');$('contentWrap').classList.toggle('hide',op!=='create_text_file');$('zipWrap').classList.toggle('hide',op!=='inspect_zip_artifact');if(op==='open_text_file'){ $('pathLabel').textContent='Путь к TXT в D:\\AI-Work\\inbox';$('relPath').placeholder='inbox\\arena_chat_to_pc_20261221.txt'}else{$('pathLabel').textContent='Относительный путь внутри D:\\AI-Work';$('relPath').placeholder='например, agent_console.py'}}
+$('op').onchange=updateOp;updateOp();
+$('submitTask').onclick=async()=>{try{const op=$('op').value;let payload={};if(op==='read_text_file'||op==='syntax_check'||op==='open_text_file')payload.relative_path=$('relPath').value.trim();if(op==='create_text_file'){const file=$('chatTextFile').files[0];if(file){if(file.size<1||file.size>65536)throw new Error('TXT должен быть размером 1–65536 байт');const filename=file.name;const encoded=btoa(unescape(encodeURIComponent(filename)));const up=await fetch(TEXT_ARTIFACT_API,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/octet-stream','X-Artifact-Name-B64':encoded},body:await file.arrayBuffer()});const result=await up.json();if(!up.ok)throw new Error(result.error||('HTTP '+up.status));const preview=result.preview.slice(0,4000);payload={filename:result.file_name,preview,preview_truncated:result.preview.length>preview.length,artifact_id:result.artifact_id,sha256:result.sha256,byte_size:result.byte_size};$('artifactPreview').textContent='Файл подготовлен. Компьютер создаст его только после вашего подтверждения.';$('content').value=result.preview;$('filename').value=result.file_name}else{payload.filename=$('filename').value.trim();payload.content=$('content').value}}if(op==='inspect_zip_artifact'){const file=$('zipArtifactFile').files[0];if(!file)throw new Error('Выберите ZIP-файл');if(file.size<1||file.size>10485760)throw new Error('ZIP должен быть размером 1–10 MiB');const encoded=btoa(unescape(encodeURIComponent(file.name)));const up=await fetch(ZIP_ARTIFACT_API,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/octet-stream','X-Artifact-Name-B64':encoded},body:await file.arrayBuffer()});const stored=await up.json();if(!up.ok)throw new Error(stored.error||('HTTP '+up.status));payload={artifact_id:stored.artifact_id,file_name:stored.file_name,byte_size:stored.byte_size,sha256:stored.sha256};$('zipPreview').textContent='Архив загружен для проверки. Он ещё не распаковывался.'}const r=await api('create_task',{task_type:op,payload});$('submitMsg').textContent='Действие добавлено. Подтвердите его в списке ниже.';await refresh()}catch(e){$('submitMsg').textContent=e.message}};
+
+// ---- Голос: уведомления + команды (только режимы / обновление / подтверждение-отклонение текущей задачи) ----
+const hasSpeech='speechSynthesis' in window;
+let voiceOn=sessionStorage.getItem('aw_voice')==='1';
+let voiceBlocked=voiceOn&&hasSpeech; // Chrome молчит, пока на странице не было нажатия; после обновления страницы это повторяется
+let voicesLoaded=false;
+let lastTasks=[];
+let seenTaskStatus=new Map(),seenEventIds=new Set(),voiceSeeded=false,jobsSeeded=false,lastVoiceMode=null;
+let pendingVoiceAction=null,pendingVoiceTimer=0,recog=null,micOn=false;
+let ownPhrases=[],speechEndedAt=0;
+// Chrome видит голос, но движок Windows его не произносит (ошибка synthesis-failed) — переходим на текст.
+let voiceBroken=false;
+function voiceNote(text,bad){const v=$('voiceStatus');v.textContent=text;v.className=bad?'muted bad':'muted';}
+function hasRussianVoice(){try{return window.speechSynthesis.getVoices().some(v=>/^ru([-_]|$)/i.test(v.lang))}catch(e){return false}}
+// Браузер не сможет проговорить фразу: тогда ответ показывается текстом, чтобы команда не потерялась.
+function cannotSpeak(){return !hasSpeech||voiceBlocked||voiceBroken||(voicesLoaded&&!hasRussianVoice())}
+function voiceProblem(){
+  if(!hasSpeech)return 'озвучка недоступна в этом браузере, ответы показываются текстом';
+  if(voiceBlocked)return 'браузер молчит, пока вы не нажмёте на страницу, ответы показываются текстом';
+  if(voiceBroken)return 'браузер не смог произнести фразу этим голосом, ответы показываются текстом. Голосом говорит программа на ПК';
+  if(voicesLoaded&&!hasRussianVoice())return 'в этом браузере нет русского голоса, ответы показываются текстом. Голос будет, если открыть пульт в Google Chrome после установки RHVoice';
+  return '';
+}
+function showAnswer(text){
+  const t=String(text||'').trim().slice(0,300);if(!t)return;
+  let prefix='Ответ: ';
+  if(!hasSpeech)prefix='Ответ (озвучка недоступна): ';
+  else if(voiceBroken)prefix='Ответ (браузер не смог произнести): ';
+  else if(voiceBlocked)prefix='Ответ (голос включится после нажатия на страницу): ';
+  else if(voicesLoaded&&!hasRussianVoice())prefix='Ответ (в браузере нет русского голоса): ';
+  voiceNote(prefix+t,false)
+}
+function paintVoice(){
+  const on=voiceOn&&hasSpeech&&!voiceBlocked,problem=voiceOn?voiceProblem():'';
+  $('voiceToggle').textContent='🔊 Голосовые уведомления: '+(on?'вкл':voiceOn&&hasSpeech?'нажмите, чтобы включить':'выкл');
+  $('voiceToggle').setAttribute('aria-pressed',on?'true':'false');
+  $('micBtn').setAttribute('aria-pressed',micOn?'true':'false');
+  voiceNote('Голос: '+(!voiceOn?'выключен':problem||(micOn?'уведомления и команды включены':'уведомления включены, команды выключены')),Boolean(problem));
+}
+function unblockVoice(){if(voiceBlocked){voiceBlocked=false;paintVoice();}}
+function wordsOf(text){return String(text||'').toLowerCase().replace(/ё/g,'е').split(/[^a-zа-я0-9]+/).filter(Boolean);}
+function say(text){
+  try{
+    const u=new SpeechSynthesisUtterance(String(text).slice(0,400)),phrase={u,words:wordsOf(u.text),endedAt:0,limit:0};
+    u.lang='ru-RU';
+    ownPhrases=[...ownPhrases.slice(-9),phrase];
+    const ended=()=>{clearTimeout(phrase.limit);speechEndedAt=phrase.endedAt=Date.now();};
+    // Если браузер «застрял» на фразе, она сбрасывается, иначе не прозвучат и следующие.
+    u.onstart=()=>{unblockVoice();phrase.limit=setTimeout(()=>window.speechSynthesis.cancel(),5000+150*u.text.length);};
+    u.onend=ended;
+    u.onerror=e=>{
+      ended();
+      if(e.error==='canceled'||e.error==='interrupted')return;
+      if(e.error==='not-allowed'){voiceBlocked=true;paintVoice();voiceNote('Голос: '+voiceProblem(),true);return}
+      voicesLoaded=true;
+      voiceBroken=true;
+      paintVoice();
+      showAnswer(u.text);
+    };
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function speak(text){if(!text||!voiceOn)return;if(cannotSpeak()){showAnswer(text);return}say(text);}
+function speakForce(text){if(!text)return;if(cannotSpeak()){showAnswer(text);return}window.speechSynthesis.cancel();say(text);}
+function currentPendingTask(){return lastTasks.find(t=>t.status==='needs_input'||t.status==='queued')||null;}
+
+// Что уже известно и повторно не произносится: состояние каждого действия и номера событий.
+const TASK_PHRASES={needs_input:name=>'Новое действие: '+name+'. Требуется подтверждение.',completed:name=>'Действие завершено: '+name+'.',failed:name=>'Действие не выполнено: '+name+'.'};
+function voiceEvents(d,jd){
+  // Номера событий у действий и у планов свои и могут совпасть, поэтому ключи разные. Порядок — от старых к новым.
+  const list=[...(d.events||[]).map(e=>({...e,key:'task-'+(e.id||e.summary)})),...((jd&&jd.events)||[]).map(e=>({...e,key:'job-'+(e.id||e.summary)}))];
+  return list.sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||a.id-b.id);
+}
+function seedVoice(d,jd){
+  for(const t of d.tasks||[])seenTaskStatus.set(t.id,t.status);
+  for(const e of voiceEvents(d,jd))seenEventIds.add(e.key);
+  lastVoiceMode=d.control?.mode||lastVoiceMode;
+  voiceSeeded=true;if(jd)jobsSeeded=true;
+}
+function handleVoiceNotifications(d,jd){
+  if(!voiceOn||voiceBlocked||!voiceSeeded){seedVoice(d,jd);return;}
+  if(jd&&!jobsSeeded){for(const e of voiceEvents({},jd))seenEventIds.add(e.key);jobsSeeded=true;}
+  let left=3; // за одно обновление не больше трёх фраз; остальные прозвучат при следующем
+  const mode=d.control?.mode;
+  if(mode&&mode!==lastVoiceMode){lastVoiceMode=mode;speak('Режим: '+({running:'выполнение включено',paused:'пауза',stopped:'остановлено'}[mode]||mode));left--;}
+  const tasks=new Map((d.tasks||[]).map(t=>[t.id,t]));
+  for(const e of voiceEvents(d,jd)){
+    if(seenEventIds.has(e.key))continue;
+    const t=tasks.get(e.task_id),phrase=t&&TASK_PHRASES[e.to_status];
+    let text=e.summary;
+    // О новом, завершённом и невыполненном действии говорит его название, один раз и только пока это так.
+    if(phrase)text=t.status===e.to_status&&seenTaskStatus.get(t.id)!==t.status?phrase(taskTitle(t)):'';
+    if(text){if(!left)return;speak(text);left--;}
+    if(phrase&&text)seenTaskStatus.set(t.id,t.status);
+    seenEventIds.add(e.key);
+  }
+  for(const t of [...tasks.values()].reverse()){ // события могло не быть, а состояние изменилось
+    if(seenTaskStatus.get(t.id)===t.status)continue;
+    const phrase=TASK_PHRASES[t.status];
+    if(phrase){if(!left)return;speak(phrase(taskTitle(t)));left--;}
+    seenTaskStatus.set(t.id,t.status);
+  }
+}
+$('voiceToggle').onclick=()=>{
+  const waiting=voiceOn&&voiceBlocked; // на кнопке написано «нажмите, чтобы включить»
+  voiceBlocked=false;
+  voiceBroken=false; // новая попытка: на телефоне свой движок речи, он может работать
+  if(!waiting){voiceOn=!voiceOn;sessionStorage.setItem('aw_voice',voiceOn?'1':'0');}
+  paintVoice();
+  speakForce(voiceOn?'Голосовые уведомления включены.':'Голосовые уведомления выключены.');
+};
+document.addEventListener('click',unblockVoice);
+if(hasSpeech){
+  window.speechSynthesis.onvoiceschanged=()=>{voicesLoaded=true;paintVoice();};
+  window.speechSynthesis.getVoices(); // с этого вызова Chrome начинает загружать список голосов
+  setTimeout(()=>{if(!voicesLoaded){voicesLoaded=true;paintVoice();}},3000);
+}
+$('speakCurrentBtn').onclick=()=>{const t=currentPendingTask();speakForce(t?taskDescription(t):'Нет действий, ожидающих подтверждения.');};
+async function decideVoice(yes,task){try{const r=await api(yes?'approve':'reject',{task_id:task.id});if(r.accepted!==true)throw new Error('Действие уже изменилось или больше не ожидает подтверждения.');speakForce(yes?'Действие подтверждено.':'Действие отклонено.');await refresh();}catch(e){speakForce('Команда не выполнена: '+e.message);alert(e.message);}}
+function armVoiceAction(kind){const t=currentPendingTask();if(!t){speakForce('Нет действий, ожидающих подтверждения.');return;}const label=kind==='confirm'?'Подтвердить':'Отклонить';if(pendingVoiceAction&&pendingVoiceAction.kind===kind&&pendingVoiceAction.taskId===t.id){clearTimeout(pendingVoiceTimer);pendingVoiceAction=null;decideVoice(kind==='confirm',t);return;}pendingVoiceAction={kind,taskId:t.id};speakForce(label+' действие «'+taskTitle(t)+'»? Повторите «'+(kind==='confirm'?'подтвердить':'отклонить')+'» для выполнения.');clearTimeout(pendingVoiceTimer);pendingVoiceTimer=setTimeout(()=>{pendingVoiceAction=null;},15000);}
+function stopMic(){micOn=false;if(recog){try{recog.onend=null;recog.stop();}catch(e){}recog=null;}paintVoice();}
+function panelSpeaking(){return hasSpeech&&(window.speechSynthesis.speaking||window.speechSynthesis.pending||Date.now()-speechEndedAt<1500);}
+function isOwnPhrase(s){
+  // Микрофон слышит и сам пульт: целую его фразу или её часть от трёх слов командой не считаем.
+  const heard=wordsOf(s);
+  return heard.length>1&&ownPhrases.some(p=>{
+    if(p.endedAt&&Date.now()-p.endedAt>10000)return false;
+    const share=heard.filter(w=>p.words.includes(w)).length/heard.length;
+    return heard.length>2?share>=0.7:share===1&&p.words.length===2;
+  });
+}
+function handleVoiceCommand(raw){
+const s=String(raw||'').toLowerCase().replace(/[«»".,!?]/g,' ').replace(/\s+/g,' ').trim();if(!s)return;
+if(isOwnPhrase(s)){voiceNote('Похоже на фразу пульта, пропущено: '+s);return;}
+if(panelSpeaking()){voiceNote('Пульт ещё говорил, команда не принята: '+s);return;}
+if((' '+s+' ').includes(' не ')){voiceNote('Команда с «не» не выполняется: '+s);return;}
+voiceNote('Распознано: '+s);
+if(s.includes('включить голос')){if(!voiceOn){voiceOn=true;sessionStorage.setItem('aw_voice','1');paintVoice();}speakForce('Голосовые уведомления включены.');return;}
+if(s.includes('выключить голос')){voiceOn=false;sessionStorage.setItem('aw_voice','0');paintVoice();return;}
+if(s.includes('микрофон')||s.includes('голосовые команды выкл')||s.includes('остановить команды')){stopMic();return;}
+if(s.includes('что подтвердить')||s.includes('какое действие')||s.includes('текущее действие')){const t=currentPendingTask();speakForce(t?taskDescription(t):'Нет действий, ожидающих подтверждения.');return;}
+if(s.includes('подтверд')){armVoiceAction('confirm');return;}
+if(s.includes('отклон')){armVoiceAction('reject');return;}
+if(s.includes('выполнять')||s.includes('включить выполнение')){control('running','Включаю выполнение.');return;}
+if(s.includes('пауз')||s.includes('приостанов')){control('paused','Пауза.');return;}
+if(s.includes('обнов')){refresh();speakForce('Обновляю список.');return;}
+if(s.includes('останов')){control('stopped','Остановлено.');return;}
+voiceNote('Команда не распознана: '+s);}
+function startMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){voiceNote('Голосовые команды недоступны в этом браузере',true);return;}if(!voiceOn){voiceOn=true;sessionStorage.setItem('aw_voice','1');}if(recog){stopMic();return;}try{recog=new SR();recog.lang='ru-RU';recog.continuous=true;recog.interimResults=false;recog.onresult=(ev)=>{for(let i=ev.resultIndex;i<ev.results.length;i++){if(ev.results[i].isFinal)handleVoiceCommand(ev.results[i][0].transcript);}};recog.onerror=(ev)=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){micOn=false;recog=null;paintVoice();voiceNote('Микрофон недоступен: разрешите доступ в браузере',true);}};recog.onend=()=>{if(micOn){try{recog.start();}catch(e){}}};micOn=true;recog.start();paintVoice();}catch(e){micOn=false;voiceNote('Не удалось включить микрофон: '+e.message,true);}}
+$('micBtn').onclick=()=>{if(micOn)stopMic();else startMic();};
+
+paintVoice();setPaired(Boolean(token));if(token)refresh();setInterval(refresh,20000);
+</script></body></html>
