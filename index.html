@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-24.14"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title>
+<html lang="ru" data-version="2026-12-25.1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title><meta name="theme-color" content="#142748"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#5d687a;--line:#d8deea;--blue:#245edb;--red:#b42318;--green:#087443}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}header{background:#142748;color:white;padding:16px max(16px,calc((100vw - 980px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}header h1{font-size:20px;margin:0}header p{font-size:12px;margin:4px 0 0;color:#d7e3f7}main{max-width:980px;margin:18px auto;padding:0 14px;display:grid;gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 10px #1720330a}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.split{display:flex;justify-content:space-between;gap:10px;align-items:center}.muted{color:var(--muted);font-size:13px}.status{font-weight:700}.good{color:var(--green)}.bad{color:var(--red)}button{border:0;border-radius:8px;background:var(--blue);color:white;padding:10px 13px;font-weight:650;cursor:pointer}button.secondary{background:#526074}button.danger{background:#a52b2b}button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}button.mode-active{background:#087443;box-shadow:0 0 0 3px #08744333}button.secondary.mode-active{background:#9a6700}button.danger.mode-active{background:#8f1d1d}button.mode-pending{background:#8a5a00;box-shadow:0 0 0 3px #8a5a0033}button:active{transform:translateY(1px)}button:disabled{opacity:.7;cursor:wait}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);color:var(--ink);font:inherit}textarea{min-height:96px;resize:vertical}.field{display:grid;gap:5px;min-width:180px;flex:1}.task{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}.task h3{font-size:15px;margin:0 0 6px}.task pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#77809114;padding:10px;border-radius:8px;max-height:260px;overflow:auto;font-size:12px}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#75839a22;font-size:12px}.hide{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:650px){main{margin:10px auto}.grid{grid-template-columns:1fr}.card{padding:13px}header{padding:14px}header h1{font-size:18px}.split{align-items:flex-start;flex-direction:column}}
 
@@ -61,9 +61,10 @@ header p{display:none}
 <main>
 <div class="tabsbar" id="tabsBar"><button type="button" data-tab="ai" class="on">ИИ</button><button type="button" data-tab="pc">Компьютер</button><button type="button" data-tab="log">Журнал</button></div>
 <div class="statebar" id="stateBar"><span class="dot"></span><span id="stateText">Проверка подключения…</span></div>
+<div id="installCard" class="card hide"><div class="row"><button id="installAppBtn" type="button">📲 Установить приложение</button><span class="muted">Откроется без адресной строки, со своим значком на главном экране.</span></div></div>
 <section id="pairCard" class="card"><h2>Подключить компьютер</h2><p class="muted">На компьютере откройте программу и нажмите «Код веб-пульта». Введите здесь показанные две цифры, затем подтвердите подключение в окне программы.</p><div class="row"><div class="field"><label for="pairCode">Код с компьютера</label><input id="pairCode" type="text" inputmode="numeric" pattern="[0-9]{2}" autocomplete="one-time-code" maxlength="2" placeholder="00"></div><button id="pairBtn">Подключить</button></div><p id="pairError" class="bad"></p></section>
 <section id="panel" class="hide">
-<div class="card tab-both"><h2>Голос</h2><div id="voiceBox" class="row"><button id="voiceToggle" class="ghost" aria-pressed="false">🔊 Голосовые уведомления: выкл</button><button id="micBtn" class="secondary" aria-pressed="false">🎙 Голосовые команды</button><button id="speakCurrentBtn" class="ghost">Озвучить текущее действие</button><span id="voiceStatus" class="muted">Голос: выключен</span></div><div id="voiceLog" class="muted" aria-live="polite">Последние фразы: пока пусто · версия страницы 2026-12-24.12</div></div>
+<div class="card tab-both"><h2>Голос</h2><div id="voiceBox" class="row"><button id="voiceToggle" class="ghost" aria-pressed="false">🔊 Голосовые уведомления: выкл</button><button id="micBtn" class="secondary" aria-pressed="false">🎙 Голосовые команды</button><button id="speakCurrentBtn" class="ghost">Озвучить текущее действие</button><span id="voiceStatus" class="muted">Голос: выключен</span></div><div id="voiceLog" class="muted" aria-live="polite">Последние фразы: пока пусто · версия страницы 2026-12-25.1</div></div>
 <div class="card tab-pc"><div class="split"><div><h2>Состояние компьютера</h2><div id="conn" class="status">Проверка подключения…</div><div id="mode" class="muted"></div><div id="controlMsg" class="status" aria-live="polite">Готово.</div></div><div class="row"><button id="listenBtn" aria-pressed="false">Выполнять подтверждённые действия</button><button id="pauseBtn" class="secondary" aria-pressed="false">Пауза</button><button id="stopBtn" class="danger" aria-pressed="false">Остановить</button><button id="runLastBuildBtn" class="secondary">▶ Запустить последнюю сборку</button></div></div><p class="muted">Сначала подтвердите конкретное действие в списке ниже. Эта кнопка только разрешает компьютеру получать уже подтверждённые действия.</p></div>
 <div class="card tab-pc" id="pcFunctions"><h2>Функции компьютера</h2>
 <div class="row" style="align-items:flex-end"><div style="flex:1"><div class="lvl" id="sndLevel">—</div><div class="bar"><i id="sndBar" style="width:0%"></i></div></div></div>
@@ -321,7 +322,7 @@ function isOwnPhrase(s){
     return heard.length>2?share>=0.7:share===1&&p.words.length===2;
   });
 }
-const PAGE_VERSION='2026-12-24.14';
+const PAGE_VERSION='2026-12-25.1';
 let soundTimer=0,soundBusy=false,soundLevel=null,soundMuted=false;
 // Задания, которые пульт создал сам: о них говорит свой блок, а не общие фразы уведомлений.
 const quietTaskIds=new Set();
@@ -887,4 +888,39 @@ paintVoice();setPaired(Boolean(token));if(token)refresh();setInterval(refresh,20
     }).catch(function(){});
   }catch(e){}
 })();
-</script></body></html>
+</script>
+<script>
+// PWA: регистрация service worker и кнопка установки (показывается только когда Chrome сам предложит установку).
+(function(){
+  try{
+    var deferredInstallPrompt=null;
+    var card=document.getElementById('installCard');
+    var btn=document.getElementById('installAppBtn');
+    var standalone=false;
+    try{ standalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true; }catch(e){}
+    window.addEventListener('beforeinstallprompt',function(e){
+      e.preventDefault();
+      deferredInstallPrompt=e;
+      if(!standalone && card)card.classList.remove('hide');
+    });
+    window.addEventListener('appinstalled',function(){
+      deferredInstallPrompt=null;
+      if(card)card.classList.add('hide');
+    });
+    if(btn)btn.onclick=function(){
+      if(!deferredInstallPrompt)return;
+      btn.disabled=true;
+      deferredInstallPrompt.prompt();
+      var p=deferredInstallPrompt.userChoice;
+      if(p&&p.then)p.then(function(){deferredInstallPrompt=null;if(card)card.classList.add('hide');btn.disabled=false;},function(){btn.disabled=false;});
+      else{deferredInstallPrompt=null;btn.disabled=false;}
+    };
+    if('serviceWorker' in navigator){
+      window.addEventListener('load',function(){
+        navigator.serviceWorker.register('sw.js').catch(function(){});
+      });
+    }
+  }catch(e){}
+})();
+</script>
+</body></html>
