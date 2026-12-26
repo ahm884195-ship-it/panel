@@ -3,7 +3,7 @@
 // - перехватываются только GET своего домена;
 // - сеть всегда первая, кэш — только запасной вариант без сети;
 // - навигация каждый раз идёт из сети, чтобы не ломать проверку свежести index.html (?svezhee=).
-const CACHE_NAME = 'aw-panel-v2026-12-26-3';
+const CACHE_NAME = 'aw-panel-v2026-12-26-5';
 
 self.addEventListener('install', function () {
   self.skipWaiting();

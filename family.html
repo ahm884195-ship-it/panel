@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ru" data-version="2026-12-26.4"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><title>Семейный чат</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#c0c0c0}
+body{font:14px Tahoma,Arial,sans-serif;color:#000;max-width:520px;margin:0 auto;min-height:100vh}
+button,input,textarea{font:14px Tahoma,Arial,sans-serif}
+.top{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:6px 8px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;min-height:50px}
+.top .t{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.btn{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:6px 10px;min-height:38px;color:#000;cursor:pointer;white-space:nowrap}
+.btn:active{border-color:#404040 #fff #fff #404040}
+.btn:disabled{color:#808080}
+.btn.pri{font-weight:700}
+.box{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:8px;margin:8px}
+input,textarea{border:2px solid;border-color:#808080 #fff #fff #808080;padding:7px;width:100%;background:#fff;color:#000}
+.row{display:flex;gap:6px;align-items:center}
+.hide{display:none!important}
+.sec{font-weight:700;margin:10px 8px 4px;color:#000080}
+.item{background:#fff;border-bottom:1px solid #808080;padding:10px 8px;min-height:46px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.item .sub{font-size:12px;color:#404040}
+.item .grow{flex:1;min-width:0}
+.msgs{height:calc(100vh - 230px);min-height:220px;overflow:auto;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;margin:0 8px;padding:6px}
+.bub{margin:5px 0;padding:6px 8px;background:#e8e8e8;max-width:86%;word-wrap:break-word;white-space:pre-wrap}
+.bub.me{background:#d4e8ff;margin-left:auto}
+.bub .who{font-size:12px;color:#000080;font-weight:700}
+.bub .tm{font-size:11px;color:#606060;margin-top:2px}
+.lnk{color:#000080;text-decoration:underline;background:none;border:none;padding:0;text-align:left;cursor:pointer}
+.err{color:#800000;margin:6px 8px;font-weight:700;word-wrap:break-word}
+.busy{color:#000080;margin:6px 8px}
+.code{font:700 26px 'Courier New',monospace;letter-spacing:3px;text-align:center;background:#ffffe0;border:2px solid #000;padding:10px;margin:8px}
+.small{font-size:12px;color:#404040}
+.dev{font-size:12px;color:#404040}
+</style></head><body>
+<div class="top"><button id="back" class="btn hide" type="button">‹ Назад</button><div id="title" class="t">Семейный чат</div><button id="peopleBtn" class="btn hide" type="button">Люди</button></div>
+<div id="err" class="err hide"></div>
+<div id="busy" class="busy hide"></div>
+
+<!-- первичная настройка владельца -->
+<div id="vSetup" class="hide">
+  <div class="box">
+    <div class="sec" style="margin:0 0 6px">Первичная настройка владельца</div>
+    <div class="small" style="margin-bottom:8px">Делается один раз. Придумайте код владельца (не короче 8 символов): он нужен, чтобы входить с вашего телефона. Остальных участников вы добавляете позже в разделе «Люди» — для них приходят отдельные коды.</div>
+    <div class="small">Код владельца (8+ символов)</div><input id="sCode" type="password" autocomplete="off" style="margin-bottom:6px">
+    <div class="small">Ваше имя (латиница)</div><input id="sName" placeholder="Father" style="margin-bottom:6px">
+    <div class="small">Название устройства (латиница)</div><input id="sDev" placeholder="Owner-Phone" style="margin-bottom:10px">
+    <button id="setupBtn" class="btn pri" type="button">Настроить</button>
+  </div>
+</div>
+
+<!-- подключение участника по коду -->
+<div id="vConnect" class="hide">
+  <div class="box">
+    <div class="sec" style="margin:0 0 6px">Подключение к семейному чату</div>
+    <div class="small">Код от владельца</div><input id="cCode" autocomplete="off" style="margin-bottom:6px">
+    <div class="small">Название устройства (латиница)</div><input id="cDev" placeholder="Mom-Phone" style="margin-bottom:10px">
+    <button id="connBtn" class="btn pri" type="button">Подключиться</button>
+    <div class="small" style="margin-top:8px">После подключения владелец должен подтвердить устройство.</div>
+  </div>
+</div>
+
+<!-- ожидание подтверждения -->
+<div id="vPending" class="hide">
+  <div class="box">
+    <div class="sec" style="margin:0 0 6px">Ждём подтверждения</div>
+    <div class="small">Владелец подтверждает устройство в разделе «Люди». Эта страница сама продолжит, когда подтвердят.</div>
+    <button id="cancelPending" class="btn" type="button" style="margin-top:10px">Отмена</button>
+  </div>
+</div>
+
+<!-- список чатов -->
+<div id="vList" class="hide">
+  <div class="sec">Чаты</div>
+  <div id="threadList"></div>
+  <div class="box"><button id="newDirect" class="btn pri" type="button">Личный чат с участником…</button></div>
+</div>
+
+<!-- переписка -->
+<div id="vChat" class="hide">
+  <div class="sec" id="chatTitle" style="margin-top:6px"></div>
+  <div class="row" style="margin:0 8px 6px"><button id="more" class="btn hide" type="button" style="width:100%">Загрузить более ранние</button></div>
+  <div id="msgs" class="msgs"></div>
+  <div class="row" style="margin:8px">
+    <label class="btn" style="cursor:pointer" title="Прикрепить файл">📎<input id="fileIn" type="file" class="hide"></label>
+    <textarea id="msgIn" rows="2" placeholder="Сообщение"></textarea>
+    <button id="sendBtn" class="btn pri" type="button">Отпр.</button>
+  </div>
+</div>
+
+<!-- люди и заявки -->
+<div id="vPeople" class="hide">
+  <div id="ownerBlock" class="hide">
+    <div class="sec">Заявки на подключение</div>
+    <div id="pendList"></div>
+    <div class="sec">Добавить участника</div>
+    <div class="box">
+      <div class="small">Имя участника (латиница)</div><input id="addName" placeholder="Son" style="margin-bottom:8px">
+      <button id="addBtn" class="btn pri" type="button">Добавить</button>
+      <div id="codeBox" class="code hide"></div>
+      <div class="small">Код показан один раз: продиктуйте его участнику. Код не истекает.</div>
+    </div>
+  </div>
+  <div class="sec">Участники</div>
+  <div id="peopleList"></div>
+</div>
+
+<script>
+const API = 'https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/family-chat';
+const LS_TOKEN = 'fam_token';
+let token = localStorage.getItem(LS_TOKEN) || '';
+let me = null, cur = null, lastId = 0, firstId = 0, hasMoreOld = false;
+let pendT = 0, listT = 0, chatT = 0;
+const $ = (id) => document.getElementById(id);
+const SCREENS = ['vSetup', 'vConnect', 'vPending', 'vList', 'vChat', 'vPeople'];
+
+function show(v) {
+  for (const id of SCREENS) $(id).classList.toggle('hide', id !== v);
+  $('back').classList.toggle('hide', !(v === 'vChat' || v === 'vPeople'));
+  $('peopleBtn').classList.toggle('hide', !(me && (v === 'vList')));
+}
+function fail(msg) { $('err').textContent = msg || ''; $('err').classList.toggle('hide', !msg); }
+function busy(msg) { $('busy').textContent = msg || ''; $('busy').classList.toggle('hide', !msg); }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function fmtTime(s) { try { return new Date(s).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+function fmtSize(n) { if (!n) return ''; if (n < 1024) return n + ' Б'; if (n < 1048576) return (n / 1024).toFixed(0) + ' КБ'; return (n / 1048576).toFixed(1) + ' МБ'; }
+
+async function api(action, data = {}, useAuth = true, raw = false) {
+  const h = { 'Content-Type': 'application/json' };
+  if (useAuth && token) h.Authorization = 'Bearer ' + token;
+  const r = await fetch(API, { method: 'POST', headers: h, body: JSON.stringify({ action, ...data }) });
+  if (raw) {
+    if (!r.ok) { const j = await r.json().catch(() => ({})); const e = new Error(j.error || ('Ошибка ' + r.status)); e.status = r.status; throw e; }
+    return r;
+  }
+  const t = await r.text();
+  let j = {};
+  try { j = t ? JSON.parse(t) : {}; } catch (e) { j = {}; }
+  if (r.status === 202) return { status: 'pending' };
+  if (!r.ok) { const e = new Error(j.error || ('Ошибка ' + r.status)); e.status = r.status; throw e; }
+  return j;
+}
+
+function forgetToken() { token = ''; me = null; localStorage.removeItem(LS_TOKEN); }
+
+async function boot() {
+  let ownerExists = true;
+  try { ownerExists = (await api('status', {}, false)).owner_exists; }
+  catch (e) { fail('Нет связи с сервером: ' + e.message); show('vConnect'); return; }
+  if (!token) { show(ownerExists ? 'vConnect' : 'vSetup'); return; }
+  await checkMe(ownerExists);
+}
+
+async function checkMe(ownerExists = true) {
+  try {
+    const r = await api('me');
+    if (r.status === 'pending') { show('vPending'); schedulePending(); return; }
+    me = r.member;
+    enterMain();
+  } catch (e) {
+    if (e.status === 401) {
+      forgetToken();
+      fail('Вход недействителен: ' + e.message);
+      show(ownerExists ? 'vConnect' : 'vSetup');
+    } else { fail(e.message); show('vConnect'); }
+  }
+}
+
+function schedulePending() {
+  clearTimeout(pendT);
+  pendT = setTimeout(async () => {
+    if (!token) return;
+    try {
+      const r = await api('me');
+      if (r.status === 'pending') { schedulePending(); return; }
+      me = r.member; enterMain();
+    } catch (e) {
+      if (e.status === 401) { forgetToken(); fail('Подключение отклонено или код не действует: ' + e.message); show('vConnect'); }
+      else schedulePending();
+    }
+  }, 5000);
+}
+
+function enterMain() {
+  $('title').textContent = 'Семейный чат · ' + me.name_latin;
+  $('peopleBtn').textContent = me.is_owner ? 'Люди и заявки' : 'Люди';
+  fail('');
+  show('vList');
+  loadThreads();
+  clearInterval(listT);
+  listT = setInterval(() => { if ($('vList').classList.contains('hide') === false) loadThreads(); }, 15000);
+}
+
+function item(title, sub, onclick) {
+  const d = el('div', 'item');
+  const g = el('div', 'grow');
+  g.appendChild(el('div', '', title));
+  if (sub) g.appendChild(el('div', 'sub', sub));
+  d.appendChild(g);
+  if (onclick) d.onclick = onclick;
+  return d;
+}
+
+async function loadThreads() {
+  try {
+    const r = await api('threads');
+    const box = $('threadList');
+    box.textContent = '';
+    for (const t of r.threads) box.appendChild(item(t.title, t.kind === 'group' ? 'Общий чат семьи' : 'Личный чат', () => openThread(t)));
+  } catch (e) { fail(e.message); }
+}
+
+async function openThread(t) {
+  cur = t; lastId = 0; firstId = 0;
+  $('chatTitle').textContent = t.title;
+  $('msgs').textContent = '';
+  show('vChat');
+  await loadLatest(true);
+  clearInterval(chatT);
+  chatT = setInterval(() => { if (cur && !$('vChat').classList.contains('hide')) loadLatest(false); }, 6000);
+}
+
+function bubble(m) {
+  const d = el('div', 'bub' + (m.mine ? ' me' : ''));
+  d.dataset.id = m.id;
+  d.appendChild(el('div', 'who', m.sender));
+  if (m.file) {
+    const b = el('button', 'lnk', '📎 ' + m.file.name + (m.file.size ? ' (' + fmtSize(m.file.size) + ')' : ''));
+    b.type = 'button';
+    b.onclick = () => downloadFile(m.file);
+    d.appendChild(b);
+  } else {
+    d.appendChild(el('div', '', m.body));
+  }
+  d.appendChild(el('div', 'tm', fmtTime(m.created_at)));
+  return d;
+}
+
+async function loadLatest(initial) {
+  if (!cur) return;
+  const threadAtStart = cur.id;
+  try {
+    const r = await api('messages', { thread_id: cur.id, limit: 30 });
+    if (!cur || cur.id !== threadAtStart) return;
+    const box = $('msgs');
+    const fresh = r.messages.filter((m) => m.id > lastId);
+    for (const m of fresh) { box.appendChild(bubble(m)); lastId = Math.max(lastId, m.id); }
+    if (initial) { firstId = r.messages.length ? r.messages[0].id : 0; hasMoreOld = r.has_more; $('more').classList.toggle('hide', !hasMoreOld); box.scrollTop = box.scrollHeight; }
+    else if (fresh.length) { box.scrollTop = box.scrollHeight; }
+  } catch (e) { fail(e.message); }
+}
+
+async function loadOlder() {
+  if (!cur || !firstId) return;
+  try {
+    const r = await api('messages', { thread_id: cur.id, limit: 30, before_id: firstId });
+    const box = $('msgs');
+    const prevH = box.scrollHeight;
+    const frag = document.createDocumentFragment();
+    for (const m of r.messages) frag.appendChild(bubble(m));
+    box.insertBefore(frag, box.firstChild);
+    if (r.messages.length) firstId = r.messages[0].id;
+    hasMoreOld = r.has_more;
+    $('more').classList.toggle('hide', !hasMoreOld);
+    box.scrollTop = box.scrollHeight - prevH;
+  } catch (e) { fail(e.message); }
+}
+
+async function sendMsg() {
+  const v = $('msgIn').value.trim();
+  if (!v || !cur) return;
+  $('msgIn').value = '';
+  fail('');
+  try {
+    const r = await api('send', { thread_id: cur.id, body: v });
+    const box = $('msgs');
+    box.appendChild(bubble(r.message));
+    lastId = Math.max(lastId, r.message.id);
+    box.scrollTop = box.scrollHeight;
+  } catch (e) { fail(e.message); $('msgIn').value = v; }
+}
+
+async function attachFile(f) {
+  if (!f || !cur) return;
+  fail(''); busy('Загрузка: ' + f.name + ' (' + fmtSize(f.size) + ')…');
+  try {
+    const s = await api('file_start', { thread_id: cur.id, name: f.name, size: f.size, mime: f.type || 'application/octet-stream' });
+    const up = await fetch(s.upload_url, { method: 'PUT', headers: { 'Content-Type': f.type || 'application/octet-stream' }, body: f });
+    if (!up.ok) throw new Error('Загрузка в хранилище не прошла: ' + up.status);
+    const j = await up.json();
+    const r = await api('file_complete', { thread_id: cur.id, drive_file_id: j.id, name: f.name, size: f.size, mime: f.type });
+    const box = $('msgs');
+    box.appendChild(bubble(r.message));
+    lastId = Math.max(lastId, r.message.id);
+    box.scrollTop = box.scrollHeight;
+  } catch (e) { fail(e.message); }
+  finally { busy(''); }
+}
+
+async function downloadFile(f) {
+  fail(''); busy('Получаем файл: ' + f.name + '…');
+  try {
+    const r = await api('file_get', { drive_file_id: f.id }, true, true);
+    const b = await r.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = f.name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  } catch (e) { fail(e.message); }
+  finally { busy(''); }
+}
+
+async function openDirect(memberId) {
+  try {
+    const r = await api('open_direct', { member_id: memberId });
+    openThread(r.thread);
+  } catch (e) { fail(e.message); }
+}
+
+async function showPeople() {
+  show('vPeople');
+  fail('');
+  $('ownerBlock').classList.toggle('hide', !me.is_owner);
+  await loadPeople();
+  if (me.is_owner) await loadPending();
+}
+
+async function loadPeople() {
+  try {
+    const r = await api('members');
+    const box = $('peopleList');
+    box.textContent = '';
+    for (const m of r.members) {
+      const isMe = m.id === me.id;
+      const devs = (m.devices || []).map((d) => d.device_name_latin).join(', ');
+      const title = m.name_latin + (m.is_owner ? ' (владелец)' : '') + (isMe ? ' — вы' : '');
+      const sub = (me.is_owner && devs ? 'Устройства: ' + devs : (isMe ? '' : 'Личный чат'));
+      box.appendChild(item(title, sub, isMe ? null : () => openDirect(m.id)));
+    }
+  } catch (e) { fail(e.message); }
+}
+
+async function loadPending() {
+  try {
+    const r = await api('pending');
+    const box = $('pendList');
+    box.textContent = '';
+    if (!r.pending.length) { box.appendChild(el('div', 'box small', 'Заявок нет')); return; }
+    for (const p of r.pending) {
+      const d = el('div', 'box');
+      d.appendChild(el('div', '', p.member + ' — устройство ' + p.device));
+      d.appendChild(el('div', 'small', fmtTime(p.created_at)));
+      const row = el('div', 'row');
+      row.style.marginTop = '6px';
+      const ok = el('button', 'btn pri', 'Подтвердить'); ok.type = 'button';
+      const no = el('button', 'btn', 'Отклонить'); no.type = 'button';
+      ok.onclick = () => decide(p.id, true);
+      no.onclick = () => decide(p.id, false);
+      row.appendChild(ok); row.appendChild(no);
+      d.appendChild(row);
+      box.appendChild(d);
+    }
+  } catch (e) { fail(e.message); }
+}
+
+async function decide(id, approve) {
+  fail('');
+  try {
+    await api('decide', { device_id: id, approve });
+    await loadPending();
+    await loadPeople();
+  } catch (e) { fail(e.message); }
+}
+
+async function addMember() {
+  fail('');
+  const name = $('addName').value.trim();
+  try {
+    const r = await api('add_member', { name_latin: name });
+    const cb = $('codeBox');
+    cb.textContent = 'Код для ' + r.member.name_latin + ': ' + r.code;
+    cb.classList.remove('hide');
+    $('addName').value = '';
+    await loadPeople();
+  } catch (e) { fail(e.message); }
+}
+
+// ---- кнопки ----
+$('setupBtn').onclick = async () => {
+  fail('');
+  try {
+    const r = await api('setup_owner', { code: $('sCode').value, name: $('sName').value.trim(), device_name: $('sDev').value.trim() }, false);
+    token = r.token; localStorage.setItem(LS_TOKEN, token);
+    me = r.member; $('sCode').value = '';
+    enterMain();
+  } catch (e) { fail(e.message); }
+};
+$('connBtn').onclick = async () => {
+  fail('');
+  try {
+    const r = await api('connect', { code: $('cCode').value.trim(), device_name: $('cDev').value.trim() }, false);
+    token = r.token; localStorage.setItem(LS_TOKEN, token);
+    show('vPending'); schedulePending();
+  } catch (e) { fail(e.message); }
+};
+$('cancelPending').onclick = () => { clearTimeout(pendT); forgetToken(); show('vConnect'); };
+$('back').onclick = () => {
+  if ($('vChat').classList.contains('hide') === false) { clearInterval(chatT); cur = null; loadThreads(); show('vList'); }
+  else { show('vList'); loadThreads(); }
+};
+$('peopleBtn').onclick = () => showPeople();
+$('newDirect').onclick = async () => { await showPeople(); };
+$('more').onclick = () => loadOlder();
+$('sendBtn').onclick = () => sendMsg();
+$('msgIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } });
+$('fileIn').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; attachFile(f); };
+$('addBtn').onclick = () => addMember();
+
+boot();
+</script>
+</body></html>

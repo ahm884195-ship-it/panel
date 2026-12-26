@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-26.2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title><meta name="theme-color" content="#142748"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<html lang="ru" data-version="2026-12-26.4"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title><meta name="theme-color" content="#142748"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <style>*{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:#008080;font:15px Tahoma,"MS Sans Serif",Arial,sans-serif;color:#000;min-height:100vh}
@@ -34,6 +34,8 @@ img{max-width:100%}
 .top .ttl{flex:1;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .ib{min-width:42px;min-height:42px;padding:0 6px;font-size:18px;line-height:1}
 .vicons{display:flex;gap:4px}
+.vbtn.msg{position:relative}
+.vbtn.msg .badge{top:-6px;right:-6px;min-width:18px;height:18px;line-height:16px;text-align:center;box-sizing:border-box;border:1px solid #fff;padding:0 4px}
 .vbtn{width:46px;height:42px;min-height:0;padding:2px;display:flex;align-items:center;justify-content:center}
 .vbtn img{width:32px;height:32px;image-rendering:pixelated;display:block}
 .vbtn.on{background:#dcdcdc;border-color:#404040 #fff #fff #404040;box-shadow:inset 1px 1px #808080}
@@ -139,7 +141,7 @@ details.sub>summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36p
   <div class="ttl">AI Work Control</div>
   <div class="vicons">
     <button id="hdrSpeaker" class="vbtn" type="button" aria-pressed="false" title="Голосовые оповещения"><img id="hdrSpeakerImg" alt="оповещения"></button>
-    <button id="hdrMic" class="vbtn mic" type="button" aria-pressed="false" title="Голосовые команды"><img id="hdrMicImg" alt="команды"></button>
+    <button id="hdrMic" class="vbtn mic" type="button" aria-pressed="false" title="Голосовые команды"><img id="hdrMicImg" alt="команды"></button><button id="msgBtn" class="vbtn msg" type="button" aria-label="Сообщения семьи" title="Сообщения семьи"><img id="msgImg" alt="сообщения"><span id="msgBadge" class="badge hide"></span></button>
   </div>
 </header>
 <div class="connbar" id="connLine"><span id="connDot" class="dot off"></span><b>ПК:</b>&nbsp;<span id="connName">—</span><span id="connState">пульт не подключён</span><span id="connTime" class="small"></span></div>
@@ -251,7 +253,7 @@ details.sub>summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36p
 </div>
 </div>
 
-<script>const ICON={spkOn:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACSklEQVR4Ae3B0XViVwxA0SNCIdOJ1Nk7r5MpRbcyBQbsMF4xYA8f+cje/O+7lAEGGJ6kDh/8xTcoU9X8/PmT7ubHjx92984n1KkqT4IPgi9SpqqpKrqbzGStRXejBjfU4UQNPnHkC5Spat5kJmeZSXfzRh1O1OCB4EnKVDWZxb7L2bZt3Nr3HTX4ggNPUKaqySxgUKkqXuHAA8pUNZkFDGstXkEdTo7coUxVk1nAAAE036UOV2pwcuQTylQ1mQUMEMBQFaj8m23bOBk1uFKHKzX44MiVMtzYNk4KGCCA4avUUYM7jpwoU9W86S4uhovhO9TggaMy2zZcBPsO2zbco6LS3Wzbxp848JvhGSrbtnEWEfyJA78JLoKL4CK4CF7tyLsABghggAAGCGCAAAYIztZaPKIODxy5WqvJDC6CtZrMYK0mM1iryQy+Qg0eOHCVWazVnK3VZBZrNZnFWk1msVbzprt5hSNXazWZRTdkFms1mcVaTWaxVpNZnKm86W7+xFEJiOGkm1/2HbatWKvJLNZqMou1GihUXuXIiRLA8MG2FWs1mcVaTWZxq6rITD6jjhrcceQfwQ1lONm2Yq0ms1irgeKsqshM7lFDHa7U4IPgvlF+qWoyi30Xle4mM7m17ztq8Al1uFKDkyP3hTIK3UU3VBXfpQZX6qhx4LFQ3nUXr6AGJweeE8o7le7mFQ48L5QrUbm17ztqcKKOOjzhwNeE8m6txdlai1tqqKGOOtwRfM8oKHQ33Y0afEIdTtTghQYYYHiSOvzX/A2J60PJfhE7sAAAAABJRU5ErkJggg==',spkOff:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADAElEQVR4AdXB22HcRhBE0VsQA6Ej6XYmygQ1mViRuCey9lALUhC8fIjWj88Rn9DQXAjEJ4gPaGh+kUBc2G7b4uQL72hoLoZBLv746y/+rOLb4yNZxZnBAwaL7c5ML+JCvKKhORGIxaYzi8ykqogI5pxUFbbFoaE5CMQrNu5oaA4CCcRi05nFs4jgSURwZruHzbOG5hVfuGhoDgJxsOnMIiL59u2RzCQzeZaZSHJVjaoaVTUM5mDwgMHFxklDcxCIg01nFhEJNLbJTN7S0BwEYmloLjbuEIiDTWcWEQk0c07e09C8w3azbBwamkUgDjadWUQk0IB4T0NzIhCLQCwNbbtti+WBpaG5sOnMIiKBBgQ0mcI29+w2ZwLZbg6y1dC7jbl54GQYDM2y7ywJNCCgeZPEmUC227Z4w8ZJZpFZ/NDcNG+SOBOIxbZ4x4NNY76LSMaAfW/eYhvbVBW7zdmwweajtt3cdAPNR9hm33d2m5908x6BWBqaZeMn4kbciBtxI15I/KSbz3jghYAGBDQgoAEBDQhoQPxLN/fYbu6xeWK7HzjMWUSIGzFnESHmLCLEnEWEeLLbPBPQ3Gdb3LFDs9jWxiEimbN4MmcRkcxZRCRzFhHJnEXze23D3AgikicRyZxFRDJnEZHMWUQmZwKqil/R0CwCsWw24jAG340BEcmcRUQyZxGZnA0b2/xXGyc22GDDGBCRzFlEJmfD5klmEhG8xnbzjgdOGhCIxaZZdidnAgxkJhHBW2zLdnOwLS6+sAwYBrMMGNyMvwtz1iAZ23z9+pXHx0fOxhjYFidVNapqVNVoaJZhU1WDZeMgEEtDszQ0J8MwBmQmn9HQLALZlu1m2bijoTkRP1Qlv4NtsWycCMSFQIBsXtimqviIhm5oFoG42LgQiPtkczC2ORtjYFssttt2NzQHgbhj4w6BODR0Q3MjmxdzTp7MOTnbbXabZwLxCvGOhuZCgA02VBVVxW5zJRCL7WaxLS7EBzQ0v0ggLmy3bXEiPqGhuRCI/6N/AMYHfwNXO+4LAAAAAElFTkSuQmCC',mic:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACDElEQVR4AcXBgUHbSBBA0T+CQtSJxp2kk/1byZFO1pXNyYniGAewDbrLe8F/RC2uqMGVYGdqsclMxhhkJpnJJrjwxM4yU1aZybIsZB6Y5384HA7M88wYQ6CzmdiRWqwykzEGEPQuEIwxyEw2xWZiZ5nJsiy0Jr1La43jcZCZnKhcmtjZGIOT3qU1iQhOMpMxBiqXJnaWmZy0JsfjYIxBZjLGQEXl0hM7GmP48vLC4XDg+/eZeZ7JTMYYZCYqKpvOamIvWlTxi8qJSmaiorIJNk/sQYvWKKBH8PLtGyfzPKOionKhswm+SovWKCB650x5Q3Al+AotWqOA6J0zZRXcIfgsLVqjgOidM2UV3Cn4DC1ao4CI4ErwgOBRWrRGAREByg/KKnjQxCO0aI0CIgKUr5q4lxatUUBEgPJDa3zFxD20aI0Conde6R1agypWxYOeuUWL1iggeudMOWuNC6Xyixp8IPiIFq1RQPTOmbIKfis2VcWl3jtq8I5nbiggeudMWQWvBVArjscjbyggeMPEO9QamUQEZ8oqeIPKL8uysCwLYwxumbhBBQVlFdzpeDyicsszb1ArM8lMNsEDeu+o3CO4olZmkpmsggeoxRWVVfCO4E/FT8HnFK8FH3jmtQKCL1BprdF7R+WWid8KCP5nEztSi1XvnQvFByZ+KiDYQWuN1honKrdM/GUTf9m/Y5LsXz40PrcAAAAASUVORK5CYII='};
+<script>const ICON={msg:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABcklEQVR4AeXBAW6jQAyG0e+PuJd9s/HRxidzpxKpWAppCSS70r7Hf08cEBHFAxEhDhI/iIhi5u6YGVsyk947dxEhfkHsiIhicHfMjCMyk947nyJCPCA2RES5O2bGGZlJ752IEDturEREtdYwM84yM1prDMUOsRAR1VrjFSQxiBUxi4hqrXEn8bQqNkliEAtiiIhyd8yMV8pM3J1BzCZmZsaSxCWq+GJmrCkiyt0xM94hM3F3BjFMDGbGmsRpVXxjZixN7KjiLSZ2SFyqik0TO6p4i4kdEpeo4qGJITMxM5aqeInMZEkMEVGtNZYkLlPFF0kMYjYxy0zMjLsqLpeZrIlZRFRrjTuJp1WxSRKDWBB/qoFXkMQgVsR3NXAlSQxig9hWvXfMjDMyE3dnEDvEvmLovWNmHJGZuDsz8YD4WTHrvWNmbMlM3J0F8QvimGLWe8fMuJPEIA66cYwAAXJ3rnDjL7vxPA2cdeMcDfwLCiie8AFyaI9ocFruywAAAABJRU5ErkJggg==',spkOn:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACSklEQVR4Ae3B0XViVwxA0SNCIdOJ1Nk7r5MpRbcyBQbsMF4xYA8f+cje/O+7lAEGGJ6kDh/8xTcoU9X8/PmT7ubHjx92984n1KkqT4IPgi9SpqqpKrqbzGStRXejBjfU4UQNPnHkC5Spat5kJmeZSXfzRh1O1OCB4EnKVDWZxb7L2bZt3Nr3HTX4ggNPUKaqySxgUKkqXuHAA8pUNZkFDGstXkEdTo7coUxVk1nAAAE036UOV2pwcuQTylQ1mQUMEMBQFaj8m23bOBk1uFKHKzX44MiVMtzYNk4KGCCA4avUUYM7jpwoU9W86S4uhovhO9TggaMy2zZcBPsO2zbco6LS3Wzbxp848JvhGSrbtnEWEfyJA78JLoKL4CK4CF7tyLsABghggAAGCGCAAAYIztZaPKIODxy5WqvJDC6CtZrMYK0mM1iryQy+Qg0eOHCVWazVnK3VZBZrNZnFWk1msVbzprt5hSNXazWZRTdkFms1mcVaTWaxVpNZnKm86W7+xFEJiOGkm1/2HbatWKvJLNZqMou1GihUXuXIiRLA8MG2FWs1mcVaTWZxq6rITD6jjhrcceQfwQ1lONm2Yq0ms1irgeKsqshM7lFDHa7U4IPgvlF+qWoyi30Xle4mM7m17ztq8Al1uFKDkyP3hTIK3UU3VBXfpQZX6qhx4LFQ3nUXr6AGJweeE8o7le7mFQ48L5QrUbm17ztqcKKOOjzhwNeE8m6txdlai1tqqKGOOtwRfM8oKHQ33Y0afEIdTtTghQYYYHiSOvzX/A2J60PJfhE7sAAAAABJRU5ErkJggg==',spkOff:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADAElEQVR4AdXB22HcRhBE0VsQA6Ej6XYmygQ1mViRuCey9lALUhC8fIjWj88Rn9DQXAjEJ4gPaGh+kUBc2G7b4uQL72hoLoZBLv746y/+rOLb4yNZxZnBAwaL7c5ML+JCvKKhORGIxaYzi8ykqogI5pxUFbbFoaE5CMQrNu5oaA4CCcRi05nFs4jgSURwZruHzbOG5hVfuGhoDgJxsOnMIiL59u2RzCQzeZaZSHJVjaoaVTUM5mDwgMHFxklDcxCIg01nFhEJNLbJTN7S0BwEYmloLjbuEIiDTWcWEQk0c07e09C8w3azbBwamkUgDjadWUQk0IB4T0NzIhCLQCwNbbtti+WBpaG5sOnMIiKBBgQ0mcI29+w2ZwLZbg6y1dC7jbl54GQYDM2y7ywJNCCgeZPEmUC227Z4w8ZJZpFZ/NDcNG+SOBOIxbZ4x4NNY76LSMaAfW/eYhvbVBW7zdmwweajtt3cdAPNR9hm33d2m5908x6BWBqaZeMn4kbciBtxI15I/KSbz3jghYAGBDQgoAEBDQhoQPxLN/fYbu6xeWK7HzjMWUSIGzFnESHmLCLEnEWEeLLbPBPQ3Gdb3LFDs9jWxiEimbN4MmcRkcxZRCRzFhHJnEXze23D3AgikicRyZxFRDJnEZHMWUQmZwKqil/R0CwCsWw24jAG340BEcmcRUQyZxGZnA0b2/xXGyc22GDDGBCRzFlEJmfD5klmEhG8xnbzjgdOGhCIxaZZdidnAgxkJhHBW2zLdnOwLS6+sAwYBrMMGNyMvwtz1iAZ23z9+pXHx0fOxhjYFidVNapqVNVoaJZhU1WDZeMgEEtDszQ0J8MwBmQmn9HQLALZlu1m2bijoTkRP1Qlv4NtsWycCMSFQIBsXtimqviIhm5oFoG42LgQiPtkczC2ORtjYFssttt2NzQHgbhj4w6BODR0Q3MjmxdzTp7MOTnbbXabZwLxCvGOhuZCgA02VBVVxW5zJRCL7WaxLS7EBzQ0v0ggLmy3bXEiPqGhuRCI/6N/AMYHfwNXO+4LAAAAAElFTkSuQmCC',mic:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACDElEQVR4AcXBgUHbSBBA0T+CQtSJxp2kk/1byZFO1pXNyYniGAewDbrLe8F/RC2uqMGVYGdqsclMxhhkJpnJJrjwxM4yU1aZybIsZB6Y5384HA7M88wYQ6CzmdiRWqwykzEGEPQuEIwxyEw2xWZiZ5nJsiy0Jr1La43jcZCZnKhcmtjZGIOT3qU1iQhOMpMxBiqXJnaWmZy0JsfjYIxBZjLGQEXl0hM7GmP48vLC4XDg+/eZeZ7JTMYYZCYqKpvOamIvWlTxi8qJSmaiorIJNk/sQYvWKKBH8PLtGyfzPKOionKhswm+SovWKCB650x5Q3Al+AotWqOA6J0zZRXcIfgsLVqjgOidM2UV3Cn4DC1ao4CI4ErwgOBRWrRGAREByg/KKnjQxCO0aI0CIgKUr5q4lxatUUBEgPJDa3zFxD20aI0Conde6R1agypWxYOeuUWL1iggeudMOWuNC6Xyixp8IPiIFq1RQPTOmbIKfis2VcWl3jtq8I5nbiggeudMWQWvBVArjscjbyggeMPEO9QamUQEZ8oqeIPKL8uysCwLYwxumbhBBQVlFdzpeDyicsszb1ArM8lMNsEDeu+o3CO4olZmkpmsggeoxRWVVfCO4E/FT8HnFK8FH3jmtQKCL1BprdF7R+WWid8KCP5nEztSi1XvnQvFByZ+KiDYQWuN1honKrdM/GUTf9m/Y5LsXz40PrcAAAAASUVORK5CYII='};
 const WAIT_STATUSES=['needs_input','queued'];
 const SHEETS=['confirmSheet','voiceSheet','menuSheet'];
 let actFilter='all',pendingNow=[],cfTaskId='',chatScrolled=false;
@@ -557,7 +559,7 @@ function isOwnPhrase(s){
     return heard.length>2?share>=0.7:share===1&&p.words.length===2;
   });
 }
-const PAGE_VERSION='2026-12-26.2';
+const PAGE_VERSION='2026-12-26.4';
 let soundTimer=0,soundBusy=false,soundLevel=null,soundMuted=false;
 // Задания, которые пульт создал сам: о них говорит свой блок, а не общие фразы уведомлений.
 const quietTaskIds=new Set();
@@ -1102,6 +1104,7 @@ function paintHeaderVoice(){
   const cmd=Boolean(micOn);
   mi.classList.toggle('on',cmd);mi.classList.toggle('off',!cmd);
   $('hdrMicImg').src=ICON.mic;
+  $('msgImg').src=ICON.msg;
   mi.setAttribute('aria-pressed',String(cmd));
   mi.title=cmd?'Голосовые команды: вкл':'Голосовые команды: выкл';
 }
@@ -1153,6 +1156,7 @@ function wireNewUi(){
   $('voiceTestBtn').onclick=()=>{unblockVoice();speakForce('Голосовые уведомления работают.');};
   $('hdrSpeaker').onclick=()=>$('voiceToggle').click();
   $('hdrMic').onclick=()=>$('micBtn').click();
+  $('msgBtn').onclick=()=>{location.href='family.html';};
   for(const b of document.querySelectorAll('#actSeg button'))b.onclick=()=>{actFilter=b.dataset.f;renderTasks(lastTasks);};
   $('chatSend').onclick=()=>{chatScrolled=false;sendChat();};
   paintHeaderVoice();paintConnName();
