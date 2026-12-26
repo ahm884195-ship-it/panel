@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-26.1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title><meta name="theme-color" content="#142748"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<html lang="ru" data-version="2026-12-26.2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title><meta name="theme-color" content="#142748"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <style>*{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:#008080;font:15px Tahoma,"MS Sans Serif",Arial,sans-serif;color:#000;min-height:100vh}
@@ -141,7 +141,6 @@ details.sub>summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36p
     <button id="hdrSpeaker" class="vbtn" type="button" aria-pressed="false" title="Голосовые оповещения"><img id="hdrSpeakerImg" alt="оповещения"></button>
     <button id="hdrMic" class="vbtn mic" type="button" aria-pressed="false" title="Голосовые команды"><img id="hdrMicImg" alt="команды"></button>
   </div>
-  <button id="voiceMoreBtn" class="ib" type="button" aria-label="Настройки голоса">⋯</button>
 </header>
 <div class="connbar" id="connLine"><span id="connDot" class="dot off"></span><b>ПК:</b>&nbsp;<span id="connName">—</span><span id="connState">пульт не подключён</span><span id="connTime" class="small"></span></div>
 </div>
@@ -246,7 +245,7 @@ details.sub>summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36p
 <div id="menuSheet" class="sheet hide" role="dialog" aria-modal="true">
   <div class="grab"></div>
   <div class="split"><h3>Меню</h3><button id="menuClose" type="button" class="ghost">✕</button></div>
-  <div class="row"><button id="menuRefresh" type="button">Обновить данные</button></div>
+  <div class="stack"><button id="menuVoice" type="button">🔊 Голос</button><button id="menuRefresh" type="button">Обновить данные</button></div>
   <div id="installCard" class="card hide"><div class="row"><button id="installAppBtn" type="button">📲 Установить приложение</button><span class="muted">Откроется без адресной строки, со своим значком на главном экране.</span></div></div>
   <div class="row"><button id="logoutBtn" class="ghost">Отключить этот браузер</button><span class="muted">Сеанс ограничен по времени; код сопряжения одноразовый.</span></div>
 </div>
@@ -558,7 +557,7 @@ function isOwnPhrase(s){
     return heard.length>2?share>=0.7:share===1&&p.words.length===2;
   });
 }
-const PAGE_VERSION='2026-12-26.1';
+const PAGE_VERSION='2026-12-26.2';
 let soundTimer=0,soundBusy=false,soundLevel=null,soundMuted=false;
 // Задания, которые пульт создал сам: о них говорит свой блок, а не общие фразы уведомлений.
 const quietTaskIds=new Set();
@@ -812,7 +811,7 @@ function pcProgramFromSpeech(s){
   for(const pair of map){if(s.includes(pair[0]))return pair[1];}
   return null;
 }
-function startMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){voiceNote('Голосовые команды недоступны в этом браузере',true);return;}if(!voiceOn){voiceOn=true;sessionStorage.setItem('aw_voice','1');}if(recog){stopMic();return;}try{recog=new SR();recog.lang='ru-RU';recog.continuous=true;recog.interimResults=false;recog.onresult=(ev)=>{for(let i=ev.resultIndex;i<ev.results.length;i++){if(ev.results[i].isFinal)handleVoiceCommand(ev.results[i][0].transcript);}};recog.onerror=(ev)=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){micOn=false;recog=null;paintVoice();voiceNote('Микрофон недоступен: разрешите доступ в браузере',true);}};recog.onend=()=>{if(micOn){try{recog.start();}catch(e){}}};micOn=true;recog.start();paintVoice();}catch(e){micOn=false;voiceNote('Не удалось включить микрофон: '+e.message,true);}}
+function startMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){voiceNote('Голосовые команды недоступны в этом браузере',true);return;}if(recog){stopMic();return;}try{recog=new SR();recog.lang='ru-RU';recog.continuous=true;recog.interimResults=false;recog.onresult=(ev)=>{for(let i=ev.resultIndex;i<ev.results.length;i++){if(ev.results[i].isFinal)handleVoiceCommand(ev.results[i][0].transcript);}};recog.onerror=(ev)=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){micOn=false;recog=null;paintVoice();voiceNote('Микрофон недоступен: разрешите доступ в браузере',true);}};recog.onend=()=>{if(micOn){try{recog.start();}catch(e){}}};micOn=true;recog.start();paintVoice();}catch(e){micOn=false;voiceNote('Не удалось включить микрофон: '+e.message,true);}}
 $('micBtn').onclick=()=>{if(micOn)stopMic();else startMic();};
 
 
@@ -1144,7 +1143,7 @@ function openConfirm(t){
 }
 function wireNewUi(){
   $('menuBtn').onclick=()=>openSheet('menuSheet');
-  $('voiceMoreBtn').onclick=()=>openSheet('voiceSheet');
+  $('menuVoice').onclick=()=>openSheet('voiceSheet');
   $('dim').onclick=closeSheets;
   for(const id of ['cfClose','voiceClose','menuClose'])$(id).onclick=closeSheets;
   $('pendingBanner').onclick=()=>openConfirm();
