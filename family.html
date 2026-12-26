@@ -335,7 +335,18 @@ async function loadPeople() {
       const devs = (m.devices || []).map((d) => d.device_name_latin).join(', ');
       const title = m.name_latin + (m.is_owner ? ' (владелец)' : '') + (isMe ? ' — вы' : '');
       const sub = (me.is_owner && devs ? 'Устройства: ' + devs : (isMe ? '' : 'Личный чат'));
-      box.appendChild(item(title, sub, isMe ? null : () => openDirect(m.id)));
+      const row = item(title, sub, isMe ? null : () => openDirect(m.id));
+      if (me.is_owner && !isMe && !m.is_owner) {
+        const bar = el('div', 'row');
+        bar.style.marginTop = '6px';
+        const nc = el('button', 'btn', 'Новый код'); nc.type = 'button';
+        nc.onclick = (ev) => { ev.stopPropagation(); newCode(m); };
+        const rm = el('button', 'btn', 'Удалить'); rm.type = 'button';
+        rm.onclick = (ev) => { ev.stopPropagation(); removeMember(m); };
+        bar.appendChild(nc); bar.appendChild(rm);
+        row.querySelector('.grow').appendChild(bar);
+      }
+      box.appendChild(row);
     }
   } catch (e) { fail(e.message); }
 }
@@ -368,6 +379,26 @@ async function decide(id, approve) {
   try {
     await api('decide', { device_id: id, approve });
     await loadPending();
+    await loadPeople();
+  } catch (e) { fail(e.message); }
+}
+
+async function newCode(m) {
+  fail('');
+  try {
+    const r = await api('new_code', { member_id: m.id });
+    const cb = $('codeBox');
+    cb.textContent = 'Новый код для ' + r.member.name_latin + ': ' + r.code;
+    cb.classList.remove('hide');
+    $('ownerBlock').classList.remove('hide');
+  } catch (e) { fail(e.message); }
+}
+
+async function removeMember(m) {
+  fail('');
+  if (!confirm('Удалить участника ' + m.name_latin + '? Все его устройства будут отключены.')) return;
+  try {
+    await api('remove_member', { member_id: m.id });
     await loadPeople();
   } catch (e) { fail(e.message); }
 }
