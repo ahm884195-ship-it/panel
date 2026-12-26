@@ -1,49 +1,123 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-26.5"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><title>Семейный чат</title>
+<html lang="ru" data-version="2026-12-26.7"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;background:#c0c0c0}
-body{font:14px Tahoma,Arial,sans-serif;color:#000;max-width:520px;margin:0 auto;min-height:100vh}
-button,input,textarea{font:14px Tahoma,Arial,sans-serif}
-.top{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:6px 8px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;min-height:50px}
+:root{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#000;--muted:#404040;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:Tahoma,Verdana,sans-serif;--hdr:linear-gradient(90deg,#000080,#1084d0);--hdrtext:#fff;--edge:2px outset #dfdfdf;--inedge:2px inset #808080;--line:#808080;--pad:8px;--gap:8px;--fs:14px;--hh:40px;--av:30px}
+body.dn-compact{--pad:4px;--gap:4px;--fs:12px;--hh:30px;--av:22px}
+body.dn-comfortable{--pad:8px;--gap:8px;--fs:14px;--hh:40px;--av:30px}
+html,body{margin:0;background:var(--bg)}
+body{font:var(--fs) var(--font);color:var(--text);max-width:520px;margin:0 auto;min-height:100vh}
+button,input,textarea{font:var(--fs) var(--font)}
+.top{background:var(--hdr);color:var(--hdrtext);padding:6px 8px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;min-height:50px}
 .top .t{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.btn{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:6px 10px;min-height:38px;color:#000;cursor:pointer;white-space:nowrap}
-.btn:active{border-color:#404040 #fff #fff #404040}
-.btn:disabled{color:#808080}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:var(--br);padding:6px 10px;min-height:38px;color:var(--text);cursor:pointer;white-space:nowrap}
+.btn:active{border-color:var(--text)}
+.btn:disabled{color:var(--muted)}
 .btn.pri{font-weight:700}
-.box{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:8px;margin:8px}
-input,textarea{border:2px solid;border-color:#808080 #fff #fff #808080;padding:7px;width:100%;background:#fff;color:#000}
+body.bev .btn{border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0}
+body.bev .btn:active{border-color:#404040 #fff #fff #404040}
+.box{background:var(--panel);border:var(--edge);border-radius:var(--br);padding:var(--pad);margin:8px}
+input,textarea{border:var(--inedge);border-radius:var(--br);padding:var(--pad);width:100%;background:var(--bin);color:var(--text)}
 input[type=radio]{width:auto;margin:0 4px 0 0}
+select{width:100%;padding:var(--pad);border:var(--inedge);border-radius:var(--br);background:var(--bin);color:var(--text)}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .hide{display:none!important}
-.sec{font-weight:700;margin:10px 8px 4px;color:#000080}
-.item{background:#fff;border-bottom:1px solid #808080;padding:10px 8px;min-height:46px;cursor:pointer;display:flex;align-items:center;gap:8px}
-.item .sub{font-size:12px;color:#404040}
+.sec{font-weight:700;margin:10px 8px 4px;color:var(--accent)}
+.item{background:var(--bin);border-bottom:1px solid var(--line);padding:var(--pad) 8px;min-height:46px;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--text)}
+.item .sub{font-size:.85em;color:var(--muted)}
 .item .grow{flex:1;min-width:0}
-.msgs{height:calc(100vh - 230px);min-height:220px;overflow:auto;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;margin:0 8px;padding:6px}
-.bub{margin:5px 0;padding:6px 8px;background:#e8e8e8;max-width:86%;word-wrap:break-word;white-space:pre-wrap}
-.bub.me{background:#d4e8ff;margin-left:auto}
-.bub .who{font-size:12px;color:#000080;font-weight:700}
-.bub .tm{font-size:11px;color:#606060;margin-top:2px}
-.lnk{color:#000080;text-decoration:underline;background:none;border:none;padding:0;text-align:left;cursor:pointer}
-.err{color:#800000;margin:6px 8px;font-weight:700;word-wrap:break-word}
-.busy{color:#000080;margin:6px 8px}
-.code{font:700 26px 'Courier New',monospace;letter-spacing:3px;text-align:center;background:#ffffe0;border:2px solid #000;padding:10px;margin:8px}
-.small{font-size:12px;color:#404040}
+.msgs{height:calc(100vh - 230px);min-height:220px;overflow:auto;background:var(--chat);border:var(--inedge);border-radius:var(--br);margin:0 8px;padding:6px}
+.bub{margin:var(--gap) 0;padding:calc(var(--pad)*.8) calc(var(--pad)*1.3);background:var(--bin);color:var(--text);max-width:86%;word-wrap:break-word;white-space:pre-wrap;border-radius:var(--br)}
+.bub.me{background:var(--bout);color:var(--outtext);margin-left:auto}
+.bub .who{font-size:.8em;color:var(--accent);font-weight:700}
+.bub.me .who{color:var(--outtext)}
+.bub .tm{font-size:.75em;color:var(--muted);margin-top:2px}
+.bub.me .tm{color:var(--outtext);opacity:.8}
+.lnk{color:var(--accent);text-decoration:underline;background:none;border:none;padding:0;text-align:left;cursor:pointer}
+.bub.me .lnk{color:var(--outtext)}
+.err{color:#b3261e;margin:6px 8px;font-weight:700;word-wrap:break-word}
+.busy{color:var(--accent);margin:6px 8px}
+.code{font:700 26px 'Courier New',monospace;letter-spacing:3px;text-align:center;background:#ffffe0;color:#000;border:2px solid #000;padding:10px;margin:8px}
+.small{font-size:.85em;color:var(--muted)}
 .pick{display:block;width:100%;text-align:left;margin-bottom:8px}
-.nav{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;display:flex;background:#fff;border-top:2px solid #808080}
-.nav button{flex:1;padding:10px 0;background:#fff;border:none;font-size:13px;color:#555}
-.nav button.on{color:#1565c0;font-weight:700}
-/* вид B: мессенджер */
-body.vB .msgs{background:#e5ddd5}
-body.vB .bub{background:#fff;border-radius:10px;box-shadow:0 1px 1px rgba(0,0,0,.15);border:none}
-body.vB .bub.me{background:#dcf8c6}
-body.vB .item{border-bottom:1px solid #ddd}
-/* вид C: список с нижними вкладками */
-body.vC{padding-bottom:52px}
-body.vC .msgs{height:calc(100vh - 290px)}
-body.vC .item{padding:12px 10px;border-bottom:1px solid #eee;background:#fff}
-</style></head><body class="vA">
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;display:flex;background:var(--panel);border-top:var(--edge)}
+.nav button{flex:1;padding:10px 0;background:var(--panel);border:none;font-size:.9em;color:var(--muted)}
+.nav button.on{color:var(--accent);font-weight:700}
+body.lay-list{padding-bottom:52px}
+body.lay-list .msgs{height:calc(100vh - 290px)}
+body.lay-list .item{padding:calc(var(--pad)*1.4) 10px}
+body.lay-list .item::before{content:"";width:var(--av);height:var(--av);border-radius:50%;background:var(--accent);flex:none}
+body.lay-columns .msgs{height:calc(100vh - 290px)}
+body.lay-columns .item::before{display:none}
+body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
+@media (min-width:760px){
+  body.lay-columns{max-width:none;padding-left:300px;padding-top:52px}
+  body.lay-columns .top{position:fixed;top:0;left:0;right:0;z-index:3}
+  body.lay-columns #vList{position:fixed;top:52px;left:0;bottom:0;width:300px;overflow:auto;background:var(--panel);border-right:var(--edge);margin:0}
+  body.lay-columns .nav{left:300px;max-width:none}
+}
+body.st-macos.th-light{--bg:#ececec;--panel:#f6f6f6;--chat:#f6f6f6;--text:#000;--muted:#8e8e93;--accent:#007aff;--bin:#e9e9eb;--bout:#0b84fe;--outtext:#fff;--br:12px;--font:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--hdr:#f6f6f6;--hdrtext:#000;--edge:1px solid #d1d1d6;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-macos.th-dark{--bg:#1e1e1e;--panel:#2a2a2c;--chat:#2a2a2c;--text:#f5f5f7;--muted:#98989d;--accent:#0a84ff;--bin:#3a3a3c;--bout:#0a84ff;--outtext:#fff;--br:12px;--font:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--hdr:#2a2a2c;--hdrtext:#f5f5f7;--edge:1px solid #000;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-ios.th-light{--bg:#f2f2f7;--panel:#f9f9f9;--chat:#f9f9f9;--text:#000;--muted:#8e8e93;--accent:#007aff;--bin:#e5e5ea;--bout:#007aff;--outtext:#fff;--br:18px;--font:-apple-system,"SF Pro Text",Arial,sans-serif;--hdr:#f9f9f9;--hdrtext:#000;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-ios.th-dark{--bg:#000;--panel:#1c1c1e;--chat:#1c1c1e;--text:#fff;--muted:#8e8e93;--accent:#0a84ff;--bin:#26262a;--bout:#0a84ff;--outtext:#fff;--br:18px;--font:-apple-system,"SF Pro Text",Arial,sans-serif;--hdr:#1c1c1e;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-android.th-light{--bg:#fef7ff;--panel:#f3edf7;--chat:#f3edf7;--text:#1d1b20;--muted:#49454f;--accent:#6750a4;--bin:#e8def8;--bout:#6750a4;--outtext:#fff;--br:16px;--font:Roboto,"Segoe UI",Arial,sans-serif;--hdr:#f3edf7;--hdrtext:#1d1b20;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-android.th-dark{--bg:#141218;--panel:#211f26;--chat:#211f26;--text:#e6e0e9;--muted:#cac4d0;--accent:#d0bcff;--bin:#4a4458;--bout:#d0bcff;--outtext:#381e72;--br:16px;--font:Roboto,"Segoe UI",Arial,sans-serif;--hdr:#211f26;--hdrtext:#e6e0e9;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-linux.th-light{--bg:#f6f5f4;--panel:#ffffff;--chat:#ffffff;--text:#2e3436;--muted:#77767b;--accent:#3584e4;--bin:#ffffff;--bout:#3584e4;--outtext:#fff;--br:8px;--font:Cantarell,"Noto Sans",Arial,sans-serif;--hdr:#ebe9e7;--hdrtext:#2e3436;--edge:1px solid #cdc7c2;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-linux.th-dark{--bg:#241f31;--panel:#302b40;--chat:#302b40;--text:#f6f5f4;--muted:#9a9996;--accent:#78aeed;--bin:#3d3846;--bout:#1c71d8;--outtext:#fff;--br:8px;--font:Cantarell,"Noto Sans",Arial,sans-serif;--hdr:#302b40;--hdrtext:#f6f5f4;--edge:1px solid #171421;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-minimal.th-light{--bg:#fff;--panel:#fff;--chat:#fff;--text:#111;--muted:#999;--accent:#111;--bin:#f1f1f1;--bout:#111;--outtext:#fff;--br:4px;--font:Inter,"Helvetica Neue",Arial,sans-serif;--hdr:#fff;--hdrtext:#111;--edge:1px solid #eee;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-minimal.th-dark{--bg:#0b0b0b;--panel:#0b0b0b;--chat:#0b0b0b;--text:#f5f5f5;--muted:#666;--accent:#f5f5f5;--bin:#1c1c1c;--bout:#f5f5f5;--outtext:#111;--br:4px;--font:Inter,"Helvetica Neue",Arial,sans-serif;--hdr:#0b0b0b;--hdrtext:#f5f5f5;--edge:1px solid #222;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-cards.th-light{--bg:#fff4e6;--panel:#fff;--chat:#fff;--text:#2d2a32;--muted:#8a8593;--accent:#ff7a59;--bin:#fff;--bout:linear-gradient(135deg,#ff9a76,#ff7a59);--outtext:#fff;--br:20px;--font:Nunito,"Segoe UI",Arial,sans-serif;--hdr:#fff4e6;--hdrtext:#2d2a32;--edge:1px solid #ffe2d1;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-cards.th-dark{--bg:#1d1b24;--panel:#27242f;--chat:#27242f;--text:#f3f0ff;--muted:#9f98b0;--accent:#ff9a76;--bin:#332f3e;--bout:linear-gradient(135deg,#ff9a76,#ff7a59);--outtext:#fff;--br:20px;--font:Nunito,"Segoe UI",Arial,sans-serif;--hdr:#27242f;--hdrtext:#f3f0ff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-gradient.th-light{--bg:#eef2ff;--panel:#fff;--chat:#fff;--text:#1e1b4b;--muted:#6b6f8f;--accent:#6366f1;--bin:#fff;--bout:linear-gradient(135deg,#6366f1,#22d3ee);--outtext:#fff;--br:14px;--font:Inter,Arial,sans-serif;--hdr:linear-gradient(90deg,#6366f1,#22d3ee);--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-gradient.th-dark{--bg:#0f172a;--panel:#111c33;--chat:#111c33;--text:#e2e8f0;--muted:#94a3b8;--accent:#818cf8;--bin:#1e293b;--bout:linear-gradient(135deg,#6366f1,#22d3ee);--outtext:#fff;--br:14px;--font:Inter,Arial,sans-serif;--hdr:linear-gradient(90deg,#312e81,#155e75);--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w1.th-light{--bg:#fff;--panel:#fff;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:#fff;--hdrtext:#000;--edge:1px solid #000;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w20.th-light{--bg:#fff;--panel:#fff;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#eee;--bout:#ccc;--outtext:#000;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:#dfdfdf;--hdrtext:#000;--edge:2px solid #808080;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w21.th-light{--bg:#fff;--panel:#fff;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#eee;--bout:#ccc;--outtext:#000;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:#808080;--hdrtext:#fff;--edge:2px solid #808080;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w30.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:#000080;--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w31.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:#000080;--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w32.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:#000080;--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wfw311.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:#000080;--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-nt31.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:#000080;--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-nt35.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:#000080;--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-nt351.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:#000080;--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-nt40.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:linear-gradient(90deg,#000080,#1084d0);--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w95.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:linear-gradient(90deg,#000080,#1084d0);--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w98.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:linear-gradient(90deg,#000080,#1084d0);--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wme.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#0a246a;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:linear-gradient(90deg,#0a246a,#a6caf0);--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w2000.th-light{--bg:#d4d0c8;--panel:#d4d0c8;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#0a246a;--outtext:#fff;--br:0px;--font:Tahoma,Verdana,sans-serif;--hdr:#0a246a;--hdrtext:#fff;--edge:1px solid #808080;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wxp.th-light{--bg:#ece9d8;--panel:#d6e3f8;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#c7dbf7;--outtext:#000;--br:8px;--font:Tahoma,Verdana,sans-serif;--hdr:linear-gradient(180deg,#0058e6,#3a93ff);--hdrtext:#fff;--edge:3px solid #0831d9;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wvista.th-light{--bg:rgba(196,224,246,.9);--panel:rgba(235,245,255,.9);--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#cfe4fb;--outtext:#000;--br:8px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:linear-gradient(180deg,#d6e9fa,#a4c9ef);--hdrtext:#000;--edge:1px solid #7aa6d3;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w7.th-light{--bg:rgba(170,205,235,.9);--panel:rgba(235,245,255,.9);--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#cfe4fb;--outtext:#000;--br:8px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:linear-gradient(180deg,#bcd9f4,#8fb8e3);--hdrtext:#000;--edge:1px solid #5f8fc2;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w8.th-light{--bg:#fff;--panel:#f2f2f2;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#f2f2f2;--bout:#1ba1e2;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#1ba1e2;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w81.th-light{--bg:#fff;--panel:#f2f2f2;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#f2f2f2;--bout:#0078d7;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#0078d7;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wrt.th-light{--bg:#fff;--panel:#f2f2f2;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#f2f2f2;--bout:#1ba1e2;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#1ba1e2;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w10.th-light{--bg:#fff;--panel:#f2f2f2;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#f2f2f2;--bout:#0078d7;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#0078d7;--hdrtext:#fff;--edge:1px solid #0078d7;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w11.th-light{--bg:#f3f3f3;--panel:#f3f3f3;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#cce4f7;--outtext:#1b1b1b;--br:8px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#f3f3f3;--hdrtext:#1b1b1b;--edge:1px solid #e0e0e0;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wmob.th-light{--bg:#000;--panel:#111;--chat:#000;--text:#f5f5f5;--muted:#9aa3ad;--accent:#000080;--bin:#222;--bout:#1f5fa8;--outtext:#fff;--br:0px;--font:Tahoma,Verdana,sans-serif;--hdr:#1f3a68;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wp7.th-light{--bg:#000;--panel:#111;--chat:#000;--text:#f5f5f5;--muted:#9aa3ad;--accent:#000080;--bin:#1f1f1f;--bout:#1ba1e2;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#000;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wp8.th-light{--bg:#000;--panel:#111;--chat:#000;--text:#f5f5f5;--muted:#9aa3ad;--accent:#000080;--bin:#1f1f1f;--bout:#00a300;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#000;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wp81.th-light{--bg:#000;--panel:#111;--chat:#000;--text:#f5f5f5;--muted:#9aa3ad;--accent:#000080;--bin:#1f1f1f;--bout:#0078d7;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#000;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-w10m.th-light{--bg:#000;--panel:#111;--chat:#000;--text:#f5f5f5;--muted:#9aa3ad;--accent:#000080;--bin:#1f1f1f;--bout:#0078d7;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#000;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wce3.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:#000080;--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wce5.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:#000080;--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wcec6.th-light{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#000080;--outtext:#fff;--br:0px;--font:"MS Sans Serif",Tahoma,Arial,sans-serif;--hdr:#000080;--hdrtext:#fff;--edge:2px outset #fff;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wcec7.th-light{--bg:#111;--panel:#1d1d1d;--chat:#111;--text:#f5f5f5;--muted:#9aa3ad;--accent:#000080;--bin:#2b2b2b;--bout:#0078d7;--outtext:#fff;--br:0px;--font:Tahoma,Verdana,sans-serif;--hdr:#2b2b2b;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wcec13.th-light{--bg:#111;--panel:#1d1d1d;--chat:#111;--text:#f5f5f5;--muted:#9aa3ad;--accent:#000080;--bin:#2b2b2b;--bout:#0078d7;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#2b2b2b;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wiotc.th-light{--bg:#fff;--panel:#f2f2f2;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#f2f2f2;--bout:#0078d7;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#0078d7;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wiote.th-light{--bg:#fff;--panel:#f2f2f2;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#f2f2f2;--bout:#0078d7;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#0078d7;--hdrtext:#fff;--edge:1px solid #0078d7;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-ws03.th-light{--bg:#ece9d8;--panel:#d6e3f8;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#c7dbf7;--outtext:#000;--br:8px;--font:Tahoma,Verdana,sans-serif;--hdr:linear-gradient(180deg,#0058e6,#3a93ff);--hdrtext:#fff;--edge:3px solid #0831d9;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-whs.th-light{--bg:#ece9d8;--panel:#d6e3f8;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#c7dbf7;--outtext:#000;--br:8px;--font:Tahoma,Verdana,sans-serif;--hdr:linear-gradient(180deg,#0058e6,#3a93ff);--hdrtext:#fff;--edge:3px solid #0831d9;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-ws08.th-light{--bg:rgba(196,224,246,.9);--panel:rgba(235,245,255,.9);--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#cfe4fb;--outtext:#000;--br:8px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:linear-gradient(180deg,#d6e9fa,#a4c9ef);--hdrtext:#000;--edge:1px solid #7aa6d3;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-ws08r2.th-light{--bg:rgba(170,205,235,.9);--panel:rgba(235,245,255,.9);--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#cfe4fb;--outtext:#000;--br:8px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:linear-gradient(180deg,#bcd9f4,#8fb8e3);--hdrtext:#000;--edge:1px solid #5f8fc2;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-whs11.th-light{--bg:rgba(170,205,235,.9);--panel:rgba(235,245,255,.9);--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#cfe4fb;--outtext:#000;--br:8px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:linear-gradient(180deg,#bcd9f4,#8fb8e3);--hdrtext:#000;--edge:1px solid #5f8fc2;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-ws12.th-light{--bg:#fff;--panel:#f2f2f2;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#f2f2f2;--bout:#1ba1e2;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#1ba1e2;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-ws12r2.th-light{--bg:#fff;--panel:#f2f2f2;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#f2f2f2;--bout:#0078d7;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#0078d7;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-ws16.th-light{--bg:#fff;--panel:#f2f2f2;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#f2f2f2;--bout:#0078d7;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#0078d7;--hdrtext:#fff;--edge:1px solid #0078d7;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-ws19.th-light{--bg:#fff;--panel:#f2f2f2;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#f2f2f2;--bout:#0078d7;--outtext:#fff;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#0078d7;--hdrtext:#fff;--edge:1px solid #0078d7;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-ws22.th-light{--bg:#f3f3f3;--panel:#f3f3f3;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#cce4f7;--outtext:#1b1b1b;--br:8px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#f3f3f3;--hdrtext:#1b1b1b;--edge:1px solid #e0e0e0;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-ws25.th-light{--bg:#f3f3f3;--panel:#f3f3f3;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#cce4f7;--outtext:#1b1b1b;--br:8px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#f3f3f3;--hdrtext:#1b1b1b;--edge:1px solid #e0e0e0;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+body.st-wlegacy.th-light{--bg:#ece9d8;--panel:#d6e3f8;--chat:#fff;--text:#111;--muted:#555;--accent:#000080;--bin:#fff;--bout:#c7dbf7;--outtext:#000;--br:8px;--font:Tahoma,Verdana,sans-serif;--hdr:linear-gradient(180deg,#0058e6,#3a93ff);--hdrtext:#fff;--edge:3px solid #0831d9;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+</style></head><body class="st-w11 th-light dn-comfortable lay-bubbles">
 <div class="top"><button id="back" class="btn hide" type="button">‹ Назад</button><div id="title" class="t">Семейный чат</div><button id="peopleBtn" class="btn hide" type="button">Люди</button></div>
 <div id="err" class="err hide"></div>
 <div id="busy" class="busy hide"></div>
@@ -83,11 +157,13 @@ body.vC .item{padding:12px 10px;border-bottom:1px solid #eee;background:#fff}
 <!-- выбор вида чата (каждый выбирает для себя) -->
 <div id="vPick" class="hide">
   <div class="box">
-    <div class="sec" style="margin:0 0 6px">Выберите вид чата</div>
-    <div class="small" style="margin-bottom:8px">Каждый выбирает для себя. Потом можно поменять в разделе «Люди».</div>
-    <button class="btn pick" type="button" data-v="A"><b>A. Как в панели</b><br><span class="small">Окна в стиле Win95, сообщения в рамках.</span></button>
-    <button class="btn pick" type="button" data-v="B"><b>B. Как мессенджер</b><br><span class="small">Сообщения пузырями, голосовые с кнопкой «▶».</span></button>
-    <button class="btn pick" type="button" data-v="C"><b>C. Список чатов</b><br><span class="small">Список чатов с нижними вкладками «Чаты», «Люди», «Вид».</span></button>
+    <div class="sec" style="margin:0 0 6px">Вид чата</div>
+    <div class="small" style="margin-bottom:6px">Каждый выбирает для себя. Меняется в любой момент кнопкой «Вид» в разделе «Люди». Выбор виден сразу.</div>
+    <div class="sec">1. Оформление</div><select id="pOs"></select>
+    <div class="sec">2. Разметка</div><div id="pLay"></div>
+    <div id="pThWrap"><div class="sec">3. Тема</div><div id="pTh"></div></div>
+    <div class="sec">4. Плотность</div><div id="pDn"></div>
+    <div class="row" style="margin-top:10px"><button id="pSave" class="btn pri" type="button">Сохранить вид</button><button id="pCancel" class="btn" type="button">Отмена</button></div>
   </div>
 </div>
 
@@ -148,16 +224,38 @@ let pendT = 0, listT = 0, chatT = 0, rec = null, recChunks = [], recT = 0, recI 
 const MAX_VOICE_MS = 300000;
 const $ = (id) => document.getElementById(id);
 const SCREENS = ['vSetup', 'vConnect', 'vPending', 'vPick', 'vList', 'vChat', 'vPeople'];
-const VARIANTS = ['A', 'B', 'C'];
-
-function applyVariant(v) {
-  document.body.className = 'v' + (VARIANTS.includes(v) ? v : 'A');
+const STYLE_LIST = [{"key": "macos", "label": "macOS", "group": "Оформления ОС", "dark": true, "bevel": false}, {"key": "ios", "label": "iOS / iPadOS", "group": "Оформления ОС", "dark": true, "bevel": false}, {"key": "android", "label": "Android (Material 3)", "group": "Оформления ОС", "dark": true, "bevel": false}, {"key": "linux", "label": "Linux (GNOME)", "group": "Оформления ОС", "dark": true, "bevel": false}, {"key": "minimal", "label": "Минимал", "group": "Свои оформления", "dark": true, "bevel": false}, {"key": "cards", "label": "Карточки", "group": "Свои оформления", "dark": true, "bevel": false}, {"key": "gradient", "label": "Градиент", "group": "Свои оформления", "dark": true, "bevel": false}, {"key": "w1", "label": "Windows 1.0", "group": "Windows: настольные", "dark": false, "bevel": false}, {"key": "w20", "label": "Windows 2.0", "group": "Windows: настольные", "dark": false, "bevel": true}, {"key": "w21", "label": "Windows 2.1 (/286, /386)", "group": "Windows: настольные", "dark": false, "bevel": true}, {"key": "w30", "label": "Windows 3.0", "group": "Windows: настольные", "dark": false, "bevel": true}, {"key": "w31", "label": "Windows 3.1x", "group": "Windows: настольные", "dark": false, "bevel": true}, {"key": "w32", "label": "Windows 3.2 (китайская версия)", "group": "Windows: настольные", "dark": false, "bevel": true}, {"key": "wfw311", "label": "Windows for Workgroups 3.11", "group": "Windows: настольные", "dark": false, "bevel": true}, {"key": "nt31", "label": "Windows NT 3.1", "group": "Windows: настольные", "dark": false, "bevel": true}, {"key": "nt35", "label": "Windows NT 3.5", "group": "Windows: настольные", "dark": false, "bevel": true}, {"key": "nt351", "label": "Windows NT 3.51", "group": "Windows: настольные", "dark": false, "bevel": true}, {"key": "nt40", "label": "Windows NT 4.0", "group": "Windows: настольные", "dark": false, "bevel": true}, {"key": "w95", "label": "Windows 95", "group": "Windows: настольные", "dark": false, "bevel": true}, {"key": "w98", "label": "Windows 98", "group": "Windows: настольные", "dark": false, "bevel": true}, {"key": "wme", "label": "Windows Millennium Edition (ME)", "group": "Windows: настольные", "dark": false, "bevel": true}, {"key": "w2000", "label": "Windows 2000", "group": "Windows: настольные", "dark": false, "bevel": false}, {"key": "wxp", "label": "Windows XP", "group": "Windows: настольные", "dark": false, "bevel": false}, {"key": "wvista", "label": "Windows Vista", "group": "Windows: настольные", "dark": false, "bevel": false}, {"key": "w7", "label": "Windows 7", "group": "Windows: настольные", "dark": false, "bevel": false}, {"key": "w8", "label": "Windows 8", "group": "Windows: настольные", "dark": false, "bevel": false}, {"key": "w81", "label": "Windows 8.1", "group": "Windows: настольные", "dark": false, "bevel": false}, {"key": "wrt", "label": "Windows RT", "group": "Windows: настольные", "dark": false, "bevel": false}, {"key": "w10", "label": "Windows 10", "group": "Windows: настольные", "dark": false, "bevel": false}, {"key": "w11", "label": "Windows 11", "group": "Windows: настольные", "dark": false, "bevel": false}, {"key": "ws03", "label": "Windows Server 2003", "group": "Windows: серверные", "dark": false, "bevel": false}, {"key": "whs", "label": "Windows Home Server", "group": "Windows: серверные", "dark": false, "bevel": false}, {"key": "ws08", "label": "Windows Server 2008", "group": "Windows: серверные", "dark": false, "bevel": false}, {"key": "ws08r2", "label": "Windows Server 2008 R2", "group": "Windows: серверные", "dark": false, "bevel": false}, {"key": "whs11", "label": "Windows Home Server 2011", "group": "Windows: серверные", "dark": false, "bevel": false}, {"key": "ws12", "label": "Windows Server 2012", "group": "Windows: серверные", "dark": false, "bevel": false}, {"key": "ws12r2", "label": "Windows Server 2012 R2", "group": "Windows: серверные", "dark": false, "bevel": false}, {"key": "ws16", "label": "Windows Server 2016", "group": "Windows: серверные", "dark": false, "bevel": false}, {"key": "ws19", "label": "Windows Server 2019", "group": "Windows: серверные", "dark": false, "bevel": false}, {"key": "ws22", "label": "Windows Server 2022", "group": "Windows: серверные", "dark": false, "bevel": false}, {"key": "ws25", "label": "Windows Server 2025", "group": "Windows: серверные", "dark": false, "bevel": false}, {"key": "wlegacy", "label": "Windows Fundamentals for Legacy PCs", "group": "Windows: серверные", "dark": false, "bevel": false}, {"key": "wmob", "label": "Windows Mobile", "group": "Windows: мобильные", "dark": false, "bevel": false}, {"key": "wp7", "label": "Windows Phone 7", "group": "Windows: мобильные", "dark": false, "bevel": false}, {"key": "wp8", "label": "Windows Phone 8", "group": "Windows: мобильные", "dark": false, "bevel": false}, {"key": "wp81", "label": "Windows Phone 8.1", "group": "Windows: мобильные", "dark": false, "bevel": false}, {"key": "w10m", "label": "Windows 10 Mobile", "group": "Windows: мобильные", "dark": false, "bevel": false}, {"key": "wce3", "label": "Windows CE 3.0", "group": "Windows: встраиваемые", "dark": false, "bevel": true}, {"key": "wce5", "label": "Windows CE 5.0", "group": "Windows: встраиваемые", "dark": false, "bevel": true}, {"key": "wcec6", "label": "Windows Embedded CE 6.0", "group": "Windows: встраиваемые", "dark": false, "bevel": true}, {"key": "wcec7", "label": "Windows Embedded Compact 7", "group": "Windows: встраиваемые", "dark": false, "bevel": false}, {"key": "wcec13", "label": "Windows Embedded Compact 2013", "group": "Windows: встраиваемые", "dark": false, "bevel": false}, {"key": "wiotc", "label": "Windows IoT Core", "group": "Windows: встраиваемые", "dark": false, "bevel": false}, {"key": "wiote", "label": "Windows IoT Enterprise", "group": "Windows: встраиваемые", "dark": false, "bevel": false}];
+const LAY_LIST = [['bubbles', 'Пузыри сообщений'], ['list', 'Список чатов + нижние вкладки'], ['columns', 'Две колонки (чаты слева, на широком экране)']];
+const DN_LIST = [['compact', 'Компактно'], ['comfortable', 'Обычно']];
+let STYLE = null, DRAFT = null;
+function styleInfo(key) { return STYLE_LIST.find((x) => x.key === key) || STYLE_LIST.find((x) => x.key === 'w11'); }
+function legacyStyle(v) {
+  // прежние A/B/C на сервере: A — колонки, B — пузыри, C — список
+  const st = { os: 'w11', lay: 'bubbles', th: 'light', dn: 'comfortable' };
+  if (v === 'A') { st.os = 'w95'; st.lay = 'columns'; }
+  if (v === 'C') st.lay = 'list';
+  return st;
+}
+function loadStyle(v) {
+  try {
+    const s = JSON.parse(localStorage.getItem('fam_style') || 'null');
+    if (s && styleInfo(s.os) && s.lay && s.th && s.dn) return s;
+  } catch (e) { /* пусто */ }
+  return legacyStyle(v);
+}
+function letterOf(lay) { return lay === 'columns' ? 'A' : lay === 'list' ? 'C' : 'B'; }
+function applyStyle(s) {
+  const info = styleInfo(s.os);
+  const th = info.dark ? s.th : 'light';
+  document.body.className = ['st-' + info.key, 'th-' + th, 'dn-' + s.dn, 'lay-' + s.lay, info.bevel ? 'bev' : 'flat'].join(' ');
 }
 function show(v) {
-  for (const id of SCREENS) $(id).classList.toggle('hide', id !== v);
+  for (const id of SCREENS) if (id !== 'vList') $(id).classList.toggle('hide', id !== v);
+  const wideCols = !!me && document.body.classList.contains('lay-columns') && window.matchMedia('(min-width:760px)').matches;
+  $('vList').classList.toggle('hide', v !== 'vList' && !wideCols);
   $('back').classList.toggle('hide', !(v === 'vChat' || v === 'vPeople' || v === 'vPick'));
   $('peopleBtn').classList.toggle('hide', !(me && v === 'vList'));
-  const navOn = document.body.classList.contains('vC') && me && ['vList', 'vChat', 'vPeople', 'vPick'].includes(v);
+  const navOn = !!me && (document.body.classList.contains('lay-list') || document.body.classList.contains('lay-columns')) && ['vList', 'vChat', 'vPeople', 'vPick'].includes(v);
   $('nav').classList.toggle('hide', !navOn);
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.go === (v === 'vList' ? 'list' : v === 'vPeople' ? 'people' : v === 'vPick' ? 'pick' : '')));
 }
@@ -228,7 +326,7 @@ function enterMain() {
   $('title').textContent = 'Семейный чат · ' + me.name_latin;
   $('peopleBtn').textContent = me.is_owner ? 'Люди и заявки' : 'Люди';
   fail('');
-  applyVariant(me.ui_variant);
+  STYLE = loadStyle(me.ui_variant); applyStyle(STYLE);
   if (!me.ui_variant) { showPick(); return; }
   enterList();
 }
@@ -241,17 +339,70 @@ function enterList() {
   listT = setInterval(() => { if (!$('vList').classList.contains('hide')) loadThreads(); }, 15000);
 }
 
-function showPick() { show('vPick'); fail(''); }
-
-async function pickVariant(v) {
+function renderRadios(box, name, list, field) {
+  box.textContent = '';
+  for (const [val, label] of list) {
+    const l = el('label', 'small');
+    l.style.display = 'block';
+    l.style.margin = '4px 0';
+    const r = document.createElement('input');
+    r.type = 'radio'; r.name = name; r.value = val; r.checked = DRAFT[field] === val;
+    r.onchange = () => { DRAFT[field] = val; renderTheme(); applyStyle(DRAFT); };
+    l.appendChild(r);
+    l.appendChild(document.createTextNode(' ' + label));
+    box.appendChild(l);
+  }
+}
+function renderTheme() {
+  const info = styleInfo(DRAFT.os);
+  $('pThWrap').classList.toggle('hide', !info.dark);
+  if (!info.dark) DRAFT.th = 'light';
+  renderRadios($('pTh'), 'pTh', [['light', 'Светлая'], ['dark', 'Тёмная']], 'th');
+}
+function renderOs() {
+  const sel = $('pOs');
+  sel.textContent = '';
+  const groups = [...new Set(STYLE_LIST.map((x) => x.group))];
+  for (const g of groups) {
+    const og = document.createElement('optgroup');
+    og.label = g;
+    for (const st of STYLE_LIST.filter((x) => x.group === g)) {
+      const o = document.createElement('option');
+      o.value = st.key; o.textContent = st.label; o.selected = st.key === DRAFT.os;
+      og.appendChild(o);
+    }
+    sel.appendChild(og);
+  }
+  sel.onchange = () => { DRAFT.os = sel.value; renderTheme(); applyStyle(DRAFT); };
+}
+function showPick() {
+  DRAFT = Object.assign({}, STYLE || loadStyle(me && me.ui_variant));
+  renderOs();
+  renderRadios($('pLay'), 'pLay', LAY_LIST, 'lay');
+  renderTheme();
+  renderRadios($('pDn'), 'pDn', DN_LIST, 'dn');
+  applyStyle(DRAFT);
+  $('pCancel').classList.toggle('hide', !(me && me.ui_variant));
+  show('vPick'); fail('');
+}
+async function saveStyle() {
   fail('');
   try {
-    await api('set_variant', { variant: v });
-    me.ui_variant = v;
-    applyVariant(v);
+    const want = letterOf(DRAFT.lay);
+    if (!me || me.ui_variant !== want) await api('set_variant', { variant: want });
+    me.ui_variant = want;
+    STYLE = Object.assign({}, DRAFT);
+    localStorage.setItem('fam_style', JSON.stringify(STYLE));
+    applyStyle(STYLE);
     if (cur) { show('vChat'); } else { enterList(); }
   } catch (e) { fail(e.message); }
 }
+function cancelPick() {
+  applyStyle(STYLE || loadStyle(me && me.ui_variant));
+  if (cur) { show('vChat'); } else { enterList(); }
+}
+$('pSave').onclick = saveStyle;
+$('pCancel').onclick = cancelPick;
 
 function item(title, sub, onclick) {
   const d = el('div', 'item');
@@ -628,7 +779,6 @@ $('voiceBtn').onclick = () => toggleVoice();
 $('msgIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } });
 $('fileIn').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; sendFile(f, false); };
 $('addBtn').onclick = () => addMember();
-document.querySelectorAll('.pick[data-v]').forEach((b) => { b.onclick = () => pickVariant(b.dataset.v); });
 document.querySelectorAll('#nav button').forEach((b) => {
   b.onclick = () => {
     const g = b.dataset.go;
