@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-26.4"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><title>Семейный чат</title>
+<html lang="ru" data-version="2026-12-26.5"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><title>Семейный чат</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#c0c0c0}
@@ -13,7 +13,8 @@ button,input,textarea{font:14px Tahoma,Arial,sans-serif}
 .btn.pri{font-weight:700}
 .box{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:8px;margin:8px}
 input,textarea{border:2px solid;border-color:#808080 #fff #fff #808080;padding:7px;width:100%;background:#fff;color:#000}
-.row{display:flex;gap:6px;align-items:center}
+input[type=radio]{width:auto;margin:0 4px 0 0}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .hide{display:none!important}
 .sec{font-weight:700;margin:10px 8px 4px;color:#000080}
 .item{background:#fff;border-bottom:1px solid #808080;padding:10px 8px;min-height:46px;cursor:pointer;display:flex;align-items:center;gap:8px}
@@ -29,8 +30,20 @@ input,textarea{border:2px solid;border-color:#808080 #fff #fff #808080;padding:7
 .busy{color:#000080;margin:6px 8px}
 .code{font:700 26px 'Courier New',monospace;letter-spacing:3px;text-align:center;background:#ffffe0;border:2px solid #000;padding:10px;margin:8px}
 .small{font-size:12px;color:#404040}
-.dev{font-size:12px;color:#404040}
-</style></head><body>
+.pick{display:block;width:100%;text-align:left;margin-bottom:8px}
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;display:flex;background:#fff;border-top:2px solid #808080}
+.nav button{flex:1;padding:10px 0;background:#fff;border:none;font-size:13px;color:#555}
+.nav button.on{color:#1565c0;font-weight:700}
+/* вид B: мессенджер */
+body.vB .msgs{background:#e5ddd5}
+body.vB .bub{background:#fff;border-radius:10px;box-shadow:0 1px 1px rgba(0,0,0,.15);border:none}
+body.vB .bub.me{background:#dcf8c6}
+body.vB .item{border-bottom:1px solid #ddd}
+/* вид C: список с нижними вкладками */
+body.vC{padding-bottom:52px}
+body.vC .msgs{height:calc(100vh - 290px)}
+body.vC .item{padding:12px 10px;border-bottom:1px solid #eee;background:#fff}
+</style></head><body class="vA">
 <div class="top"><button id="back" class="btn hide" type="button">‹ Назад</button><div id="title" class="t">Семейный чат</div><button id="peopleBtn" class="btn hide" type="button">Люди</button></div>
 <div id="err" class="err hide"></div>
 <div id="busy" class="busy hide"></div>
@@ -67,9 +80,21 @@ input,textarea{border:2px solid;border-color:#808080 #fff #fff #808080;padding:7
   </div>
 </div>
 
+<!-- выбор вида чата (каждый выбирает для себя) -->
+<div id="vPick" class="hide">
+  <div class="box">
+    <div class="sec" style="margin:0 0 6px">Выберите вид чата</div>
+    <div class="small" style="margin-bottom:8px">Каждый выбирает для себя. Потом можно поменять в разделе «Люди».</div>
+    <button class="btn pick" type="button" data-v="A"><b>A. Как в панели</b><br><span class="small">Окна в стиле Win95, сообщения в рамках.</span></button>
+    <button class="btn pick" type="button" data-v="B"><b>B. Как мессенджер</b><br><span class="small">Сообщения пузырями, голосовые с кнопкой «▶».</span></button>
+    <button class="btn pick" type="button" data-v="C"><b>C. Список чатов</b><br><span class="small">Список чатов с нижними вкладками «Чаты», «Люди», «Вид».</span></button>
+  </div>
+</div>
+
 <!-- список чатов -->
 <div id="vList" class="hide">
   <div class="sec">Чаты</div>
+  <div class="box"><button id="pushBtn" class="btn" type="button">Включить уведомления</button><div id="pushNote" class="small" style="margin-top:6px"></div></div>
   <div id="threadList"></div>
   <div class="box"><button id="newDirect" class="btn pri" type="button">Личный чат с участником…</button></div>
 </div>
@@ -81,6 +106,7 @@ input,textarea{border:2px solid;border-color:#808080 #fff #fff #808080;padding:7
   <div id="msgs" class="msgs"></div>
   <div class="row" style="margin:8px">
     <label class="btn" style="cursor:pointer" title="Прикрепить файл">📎<input id="fileIn" type="file" class="hide"></label>
+    <button id="voiceBtn" class="btn" type="button" title="Голосовое сообщение (до 5 минут)">🎙</button>
     <textarea id="msgIn" rows="2" placeholder="Сообщение"></textarea>
     <button id="sendBtn" class="btn pri" type="button">Отпр.</button>
   </div>
@@ -88,12 +114,16 @@ input,textarea{border:2px solid;border-color:#808080 #fff #fff #808080;padding:7
 
 <!-- люди и заявки -->
 <div id="vPeople" class="hide">
+  <div class="row" style="margin:8px"><button id="pickBtn" class="btn" type="button">Вид чата</button></div>
   <div id="ownerBlock" class="hide">
     <div class="sec">Заявки на подключение</div>
     <div id="pendList"></div>
     <div class="sec">Добавить участника</div>
     <div class="box">
       <div class="small">Имя участника (латиница)</div><input id="addName" placeholder="Son" style="margin-bottom:8px">
+      <div class="small" style="margin-bottom:4px">Доступ участника (выбираете вы):</div>
+      <label class="small" style="display:block;margin-bottom:4px"><input type="radio" name="acc" value="full"> Полный доступ</label>
+      <label class="small" style="display:block;margin-bottom:8px"><input type="radio" name="acc" value="chat"> Только семейный чат</label>
       <button id="addBtn" class="btn pri" type="button">Добавить</button>
       <div id="codeBox" class="code hide"></div>
       <div class="small">Код показан один раз: продиктуйте его участнику. Код не истекает.</div>
@@ -103,25 +133,40 @@ input,textarea{border:2px solid;border-color:#808080 #fff #fff #808080;padding:7
   <div id="peopleList"></div>
 </div>
 
+<nav id="nav" class="nav hide">
+  <button type="button" data-go="list">Чаты</button>
+  <button type="button" data-go="people">Люди</button>
+  <button type="button" data-go="pick">Вид</button>
+</nav>
+
 <script>
 const API = 'https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/family-chat';
 const LS_TOKEN = 'fam_token';
 let token = localStorage.getItem(LS_TOKEN) || '';
-let me = null, cur = null, lastId = 0, firstId = 0, hasMoreOld = false;
-let pendT = 0, listT = 0, chatT = 0;
+let me = null, cur = null, lastId = 0, firstId = 0, hasMoreOld = false, VAPID = '';
+let pendT = 0, listT = 0, chatT = 0, rec = null, recChunks = [], recT = 0, recI = 0, recStream = null;
+const MAX_VOICE_MS = 300000;
 const $ = (id) => document.getElementById(id);
-const SCREENS = ['vSetup', 'vConnect', 'vPending', 'vList', 'vChat', 'vPeople'];
+const SCREENS = ['vSetup', 'vConnect', 'vPending', 'vPick', 'vList', 'vChat', 'vPeople'];
+const VARIANTS = ['A', 'B', 'C'];
 
+function applyVariant(v) {
+  document.body.className = 'v' + (VARIANTS.includes(v) ? v : 'A');
+}
 function show(v) {
   for (const id of SCREENS) $(id).classList.toggle('hide', id !== v);
-  $('back').classList.toggle('hide', !(v === 'vChat' || v === 'vPeople'));
-  $('peopleBtn').classList.toggle('hide', !(me && (v === 'vList')));
+  $('back').classList.toggle('hide', !(v === 'vChat' || v === 'vPeople' || v === 'vPick'));
+  $('peopleBtn').classList.toggle('hide', !(me && v === 'vList'));
+  const navOn = document.body.classList.contains('vC') && me && ['vList', 'vChat', 'vPeople', 'vPick'].includes(v);
+  $('nav').classList.toggle('hide', !navOn);
+  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.go === (v === 'vList' ? 'list' : v === 'vPeople' ? 'people' : v === 'vPick' ? 'pick' : '')));
 }
 function fail(msg) { $('err').textContent = msg || ''; $('err').classList.toggle('hide', !msg); }
 function busy(msg) { $('busy').textContent = msg || ''; $('busy').classList.toggle('hide', !msg); }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function fmtTime(s) { try { return new Date(s).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
 function fmtSize(n) { if (!n) return ''; if (n < 1024) return n + ' Б'; if (n < 1048576) return (n / 1024).toFixed(0) + ' КБ'; return (n / 1048576).toFixed(1) + ' МБ'; }
+function accessText(a) { return a === 'full' ? 'полный доступ' : a === 'chat' ? 'только чат' : 'доступ не выбран'; }
 
 async function api(action, data = {}, useAuth = true, raw = false) {
   const h = { 'Content-Type': 'application/json' };
@@ -142,11 +187,11 @@ async function api(action, data = {}, useAuth = true, raw = false) {
 function forgetToken() { token = ''; me = null; localStorage.removeItem(LS_TOKEN); }
 
 async function boot() {
-  let ownerExists = true;
-  try { ownerExists = (await api('status', {}, false)).owner_exists; }
+  let st = { owner_exists: true };
+  try { st = await api('status', {}, false); VAPID = st.vapid_public || ''; }
   catch (e) { fail('Нет связи с сервером: ' + e.message); show('vConnect'); return; }
-  if (!token) { show(ownerExists ? 'vConnect' : 'vSetup'); return; }
-  await checkMe(ownerExists);
+  if (!token) { show(st.owner_exists ? 'vConnect' : 'vSetup'); return; }
+  await checkMe(st.owner_exists);
 }
 
 async function checkMe(ownerExists = true) {
@@ -183,10 +228,29 @@ function enterMain() {
   $('title').textContent = 'Семейный чат · ' + me.name_latin;
   $('peopleBtn').textContent = me.is_owner ? 'Люди и заявки' : 'Люди';
   fail('');
+  applyVariant(me.ui_variant);
+  if (!me.ui_variant) { showPick(); return; }
+  enterList();
+}
+
+function enterList() {
   show('vList');
   loadThreads();
+  refreshPushButton();
   clearInterval(listT);
-  listT = setInterval(() => { if ($('vList').classList.contains('hide') === false) loadThreads(); }, 15000);
+  listT = setInterval(() => { if (!$('vList').classList.contains('hide')) loadThreads(); }, 15000);
+}
+
+function showPick() { show('vPick'); fail(''); }
+
+async function pickVariant(v) {
+  fail('');
+  try {
+    await api('set_variant', { variant: v });
+    me.ui_variant = v;
+    applyVariant(v);
+    if (cur) { show('vChat'); } else { enterList(); }
+  } catch (e) { fail(e.message); }
 }
 
 function item(title, sub, onclick) {
@@ -223,9 +287,10 @@ function bubble(m) {
   d.dataset.id = m.id;
   d.appendChild(el('div', 'who', m.sender));
   if (m.file) {
-    const b = el('button', 'lnk', '📎 ' + m.file.name + (m.file.size ? ' (' + fmtSize(m.file.size) + ')' : ''));
+    const isAudio = String(m.file.mime || '').startsWith('audio/');
+    const b = el('button', 'lnk', isAudio ? '▶ Голосовое' : '📎 ' + m.file.name + (m.file.size ? ' (' + fmtSize(m.file.size) + ')' : ''));
     b.type = 'button';
-    b.onclick = () => downloadFile(m.file);
+    b.onclick = () => (isAudio ? playVoice(m.file, b) : downloadFile(m.file));
     d.appendChild(b);
   } else {
     d.appendChild(el('div', '', m.body));
@@ -278,7 +343,8 @@ async function sendMsg() {
   } catch (e) { fail(e.message); $('msgIn').value = v; }
 }
 
-async function attachFile(f) {
+// загрузка любого файла (и голосового) в Google Drive через сервер
+async function sendFile(f, isVoice) {
   if (!f || !cur) return;
   fail(''); busy('Загрузка: ' + f.name + ' (' + fmtSize(f.size) + ')…');
   try {
@@ -291,6 +357,63 @@ async function attachFile(f) {
     box.appendChild(bubble(r.message));
     lastId = Math.max(lastId, r.message.id);
     box.scrollTop = box.scrollHeight;
+  } catch (e) { fail(e.message); }
+  finally { busy(''); }
+}
+
+function pickMime() {
+  const list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+  for (const m of list) { if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; }
+  return '';
+}
+
+function setVoiceBtn(on) {
+  const b = $('voiceBtn');
+  b.textContent = on ? '■' : '🎙';
+  b.style.color = on ? '#800000' : '';
+}
+
+async function toggleVoice() {
+  if (rec) { rec.stop(); return; }
+  fail('');
+  if (!cur) return;
+  if (!navigator.mediaDevices || !window.MediaRecorder) { fail('Запись голоса этим браузером не поддерживается'); return; }
+  try { recStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { fail('Нет доступа к микрофону. Разрешите его в настройках браузера.'); return; }
+  const mime = pickMime();
+  rec = new MediaRecorder(recStream, mime ? { mimeType: mime } : undefined);
+  recChunks = [];
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
+  const started = Date.now();
+  rec.onstop = async () => {
+    clearTimeout(recT); clearInterval(recI);
+    if (recStream) recStream.getTracks().forEach((t) => t.stop());
+    const type = (rec && rec.mimeType) || mime || 'audio/webm';
+    const blob = new Blob(recChunks, { type });
+    rec = null; recStream = null; setVoiceBtn(false); busy('');
+    if (blob.size < 1) { fail('Пустая запись'); return; }
+    const ext = type.includes('mp4') ? 'm4a' : 'webm';
+    await sendFile(new File([blob], 'voice-' + Date.now() + '.' + ext, { type }), true);
+  };
+  rec.start(1000);
+  setVoiceBtn(true);
+  recI = setInterval(() => {
+    const s = Math.floor((Date.now() - started) / 1000);
+    busy('Запись: ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' (максимум 5:00). Нажмите ■, чтобы отправить.');
+  }, 500);
+  recT = setTimeout(() => { if (rec) rec.stop(); }, MAX_VOICE_MS);
+}
+
+async function playVoice(f, btn) {
+  fail(''); busy('Загружаем голосовое…');
+  try {
+    const r = await api('file_get', { drive_file_id: f.id }, true, true);
+    const b = await r.blob();
+    const a = document.createElement('audio');
+    a.controls = true;
+    a.src = URL.createObjectURL(b);
+    btn.replaceWith(a);
+    a.play().catch(() => {});
   } catch (e) { fail(e.message); }
   finally { busy(''); }
 }
@@ -310,6 +433,46 @@ async function downloadFile(f) {
   finally { busy(''); }
 }
 
+// ---- уведомления (service worker family-sw.js, отдельная область family-push/) ----
+function b64ToU8(s) {
+  const pad = '='.repeat((4 - s.length % 4) % 4);
+  const raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+
+async function refreshPushButton() {
+  const btn = $('pushBtn'), note = $('pushNote');
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    btn.disabled = true;
+    note.textContent = 'Этот браузер не поддерживает уведомления. На iPhone откройте страницу через «Поделиться → На экран «Домой»».';
+    return;
+  }
+  try {
+    const reg = await navigator.serviceWorker.getRegistration('family-push/');
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (sub) { btn.textContent = 'Уведомления включены'; btn.disabled = true; note.textContent = ''; }
+    else { btn.textContent = 'Включить уведомления'; btn.disabled = false; note.textContent = ''; }
+  } catch (e) { note.textContent = ''; }
+}
+
+async function enablePush() {
+  fail('');
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { fail('Уведомления этим браузером не поддерживаются'); return; }
+  if (!VAPID) { fail('Сервер не отдал ключ уведомлений'); return; }
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { fail('Уведомления не разрешены в браузере'); return; }
+    const reg = await navigator.serviceWorker.register('family-sw.js', { scope: 'family-push/' });
+    await reg.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID) });
+    const j = sub.toJSON();
+    await api('push_subscribe', { endpoint: j.endpoint, keys: j.keys });
+    refreshPushButton();
+  } catch (e) { fail('Уведомления: ' + e.message); }
+}
+
+// ---- люди ----
 async function openDirect(memberId) {
   try {
     const r = await api('open_direct', { member_id: memberId });
@@ -334,20 +497,34 @@ async function loadPeople() {
       const isMe = m.id === me.id;
       const devs = (m.devices || []).map((d) => d.device_name_latin).join(', ');
       const title = m.name_latin + (m.is_owner ? ' (владелец)' : '') + (isMe ? ' — вы' : '');
-      const sub = (me.is_owner && devs ? 'Устройства: ' + devs : (isMe ? '' : 'Личный чат'));
+      let sub = isMe ? '' : 'Личный чат';
+      if (me.is_owner && !m.is_owner) sub = accessText(m.access) + (devs ? ' · устройства: ' + devs : '');
+      else if (me.is_owner && devs) sub = 'Устройства: ' + devs;
       const row = item(title, sub, isMe ? null : () => openDirect(m.id));
       if (me.is_owner && !isMe && !m.is_owner) {
         const bar = el('div', 'row');
         bar.style.marginTop = '6px';
+        const fullB = el('button', 'btn', 'Полный доступ'); fullB.type = 'button';
+        fullB.onclick = (ev) => { ev.stopPropagation(); setAccess(m, 'full'); };
+        const chatB = el('button', 'btn', 'Только чат'); chatB.type = 'button';
+        chatB.onclick = (ev) => { ev.stopPropagation(); setAccess(m, 'chat'); };
         const nc = el('button', 'btn', 'Новый код'); nc.type = 'button';
         nc.onclick = (ev) => { ev.stopPropagation(); newCode(m); };
         const rm = el('button', 'btn', 'Удалить'); rm.type = 'button';
         rm.onclick = (ev) => { ev.stopPropagation(); removeMember(m); };
-        bar.appendChild(nc); bar.appendChild(rm);
+        bar.appendChild(fullB); bar.appendChild(chatB); bar.appendChild(nc); bar.appendChild(rm);
         row.querySelector('.grow').appendChild(bar);
       }
       box.appendChild(row);
     }
+  } catch (e) { fail(e.message); }
+}
+
+async function setAccess(m, access) {
+  fail('');
+  try {
+    await api('set_access', { member_id: m.id, access });
+    await loadPeople();
   } catch (e) { fail(e.message); }
 }
 
@@ -406,12 +583,14 @@ async function removeMember(m) {
 async function addMember() {
   fail('');
   const name = $('addName').value.trim();
+  const acc = document.querySelector('input[name=acc]:checked');
   try {
-    const r = await api('add_member', { name_latin: name });
+    const r = await api('add_member', { name_latin: name, access: acc ? acc.value : '' });
     const cb = $('codeBox');
-    cb.textContent = 'Код для ' + r.member.name_latin + ': ' + r.code;
+    cb.textContent = 'Код для ' + r.member.name_latin + ' (' + accessText(r.member.access) + '): ' + r.code;
     cb.classList.remove('hide');
     $('addName').value = '';
+    if (acc) acc.checked = false;
     await loadPeople();
   } catch (e) { fail(e.message); }
 }
@@ -436,16 +615,28 @@ $('connBtn').onclick = async () => {
 };
 $('cancelPending').onclick = () => { clearTimeout(pendT); forgetToken(); show('vConnect'); };
 $('back').onclick = () => {
-  if ($('vChat').classList.contains('hide') === false) { clearInterval(chatT); cur = null; loadThreads(); show('vList'); }
-  else { show('vList'); loadThreads(); }
+  if (!$('vChat').classList.contains('hide')) { clearInterval(chatT); cur = null; }
+  enterList();
 };
 $('peopleBtn').onclick = () => showPeople();
-$('newDirect').onclick = async () => { await showPeople(); };
+$('pickBtn').onclick = () => showPick();
+$('pushBtn').onclick = () => enablePush();
+$('newDirect').onclick = () => showPeople();
 $('more').onclick = () => loadOlder();
 $('sendBtn').onclick = () => sendMsg();
+$('voiceBtn').onclick = () => toggleVoice();
 $('msgIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } });
-$('fileIn').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; attachFile(f); };
+$('fileIn').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; sendFile(f, false); };
 $('addBtn').onclick = () => addMember();
+document.querySelectorAll('.pick[data-v]').forEach((b) => { b.onclick = () => pickVariant(b.dataset.v); });
+document.querySelectorAll('#nav button').forEach((b) => {
+  b.onclick = () => {
+    const g = b.dataset.go;
+    if (g === 'list') { clearInterval(chatT); cur = null; enterList(); }
+    else if (g === 'people') showPeople();
+    else showPick();
+  };
+});
 
 boot();
 </script>
