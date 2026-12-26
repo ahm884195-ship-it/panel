@@ -1,135 +1,262 @@
 <!doctype html>
 <html lang="ru" data-version="2026-12-26.1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>AI Work Control — пульт</title><meta name="theme-color" content="#142748"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#5d687a;--line:#d8deea;--blue:#245edb;--red:#b42318;--green:#087443}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}header{background:#142748;color:white;padding:16px max(16px,calc((100vw - 980px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}header h1{font-size:20px;margin:0}header p{font-size:12px;margin:4px 0 0;color:#d7e3f7}main{max-width:980px;margin:18px auto;padding:0 14px;display:grid;gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 10px #1720330a}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.split{display:flex;justify-content:space-between;gap:10px;align-items:center}.muted{color:var(--muted);font-size:13px}.status{font-weight:700}.good{color:var(--green)}.bad{color:var(--red)}button{border:0;border-radius:8px;background:var(--blue);color:white;padding:10px 13px;font-weight:650;cursor:pointer}button.secondary{background:#526074}button.danger{background:#a52b2b}button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}button.mode-active{background:#087443;box-shadow:0 0 0 3px #08744333}button.secondary.mode-active{background:#9a6700}button.danger.mode-active{background:#8f1d1d}button.mode-pending{background:#8a5a00;box-shadow:0 0 0 3px #8a5a0033}button:active{transform:translateY(1px)}button:disabled{opacity:.7;cursor:wait}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);color:var(--ink);font:inherit}textarea{min-height:96px;resize:vertical}.field{display:grid;gap:5px;min-width:180px;flex:1}.task{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}.task h3{font-size:15px;margin:0 0 6px}.task pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#77809114;padding:10px;border-radius:8px;max-height:260px;overflow:auto;font-size:12px}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#75839a22;font-size:12px}.hide{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:650px){main{margin:10px auto}.grid{grid-template-columns:1fr}.card{padding:13px}header{padding:14px}header h1{font-size:18px}.split{align-items:flex-start;flex-direction:column}}
+<style>*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#008080;font:15px Tahoma,"MS Sans Serif",Arial,sans-serif;color:#000;min-height:100vh}
+.app{max-width:520px;margin:0 auto;padding:0 0 88px;min-height:100vh}
+.hide,.tab-hidden{display:none!important}
+button,input,select,textarea{font:inherit;color:#000}
+button{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;min-height:42px;padding:6px 10px;cursor:pointer;touch-action:manipulation;border-radius:0}
+button:active{border-color:#404040 #fff #fff #404040}
+button[disabled]{color:#808080;text-shadow:1px 1px #fff;cursor:default}
+button.big{flex:1;font-weight:700;min-height:48px}
+button.ghost{min-height:36px}
+button.danger{color:#800000}
+button.ok{background:#c0ffc0}
+input,select,textarea{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:6px;width:100%;min-width:0;border-radius:0}
+textarea{min-height:52px;resize:vertical}
+label{font-size:13px;font-weight:700}
+h2{font-size:14px;margin:0 0 6px}
+h3{font-size:15px;margin:0}
+p{margin:4px 0}
+.muted{color:#404040;font-size:12px}
+.muted.bad,.bad{color:#800000}
+.good{color:#005000}
+.small{font-size:12px;color:#303030}
+.status{font-size:13px}
+.status.good{color:#005000}
+.status.bad{color:#800000}
+img{max-width:100%}
 
-.tabsbar{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
-.tabsbar button{flex:1 1 0;min-height:48px;font-size:16px;font-weight:600;border:1px solid #cfd8e3;background:#f2f6fa;border-radius:10px;color:#33475b}
-.tabsbar button.on{background:#12405f;color:#fff;border-color:#12405f}
-.statebar{display:flex;align-items:center;gap:8px;background:#eaf3ec;border:1px solid #bcd7c4;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:14px;color:#1f5b35;flex-wrap:wrap}
-.statebar.bad{background:#fdeaea;border-color:#e7b4b4;color:#8f2020}
-.statebar .dot{width:10px;height:10px;border-radius:50%;background:#2f9e44;flex:none}
-.statebar.bad .dot{background:#c92a2a}
-.tab-hidden{display:none!important}
-
-/* --- оформление 90-х, по согласованному макету --- */
-body{background:#008080 !important;font-family:Tahoma,"MS Sans Serif",Arial,sans-serif !important;font-size:14px !important;color:#000 !important}
-header{background:#000080;color:#fff;padding:4px 8px;margin:0 0 8px;border:1px solid #fff;border-right-color:#404040;border-bottom-color:#404040}
-header h1{color:#fff !important;font-size:15px !important;margin:0}
-header p{display:none}
-.pill{background:#c0c0c0 !important;color:#000 !important;border:1px solid #fff !important;border-right-color:#404040 !important;border-bottom-color:#404040 !important;border-radius:0 !important;padding:1px 6px !important;font-size:11px !important}
-.tabsbar button{background:#c0c0c0 !important;color:#000 !important;border:1px solid #fff !important;border-right-color:#404040 !important;border-bottom-color:#404040 !important;border-radius:0 !important;font-weight:400 !important;min-height:46px;font-size:15px !important;box-shadow:none !important}
-.pick{position:relative}
-.pick-btn{text-align:left;width:100%;max-width:420px}
-.pick-menu{position:absolute;z-index:30;left:0;top:100%;margin-top:2px;width:min(460px,92vw);background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:2px 2px 0 #004040;padding:4px}
-.pick-menu input{width:100%;margin-bottom:4px}
-.pick-menu .pick-item{background:#ffffff !important;color:#000000 !important;min-height:32px !important;border:0 !important;border-bottom:1px solid #a0a0a0 !important;border-radius:0 !important;padding:6px 8px !important;font:inherit !important;font-weight:400 !important;text-align:left !important;width:100% !important}
-.pick-menu .pick-item:hover,.pick-menu .pick-item.on{background:#000080 !important;color:#ffffff !important;font-weight:700 !important}
-.pick-list{max-height:320px;overflow:auto;background:#ffffff;border:2px inset #808080}
-.pick-inline{max-height:240px;margin-top:6px}
-.pick-group{background:#c0c0c0;color:#000;font-weight:bold;padding:2px 6px;border-bottom:1px solid #808080;position:sticky;top:0}
-.pick-item{display:block;width:100%;text-align:left;background:#ffffff;border:0;padding:4px 8px;font:inherit;cursor:pointer}
-.pick-item:hover,.pick-item.on{background:#000080;color:#ffffff}
-.file-row{display:block !important;width:100% !important;min-height:44px !important;text-align:left !important;background:#ffffff !important;color:#000000 !important;border:0 !important;border-bottom:1px solid #a0a0a0 !important;border-radius:0 !important;padding:10px 8px !important;font:inherit !important;font-weight:400 !important;cursor:pointer !important}
-.file-row.on{background:#000080 !important;color:#ffffff !important;font-weight:700 !important}
-.file-row .sz{display:block;font-size:11px;font-weight:400;opacity:.85}
-.file-chosen{margin:6px 0 0;padding:4px 6px;background:#ffffff;color:#000080;border:2px inset #808080;font-weight:700;word-break:break-all}
-.dl{display:inline-block;margin-top:6px;padding:4px 10px;background:#c0c0c0;color:#000;text-decoration:none;border:2px solid;border-color:#fff #404040 #404040 #fff}
-.voice-on{background:#008000 !important;color:#ffffff !important;border-top-color:#00b000 !important;border-left-color:#00b000 !important;border-right-color:#004000 !important;border-bottom-color:#004000 !important;font-weight:700 !important}
-.voice-off{background:#c0c0c0 !important;color:#000000 !important}
-.tabsbar button.on{font-weight:700 !important;background:#ffffff !important;border-bottom-color:#ffffff !important;box-shadow:0 0 0 1px #000080 inset}
-.statebar{background:#c0c0c0 !important;color:#000 !important;border:1px solid #808080 !important;border-right-color:#fff !important;border-bottom-color:#fff !important;border-radius:0 !important}
-.statebar.bad{background:#c0c0c0 !important;color:#800000 !important}
-.card{background:#c0c0c0 !important;border:1px solid #808080 !important;border-right-color:#fff !important;border-bottom-color:#fff !important;border-radius:0 !important;box-shadow:2px 2px 0 #000;padding:4px 8px 10px !important;margin:0 0 9px !important}
-.card h2{font-size:13px !important;font-weight:700;margin:0 0 8px !important;padding:0 4px;background:#c0c0c0;display:inline-block;position:relative;top:-11px;left:2px}
-.card h3{font-size:13px !important}
-.card button,.row button,.grid button{background:#c0c0c0 !important;color:#000 !important;border:1px solid #fff !important;border-right-color:#404040 !important;border-bottom-color:#404040 !important;border-radius:0 !important;min-height:44px;font:inherit;font-size:14px !important;box-shadow:none !important}
-.card button:active,.row button:active{outline:1px dotted #000;outline-offset:-4px;border-color:#404040 #fff #fff #404040 !important}
-.card button[disabled]{color:#808080 !important;text-shadow:1px 1px 0 #fff}
-.card input,.card select,.card textarea{background:#fff !important;border:1px solid #808080 !important;border-right-color:#fff !important;border-bottom-color:#fff !important;border-radius:0 !important;font:inherit;padding:6px}
-.muted{color:#404040 !important;font-size:12px !important}
-.status{font-size:13px !important}
-.status.good{color:#005000 !important}
-.status.bad{color:#800000 !important}
-.lvl{font:700 26px Tahoma !important;text-align:center;background:#fff;border:1px solid #808080;border-right-color:#fff;border-bottom-color:#fff;padding:4px;margin:0 0 6px}
-.bar{height:18px;background:#fff;border:1px solid #808080;border-right-color:#fff;border-bottom-color:#fff;position:relative;margin:0 0 8px}
-.bar i{position:absolute;left:0;top:0;bottom:0;width:40%;background:#000080}
-.soon{color:#800000;font-size:11px;font-weight:400}
-.task{background:#fff !important;border:1px solid #808080 !important;border-radius:0 !important}
-
-#pendingTasks .row button:first-child{flex:1}
-#chatMessages .task{margin-top:6px}
-#chatMessages .task pre{margin:6px 0 0}
-
-/* --- общие элементы: шапка с голосом, связь, нижние вкладки --- */
-.hdr-voice{display:flex;gap:4px;flex:none}
-.vbtn{width:46px;height:40px;min-height:0;padding:2px;background:#c0c0c0 !important;color:#000 !important;border:2px solid;border-color:#fff #000 #000 #fff !important;display:flex;align-items:center;justify-content:center;box-shadow:none !important}
-.vbtn.on{background:#dcdcdc !important;border-color:#000 #fff #fff #000 !important;box-shadow:inset 1px 1px #808080 !important}
+/* шапка и строка связи */
+.topwrap{position:sticky;top:0;z-index:40}
+.top{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:4px 6px;min-height:52px}
+.top .ttl{flex:1;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ib{min-width:42px;min-height:42px;padding:0 6px;font-size:18px;line-height:1}
+.vicons{display:flex;gap:4px}
+.vbtn{width:46px;height:42px;min-height:0;padding:2px;display:flex;align-items:center;justify-content:center}
 .vbtn img{width:32px;height:32px;image-rendering:pixelated;display:block}
+.vbtn.on{background:#dcdcdc;border-color:#404040 #fff #fff #404040;box-shadow:inset 1px 1px #808080}
 .vbtn.off img{opacity:.55}
 .vbtn.mic.off img{filter:grayscale(1);opacity:.5}
-.conn-line{background:#c0c0c0 !important;color:#000 !important;border:2px solid;border-color:#808080 #fff #fff #808080;padding:5px 8px;margin:0 0 8px;font-size:14px}
-.conn-line .small{font-size:12px;color:#303030}
-.dot{display:inline-block;width:11px;height:11px;border:1px solid #000;background:#00a000;margin-right:6px;vertical-align:middle}
+.connbar{background:#c0c0c0;border-bottom:2px solid #404040;padding:5px 8px;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}
+.connbar b{font-size:14px}
+.dot{display:inline-block;width:11px;height:11px;border:1px solid #000;background:#00a000;vertical-align:middle;margin-right:4px}
 .dot.bad{background:#c00000}
 .dot.off{background:#808080}
-.badge{display:inline-block;background:#800000;color:#fff;font-size:11px;padding:0 5px;margin-left:4px;font-weight:700}
-.badge.hide{display:none}
-#tabsBar{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;background:#c0c0c0;border-top:2px solid #fff;padding:3px;display:flex;gap:3px;flex-wrap:nowrap}
-#tabsBar button{min-height:50px;flex:1 1 0;font-size:13px !important;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center}
-main{padding-bottom:92px}
-</style></head><body>
-<header><div><h1>AI Work Control</h1><p>Управление файлами и программой на вашем компьютере</p></div><div class="hdr-voice"><button id="hdrSpeaker" class="vbtn" type="button" aria-pressed="false" title="Голосовые оповещения"><img id="hdrSpeakerImg" src="icons/Mute_32x32_4.png" alt="оповещения"></button><button id="hdrMic" class="vbtn mic" type="button" aria-pressed="false" title="Голосовые команды"><img id="hdrMicImg" src="icons/Mic_32x32_4.png" alt="команды"></button></div></header>
-<main>
-<div class="tabsbar" id="tabsBar"><button type="button" data-tab="chat" class="on">Чат</button><button type="button" data-tab="actions">Действия<span id="actBadge" class="badge hide"></span></button><button type="button" data-tab="pc">Компьютер</button><button type="button" data-tab="log">Журнал</button></div>
-<div class="conn-line" id="connLine"><span id="connDot" class="dot off"></span><b>ПК:</b> <span id="connName">—</span> <span class="small" id="connState">пульт не подключён</span><div class="small"><span id="connTime"></span> · <span id="agentLine">программа на ПК: сигнал не настроен</span></div></div>
-<div id="installCard" class="card hide"><div class="row"><button id="installAppBtn" type="button">📲 Установить приложение</button><span class="muted">Откроется без адресной строки, со своим значком на главном экране.</span></div></div>
+
+/* блоки */
+.wrap{padding:8px}
+.card{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:8px 10px;margin:0 0 10px}
+.split{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.stack{display:flex;flex-direction:column;gap:6px}
+.field{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.grid{display:grid;gap:8px}
+.sub{margin-top:8px}
+
+/* баннер подтверждения */
+.banner{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;background:#ffff80;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:6px 8px;margin:0 0 8px;text-align:left;min-height:44px;font-weight:700}
+.banner .go{font-weight:400;text-decoration:underline;white-space:nowrap}
+
+/* чат */
+.chat{display:flex;flex-direction:column;gap:6px;max-height:52vh;min-height:110px;overflow:auto;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:6px;margin-bottom:8px}
+.msg{background:#fff;border:1px solid #808080;padding:6px 8px;font-size:14px;word-break:break-word}
+.msg.me{background:#e8e8e8;margin-left:24px}
+.msg.ai{background:#ffffe0;margin-right:12px}
+.msg>div:not(.who){white-space:pre-wrap}
+.msg .who{font-size:12px;font-weight:700;display:flex;justify-content:space-between;gap:6px;margin-bottom:2px}
+.msg .more{border:0;background:none;min-height:0;padding:2px 0;margin-top:2px;font-size:13px;color:#000080;text-decoration:underline;text-align:left}
+.composer{display:flex;gap:6px;align-items:stretch}
+.composer textarea{flex:1}
+.composer button{min-width:112px}
+
+/* действия */
+.seg{display:flex;margin:6px 0 8px}
+.seg button{flex:1;min-height:40px;font-size:13px;padding:4px 2px;white-space:nowrap}
+.seg button.on{background:#fff;border-color:#404040 #fff #fff #404040;font-weight:700}
+.seg button span{font-weight:700;color:#800000}
+#tasks{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080}
+#tasks>p{padding:8px;margin:0}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:54px;padding:6px 8px;background:#fff;border:0;border-bottom:1px dotted #a0a0a0;text-align:left;font-size:14px;margin:0}
+.li-main{flex:1;min-width:0;overflow:hidden}
+.li b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .s{font-size:12px;color:#404040}
+.chip{display:inline-block;border:1px solid #000;padding:1px 6px;font-size:12px;background:#fff;white-space:nowrap;flex:none}
+.chip.wait{background:#ffff80;font-weight:700}
+.chip.ok{background:#c0ffc0}
+.chip.err{background:#ffc0c0}
+details.card>summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;font-size:14px}
+.task{background:#fff;border:1px solid #808080;padding:6px 8px;margin:0 0 6px}
+.task pre{white-space:pre-wrap;word-break:break-word;font:13px Tahoma,Arial,sans-serif;margin:4px 0 0}
+.badge{position:absolute;top:2px;right:4px;background:#800000;color:#fff;font-size:11px;padding:0 4px;font-weight:700}
+
+/* нижние вкладки */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:3px;padding:3px;background:#c0c0c0;border-top:2px solid #fff;max-width:520px;margin:0 auto}
+.tabs button{flex:1 1 0;min-height:54px;font-size:13px;padding:2px;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+.tabs button.on{background:#fff;border-color:#404040 #fff #fff #404040;font-weight:700}
+
+/* шторки */
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:520px;margin:0 auto;background:#c0c0c0;border-top:2px solid #fff;box-shadow:0 -2px #000;padding:8px 10px 14px;max-height:82vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.grab{width:44px;height:4px;background:#808080;border:1px solid #fff;margin:0 auto}
+.sheet .box{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:6px;font-size:14px;white-space:pre-wrap;word-break:break-word;max-height:30vh;overflow:auto}
+.sheet .big-row{display:flex;gap:6px}
+.sheet .big-row button{flex:1}
+#confirmSheet .big-row button:first-child{background:#c0ffc0}
+.voice-on{background:#008000 !important;color:#fff !important;border-color:#00b000 #004000 #004000 #00b000 !important;font-weight:700}
+.voice-off{color:#000}
+#voiceLog{font-size:12px}
+
+/* компьютер */
+.lvl{font:700 26px Tahoma,Arial,sans-serif;text-align:center;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:4px;margin:0 0 6px}
+.bar{height:18px;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;position:relative;margin:0 0 8px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#000080;width:0}
+details.sub{border-top:1px solid #808080;padding:6px 0 2px}
+details.sub>summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36px;display:flex;align-items:center}
+.pick{position:relative}
+.pick-btn{width:100%;text-align:left}
+.pick-menu{position:absolute;z-index:45;left:0;right:0;top:100%;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:4px}
+.pick-menu input{margin-bottom:4px}
+.pick-list{max-height:260px;overflow:auto;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080}
+.pick-inline{max-height:240px;margin-top:6px}
+.pick-group{background:#c0c0c0;font-weight:700;padding:2px 6px;position:sticky;top:0}
+.pick-item,.file-row{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #a0a0a0;padding:6px 8px;min-height:36px;font:inherit;margin:0}
+.pick-item:hover,.pick-item.on,.file-row.on{background:#000080;color:#fff}
+.file-row .sz{display:block;font-size:11px}
+.file-chosen{margin:6px 0 0;padding:4px 6px;background:#fff;color:#000080;border:2px solid;border-color:#808080 #fff #fff #808080;font-weight:700;word-break:break-all}
+.dl{display:inline-block;margin-top:6px;padding:6px 10px;background:#c0c0c0;color:#000;text-decoration:none;border:2px solid;border-color:#fff #404040 #404040 #fff}
+.mode-active{background:#fff !important;border-color:#404040 #fff #fff #404040 !important;font-weight:700}
+.mode-pending{opacity:.6}
+.soon{color:#800000;font-size:11px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="topwrap">
+<header class="top">
+  <button id="menuBtn" class="ib" type="button" aria-label="Меню">☰</button>
+  <div class="ttl">AI Work Control</div>
+  <div class="vicons">
+    <button id="hdrSpeaker" class="vbtn" type="button" aria-pressed="false" title="Голосовые оповещения"><img id="hdrSpeakerImg" alt="оповещения"></button>
+    <button id="hdrMic" class="vbtn mic" type="button" aria-pressed="false" title="Голосовые команды"><img id="hdrMicImg" alt="команды"></button>
+  </div>
+  <button id="voiceMoreBtn" class="ib" type="button" aria-label="Настройки голоса">⋯</button>
+</header>
+<div class="connbar" id="connLine"><span id="connDot" class="dot off"></span><b>ПК:</b>&nbsp;<span id="connName">—</span><span id="connState">пульт не подключён</span><span id="connTime" class="small"></span></div>
+</div>
+<main class="wrap">
 <section id="pairCard" class="card"><h2>Подключить компьютер</h2><p class="muted">На компьютере откройте программу и нажмите «Код веб-пульта». Введите здесь показанные две цифры, затем подтвердите подключение в окне программы.</p><div class="row"><div class="field"><label for="pairCode">Код с компьютера</label><input id="pairCode" type="text" inputmode="numeric" pattern="[0-9]{2}" autocomplete="one-time-code" maxlength="2" placeholder="00"></div><button id="pairBtn">Подключить</button></div><p id="pairError" class="bad"></p></section>
 <section id="panel" class="hide">
-<div class="card tab-chat hide" id="pendingBanner"><div class="split"><span id="pendingBannerText">Ждёт подтверждения</span><button type="button" onclick="showTab('actions')">Открыть</button></div></div>
-<div class="card tab-actions" id="pendingCard"><h2>Требуется подтверждение</h2><div id="pendingTasks"><p class="muted">Нет заданий, ждущих подтверждения.</p></div></div>
-<div class="card tab-chat" id="chatCard"><h2>Сообщение</h2><div id="chatMessages"><p class="muted">Сообщений пока нет.</p></div><div class="field" style="margin-top:8px"><label for="chatText">Напишите ИИ</label><textarea id="chatText" placeholder="Напишите ИИ..." style="min-height:54px"></textarea></div><div class="row" style="margin-top:8px"><button id="chatSend" style="flex:1">Отправить</button><button id="chatVoice" class="secondary">🎙 Голос</button></div><p class="muted" style="margin-top:8px">Сообщение уходит в Supabase; ответ ИИ появится здесь после вашего открытия чата Arena.</p></div>
-<div class="card tab-pc"><h2>Голос</h2><div id="voiceBox" class="row"><button id="voiceToggle" class="ghost" aria-pressed="false">🔊 Голосовые уведомления: выкл</button><button id="micBtn" class="secondary" aria-pressed="false">🎙 Голосовые команды</button><button id="speakCurrentBtn" class="ghost">Озвучить текущее действие</button><span id="voiceStatus" class="muted">Голос: выключен</span></div><div id="voiceLog" class="muted" aria-live="polite">Последние фразы: пока пусто · версия страницы 2026-12-26.1</div></div>
-<div class="card tab-pc"><div class="split"><div><h2>Состояние компьютера</h2><div id="conn" class="status">Проверка подключения…</div><div id="mode" class="muted"></div><div id="controlMsg" class="status" aria-live="polite">Готово.</div></div><div class="row"><button id="listenBtn" aria-pressed="false">Выполнять подтверждённые действия</button><button id="pauseBtn" class="secondary" aria-pressed="false">Пауза</button><button id="stopBtn" class="danger" aria-pressed="false">Остановить</button><button id="runLastBuildBtn" class="secondary">▶ Запустить последнюю сборку</button></div></div><p class="muted">Сначала подтвердите конкретное действие в списке ниже. Эта кнопка только разрешает компьютеру получать уже подтверждённые действия.</p></div>
+<nav class="tabs" id="tabsBar"><button type="button" data-tab="chat" class="on">Чат</button><button type="button" data-tab="actions">Действия<span id="actBadge" class="badge hide"></span></button><button type="button" data-tab="pc">Компьютер</button><button type="button" data-tab="log">Журнал</button></nav>
+
+<button type="button" id="pendingBanner" class="banner tab-chat hide"><span id="pendingBannerText">⚠ Ждёт подтверждения</span><span class="go">Открыть ▸</span></button>
+
+<div class="card tab-chat" id="chatCard"><h2>Сообщения</h2>
+  <div id="chatMessages" class="chat"><p class="muted">Сообщений пока нет.</p></div>
+  <div class="composer"><textarea id="chatText" placeholder="Напишите ИИ…"></textarea><button id="chatSend" type="button" class="big">Отправить</button></div>
+  <p class="small">Сообщение уходит в Supabase; ответ ИИ появится здесь после вашего открытия чата Arena.</p>
+</div>
+
+<div class="card tab-actions"><div class="split"><h2>Действия</h2><button id="refreshBtn" class="ghost" type="button">Обновить</button></div>
+  <div class="seg" id="actSeg"><button type="button" data-f="all" class="on">Все</button><button type="button" data-f="wait">Ждут<span id="cntWait"></span></button><button type="button" data-f="done">Готово<span id="cntDone"></span></button><button type="button" data-f="err">Ошибки<span id="cntErr"></span></button></div>
+  <div id="tasks"></div>
+</div>
+<details class="card tab-actions"><summary>+ Новое действие</summary>
+<div class="sub"><div class="split"><div><p class="muted">Выберите одно понятное действие. Перед выполнением компьютер попросит отдельное подтверждение.</p></div></div><div class="grid"><div class="field"><label for="op">Что сделать?</label><select id="op"><option value="create_text_file">Создать текстовый файл</option><option value="inspect_zip_artifact">Проверить ZIP-архив без распаковки</option><option value="build_app">Собрать программу</option></select></div><div id="pathWrap" class="field hide"><label id="pathLabel" for="relPath">Относительный путь внутри D:\\AI-Work</label><input id="relPath" placeholder="например, agent_console.py"></div><div id="nameWrap" class="field hide"><label for="filename">Как назвать файл?</label><input id="filename" placeholder="заметка.txt"></div></div><div id="zipWrap" class="field hide" style="margin-top:10px"><label for="zipArtifactFile">Выберите ZIP-архив</label><input id="zipArtifactFile" type="file" accept=".zip,application/zip,application/octet-stream"><div class="muted">Сначала архив проверяется. Распаковка возможна только отдельно, после просмотра результата и вашего подтверждения.</div><div id="zipPreview" class="muted" aria-live="polite"></div></div><div id="contentWrap" class="field hide" style="margin-top:10px"><label for="chatTextFile">При желании выберите готовый текстовый файл</label><input id="chatTextFile" type="file" accept=".txt,text/plain"><label for="content" style="margin-top:8px">Или напишите текст здесь</label><textarea id="content" placeholder="Текст для нового файла"></textarea><div id="artifactPreview" class="muted" aria-live="polite"></div></div><div class="row" style="margin-top:12px"><button id="submitTask">Подготовить действие</button><span id="submitMsg" class="muted"></span></div></div>
+</details>
+
+<div class="card tab-pc"><div class="split"><div><h2>Состояние компьютера</h2><div id="mode" class="muted"></div><div id="controlMsg" class="status" aria-live="polite">Готово.</div></div><div class="row"><button id="listenBtn" aria-pressed="false">Выполнять подтверждённые действия</button><button id="pauseBtn" class="secondary" aria-pressed="false">Пауза</button><button id="stopBtn" class="danger" aria-pressed="false">Остановить</button><button id="runLastBuildBtn" class="secondary">▶ Запустить последнюю сборку</button></div></div><p class="muted">Сначала подтвердите конкретное действие в списке ниже. Эта кнопка только разрешает компьютеру получать уже подтверждённые действия.</p></div>
 <div class="card tab-pc" id="pcFunctions"><h2>Функции компьютера</h2>
+<details class="sub"><summary>Звук</summary>
 <div class="row" style="align-items:flex-end"><div style="flex:1"><div class="lvl" id="sndLevel">—</div><div class="bar"><i id="sndBar" style="width:0%"></i></div></div></div>
 <div class="row"><button type="button" id="sndDown">−10 %</button><button type="button" id="sndUp">+10 %</button><button type="button" id="sndMute">Без звука</button></div>
 <div class="row"><button type="button" id="sndCheck">Проверить громкость</button><button type="button" id="sndMuteOff">Включить звук</button></div>
 <div class="row"><button type="button" id="sndPlay">Пауза · Играть</button><button type="button" id="sndPrev">Трек назад</button><button type="button" id="sndNext">Трек вперёд</button></div>
 <p class="muted" id="sndMsg">Голосом: «громкость шестьдесят», «громче», «тише», «звук выключить». Управление разрешено, пока пульт подключён.</p>
+</details>
+<details class="sub"><summary>Экран и окна</summary>
 <div class="row"><button type="button" id="shotScreen">Снимок экрана</button><button type="button" id="shotWindow">Снимок активного окна</button></div>
 <div class="row"><button type="button" id="winList">Открытые окна</button></div>
 <div class="row"><button type="button" id="streamToggle">Трансляция экрана — включить</button><button type="button" id="frameRefresh" class="hide">Обновить кадр</button></div>
 <div class="hide" id="screenBox" style="margin-top:8px"><img id="screenImg" alt="Снимок экрана" style="width:100%;border:3px inset #808080;background:#ffffff"><p class="muted" id="screenMsg"></p></div>
 <div class="hide" id="winBox" style="margin-top:8px"><p class="muted" id="winMsg"></p><div id="winItems"></div></div>
+</details>
+<details class="sub"><summary>Программы</summary>
 <div class="field"><label>Какая программа?</label><div class="pick"><button type="button" id="appPickBtn" class="pick-btn">Программа: выберите… ▾</button><div id="appMenu" class="pick-menu hide"><input id="appSearch" placeholder="Поиск: начните печатать название"><div id="appMenuList" class="pick-list"></div></div></div></div>
 <div class="row"><button type="button" id="appListBtn">Список программ с ПК</button><span id="appListMsg" class="muted">пока список не получен — ниже девять известных</span></div>
 <div class="row"><button type="button" id="appStartBtn">Запустить программу</button><button type="button" id="appCloseBtn">Закрыть программу</button></div>
+</details>
+<details class="sub"><summary>Файлы</summary>
 <div class="row"><button type="button" id="fileListBtn">Файлы на ПК</button><button type="button" id="fileOpenBtn">Открыть файл на ПК</button><button type="button" id="fileSendBtn">Копировать файл на телефон</button></div>
 <p class="file-chosen" id="fileChosen">Файл не выбран</p>
 <div class="hide" id="fileBox"><p class="muted" id="fileMsg"></p><div id="fileList" class="pick-list pick-inline"></div></div>
 <div class="hide" id="downloadBox"><p class="muted" id="downloadMsg"></p><a id="downloadLink" class="dl" download>Скачать файл</a></div>
+</details>
+<details class="sub"><summary>Текст и буфер обмена</summary>
 <div class="hide" id="textFromPcBox" style="margin-top:8px"><label for="textFromPc">Текст из буфера обмена ПК</label><textarea id="textFromPc" readonly placeholder="Здесь появится текст с компьютера"></textarea><button type="button" id="textCopyBtn" class="ghost">Скопировать в телефон</button></div>
 <div class="field" style="margin-top:8px"><label for="textToPc">Текст на ПК (в буфер обмена компьютера)</label><textarea id="textToPc" placeholder="Например: адрес, номер заказа или длинная ссылка"></textarea></div>
 <div class="row"><button type="button" id="textGetBtn">Текст с ПК</button><button type="button" id="textSetBtn">Текст на ПК</button></div>
+</details>
+<details class="sub"><summary>Сообщение на экран</summary>
 <div class="field" style="margin-top:8px"><label for="msgText">Сообщение на экран компьютера</label><input id="msgText" placeholder="Например: Позвони маме"></div>
 <div class="row"><button type="button" id="msgShowBtn">Сообщение на экран</button><button type="button" id="msgCloseBtn" class="hide">Закрыть сообщение на ПК</button><span id="pcMsg" class="muted"></span></div>
 <p class="muted">Голосом: «запусти блокнот», «закрой хром», «текст с ПК», «покажи сообщение позвони маме». Запуск разрешён только для программ из списка.</p>
+</details>
+<details class="sub"><summary>Печать</summary>
 <div class="row"><button type="button" id="prnListBtn">Принтеры на ПК</button><button type="button" id="printFileBtn">Печать файла с ПК</button></div>
 <div class="hide" id="prnBox"><p class="muted" id="prnMsg"></p><div id="prnList" class="pick-list pick-inline"></div></div>
+</details>
+<details class="sub"><summary>Блокировка и питание</summary>
 <div class="row"><button type="button" id="lockBtn">Заблокировать компьютер</button></div>
 <div class="row"><button type="button" id="powerRestartBtn">Перезагрузить через 60 с</button><button type="button" id="powerOffBtn">Выключить через 60 с</button><button type="button" id="powerCancelBtn">Отменить выключение</button></div>
 <div class="hide" id="powerBox"><p id="powerMsg" class="file-chosen"></p></div>
 <p class="muted">Перед перезагрузкой и выключением — окно «Отменить в течение 60 секунд»</p>
+</details>
 </div>
-<div class="card hide"><div class="split"><div><h2>Технический план</h2><p class="muted">Доступны проверка состояния, пауза для проверки человеком и отдельный тест приватного ZIP: он только скачивает карантинный тест-архив, проверяет SHA-256 и структуру, не распаковывая его. Создание плана не запускает его. Одобрение разрешит только первый шаг; следующий откроется после завершения предыдущего. Очередь ПК должна быть отдельно включена.</p></div><button id="jobsRefresh" class="ghost">Обновить планы</button></div><div class="grid"><div class="field"><label for="jobTitle">Название плана</label><input id="jobTitle" maxlength="200" placeholder="Например: проверить тестовый файл"></div><div class="field"><label for="stepLabel">Описание шага</label><input id="stepLabel" maxlength="200" placeholder="Что именно будет сделано"></div><div class="field"><label for="stepType">Тип шага</label><select id="stepType"><option value="status_check">Безопасная проверка состояния ПК</option><option value="human_check">Остановка для проверки человеком</option><option value="artifact_transport_test">Проверить приватную загрузку тестового ZIP</option></select></div></div><div class="field" style="margin-top:10px"><label for="stepInput">Входные данные шага — JSON object; для шагов без параметров оставьте {}</label><textarea id="stepInput" placeholder='{}'></textarea></div><div class="row" style="margin-top:10px"><button id="addPlanStep" class="secondary">Добавить шаг вручную</button><button id="addTestPlan" class="secondary">Заполнить готовый тест-план (3 шага)</button><button id="addArtifactTest" class="secondary">Заполнить тест приватного ZIP</button><button id="createPlan">Создать план на сервере</button><span id="planMsg" class="muted"></span></div><div id="draftSteps"></div><div id="jobs"></div><h3>События планов</h3><div id="jobEvents"></div></div>
-<div class="card tab-actions"><div class="split"><div><h2>Действия и результаты</h2><p class="muted">Здесь вы подтверждаете действия и видите, что получилось.</p></div><button id="refreshBtn" class="ghost">Обновить список</button></div><div id="tasks"></div></div>
-<div class="card tab-actions"><div class="split"><div><h2>Новое действие</h2><p class="muted">Выберите одно понятное действие. Перед выполнением компьютер попросит отдельное подтверждение.</p></div></div><div class="grid"><div class="field"><label for="op">Что сделать?</label><select id="op"><option value="create_text_file">Создать текстовый файл</option><option value="inspect_zip_artifact">Проверить ZIP-архив без распаковки</option><option value="build_app">Собрать программу</option></select></div><div id="pathWrap" class="field hide"><label id="pathLabel" for="relPath">Относительный путь внутри D:\\AI-Work</label><input id="relPath" placeholder="например, agent_console.py"></div><div id="nameWrap" class="field hide"><label for="filename">Как назвать файл?</label><input id="filename" placeholder="заметка.txt"></div></div><div id="zipWrap" class="field hide" style="margin-top:10px"><label for="zipArtifactFile">Выберите ZIP-архив</label><input id="zipArtifactFile" type="file" accept=".zip,application/zip,application/octet-stream"><div class="muted">Сначала архив проверяется. Распаковка возможна только отдельно, после просмотра результата и вашего подтверждения.</div><div id="zipPreview" class="muted" aria-live="polite"></div></div><div id="contentWrap" class="field hide" style="margin-top:10px"><label for="chatTextFile">При желании выберите готовый текстовый файл</label><input id="chatTextFile" type="file" accept=".txt,text/plain"><label for="content" style="margin-top:8px">Или напишите текст здесь</label><textarea id="content" placeholder="Текст для нового файла"></textarea><div id="artifactPreview" class="muted" aria-live="polite"></div></div><div class="row" style="margin-top:12px"><button id="submitTask">Подготовить действие</button><span id="submitMsg" class="muted"></span></div></div>
+
 <div class="card tab-log"><h2>Журнал событий</h2><p class="muted" id="logCount">Событий: 0</p><div class="row"><button type="button" id="logRefresh">Обновить журнал</button></div><div id="events"></div></div>
-<div class="row"><button id="logoutBtn" class="ghost">Отключить этот браузер</button><span class="muted">Сеанс ограничен по времени; код сопряжения одноразовый.</span></div>
+<div class="card hide"><div class="split"><div><h2>Технический план</h2><p class="muted">Доступны проверка состояния, пауза для проверки человеком и отдельный тест приватного ZIP: он только скачивает карантинный тест-архив, проверяет SHA-256 и структуру, не распаковывая его. Создание плана не запускает его. Одобрение разрешит только первый шаг; следующий откроется после завершения предыдущего. Очередь ПК должна быть отдельно включена.</p></div><button id="jobsRefresh" class="ghost">Обновить планы</button></div><div class="grid"><div class="field"><label for="jobTitle">Название плана</label><input id="jobTitle" maxlength="200" placeholder="Например: проверить тестовый файл"></div><div class="field"><label for="stepLabel">Описание шага</label><input id="stepLabel" maxlength="200" placeholder="Что именно будет сделано"></div><div class="field"><label for="stepType">Тип шага</label><select id="stepType"><option value="status_check">Безопасная проверка состояния ПК</option><option value="human_check">Остановка для проверки человеком</option><option value="artifact_transport_test">Проверить приватную загрузку тестового ZIP</option></select></div></div><div class="field" style="margin-top:10px"><label for="stepInput">Входные данные шага — JSON object; для шагов без параметров оставьте {}</label><textarea id="stepInput" placeholder='{}'></textarea></div><div class="row" style="margin-top:10px"><button id="addPlanStep" class="secondary">Добавить шаг вручную</button><button id="addTestPlan" class="secondary">Заполнить готовый тест-план (3 шага)</button><button id="addArtifactTest" class="secondary">Заполнить тест приватного ZIP</button><button id="createPlan">Создать план на сервере</button><span id="planMsg" class="muted"></span></div><div id="draftSteps"></div><div id="jobs"></div><h3>События планов</h3><div id="jobEvents"></div></div>
 </section>
 </main>
-<script>
+
+<div id="dim" class="dim hide"></div>
+
+<div id="confirmSheet" class="sheet hide" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="split"><h3 id="cfTitle">Действие</h3><button id="cfClose" type="button" class="ghost">✕</button></div>
+  <div id="cfMeta" class="small"></div>
+  <div id="cfBody" class="box"></div>
+  <div class="big-row"><button id="cfYes" type="button" class="big">Подтвердить</button><button id="cfNo" type="button" class="big">Отклонить</button></div>
+</div>
+
+<div id="voiceSheet" class="sheet hide" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="split"><h3>🔊 Голос</h3><button id="voiceClose" type="button" class="ghost">✕</button></div>
+  <div class="stack">
+    <button id="voiceToggle" class="voice-off" type="button" aria-pressed="false">Голосовые уведомления: выключены</button>
+    <button id="micBtn" class="voice-off" type="button" aria-pressed="false">Голосовые команды: выключены</button>
+  </div>
+  <div class="row"><button id="voiceTestBtn" type="button">Проверить голос</button><button id="speakCurrentBtn" class="ghost" type="button">Озвучить текущее действие</button></div>
+  <p id="voiceStatus" class="muted">Голос: выключен</p>
+  <div id="voiceLog" class="muted" aria-live="polite">Последние фразы: пока пусто</div>
+  <p class="small">Браузер может молчать до первого касания экрана. Тогда ответы показываются текстом.</p>
+</div>
+
+<div id="menuSheet" class="sheet hide" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="split"><h3>Меню</h3><button id="menuClose" type="button" class="ghost">✕</button></div>
+  <div class="row"><button id="menuRefresh" type="button">Обновить данные</button></div>
+  <div id="installCard" class="card hide"><div class="row"><button id="installAppBtn" type="button">📲 Установить приложение</button><span class="muted">Откроется без адресной строки, со своим значком на главном экране.</span></div></div>
+  <div class="row"><button id="logoutBtn" class="ghost">Отключить этот браузер</button><span class="muted">Сеанс ограничен по времени; код сопряжения одноразовый.</span></div>
+</div>
+</div>
+
+<script>const ICON={spkOn:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACSklEQVR4Ae3B0XViVwxA0SNCIdOJ1Nk7r5MpRbcyBQbsMF4xYA8f+cje/O+7lAEGGJ6kDh/8xTcoU9X8/PmT7ubHjx92984n1KkqT4IPgi9SpqqpKrqbzGStRXejBjfU4UQNPnHkC5Spat5kJmeZSXfzRh1O1OCB4EnKVDWZxb7L2bZt3Nr3HTX4ggNPUKaqySxgUKkqXuHAA8pUNZkFDGstXkEdTo7coUxVk1nAAAE036UOV2pwcuQTylQ1mQUMEMBQFaj8m23bOBk1uFKHKzX44MiVMtzYNk4KGCCA4avUUYM7jpwoU9W86S4uhovhO9TggaMy2zZcBPsO2zbco6LS3Wzbxp848JvhGSrbtnEWEfyJA78JLoKL4CK4CF7tyLsABghggAAGCGCAAAYIztZaPKIODxy5WqvJDC6CtZrMYK0mM1iryQy+Qg0eOHCVWazVnK3VZBZrNZnFWk1msVbzprt5hSNXazWZRTdkFms1mcVaTWaxVpNZnKm86W7+xFEJiOGkm1/2HbatWKvJLNZqMou1GihUXuXIiRLA8MG2FWs1mcVaTWZxq6rITD6jjhrcceQfwQ1lONm2Yq0ms1irgeKsqshM7lFDHa7U4IPgvlF+qWoyi30Xle4mM7m17ztq8Al1uFKDkyP3hTIK3UU3VBXfpQZX6qhx4LFQ3nUXr6AGJweeE8o7le7mFQ48L5QrUbm17ztqcKKOOjzhwNeE8m6txdlai1tqqKGOOtwRfM8oKHQ33Y0afEIdTtTghQYYYHiSOvzX/A2J60PJfhE7sAAAAABJRU5ErkJggg==',spkOff:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADAElEQVR4AdXB22HcRhBE0VsQA6Ej6XYmygQ1mViRuCey9lALUhC8fIjWj88Rn9DQXAjEJ4gPaGh+kUBc2G7b4uQL72hoLoZBLv746y/+rOLb4yNZxZnBAwaL7c5ML+JCvKKhORGIxaYzi8ykqogI5pxUFbbFoaE5CMQrNu5oaA4CCcRi05nFs4jgSURwZruHzbOG5hVfuGhoDgJxsOnMIiL59u2RzCQzeZaZSHJVjaoaVTUM5mDwgMHFxklDcxCIg01nFhEJNLbJTN7S0BwEYmloLjbuEIiDTWcWEQk0c07e09C8w3azbBwamkUgDjadWUQk0IB4T0NzIhCLQCwNbbtti+WBpaG5sOnMIiKBBgQ0mcI29+w2ZwLZbg6y1dC7jbl54GQYDM2y7ywJNCCgeZPEmUC227Z4w8ZJZpFZ/NDcNG+SOBOIxbZ4x4NNY76LSMaAfW/eYhvbVBW7zdmwweajtt3cdAPNR9hm33d2m5908x6BWBqaZeMn4kbciBtxI15I/KSbz3jghYAGBDQgoAEBDQhoQPxLN/fYbu6xeWK7HzjMWUSIGzFnESHmLCLEnEWEeLLbPBPQ3Gdb3LFDs9jWxiEimbN4MmcRkcxZRCRzFhHJnEXze23D3AgikicRyZxFRDJnEZHMWUQmZwKqil/R0CwCsWw24jAG340BEcmcRUQyZxGZnA0b2/xXGyc22GDDGBCRzFlEJmfD5klmEhG8xnbzjgdOGhCIxaZZdidnAgxkJhHBW2zLdnOwLS6+sAwYBrMMGNyMvwtz1iAZ23z9+pXHx0fOxhjYFidVNapqVNVoaJZhU1WDZeMgEEtDszQ0J8MwBmQmn9HQLALZlu1m2bijoTkRP1Qlv4NtsWycCMSFQIBsXtimqviIhm5oFoG42LgQiPtkczC2ORtjYFssttt2NzQHgbhj4w6BODR0Q3MjmxdzTp7MOTnbbXabZwLxCvGOhuZCgA02VBVVxW5zJRCL7WaxLS7EBzQ0v0ggLmy3bXEiPqGhuRCI/6N/AMYHfwNXO+4LAAAAAElFTkSuQmCC',mic:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACDElEQVR4AcXBgUHbSBBA0T+CQtSJxp2kk/1byZFO1pXNyYniGAewDbrLe8F/RC2uqMGVYGdqsclMxhhkJpnJJrjwxM4yU1aZybIsZB6Y5384HA7M88wYQ6CzmdiRWqwykzEGEPQuEIwxyEw2xWZiZ5nJsiy0Jr1La43jcZCZnKhcmtjZGIOT3qU1iQhOMpMxBiqXJnaWmZy0JsfjYIxBZjLGQEXl0hM7GmP48vLC4XDg+/eZeZ7JTMYYZCYqKpvOamIvWlTxi8qJSmaiorIJNk/sQYvWKKBH8PLtGyfzPKOionKhswm+SovWKCB650x5Q3Al+AotWqOA6J0zZRXcIfgsLVqjgOidM2UV3Cn4DC1ao4CI4ErwgOBRWrRGAREByg/KKnjQxCO0aI0CIgKUr5q4lxatUUBEgPJDa3zFxD20aI0Conde6R1agypWxYOeuUWL1iggeudMOWuNC6Xyixp8IPiIFq1RQPTOmbIKfis2VcWl3jtq8I5nbiggeudMWQWvBVArjscjbyggeMPEO9QamUQEZ8oqeIPKL8uysCwLYwxumbhBBQVlFdzpeDyicsszb1ArM8lMNsEDeu+o3CO4olZmkpmsggeoxRWVVfCO4E/FT8HnFK8FH3jmtQKCL1BprdF7R+WWid8KCP5nEztSi1XvnQvFByZ+KiDYQWuN1honKrdM/GUTf9m/Y5LsXz40PrcAAAAASUVORK5CYII='};
+const WAIT_STATUSES=['needs_input','queued'];
+const SHEETS=['confirmSheet','voiceSheet','menuSheet'];
+let actFilter='all',pendingNow=[],cfTaskId='',chatScrolled=false;
+
 const API='https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/remote-control';
 const JOB_API='https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/agent-jobs';
 const TEXT_ARTIFACT_API='https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/artifact-text';
@@ -176,27 +303,43 @@ function armBuildAction(kind){
 }
 function showServiceError(where,text){const msg=String(text||'ошибка сервиса');$('submitMsg').textContent=where+': '+msg;$('submitMsg').className='muted bad';$('controlMsg').textContent=where+': '+msg;$('controlMsg').className='status bad';speakForce(where+'. '+msg);}
 function speakBuildOptions(){const inspection=latestInspection();if(inspection)speakForce('Зип-архив со сборкой проверен. Варианты: распаковать, распаковать и запустить, собрать и запустить, или отклонить.');else{const pending=(lastTasks||[]).find(t=>t.task_type==='inspect_zip_artifact'&&(t.status==='needs_input'||t.status==='queued'));speakForce(pending?'Новый зип-архив со сборкой. Скажите «проверить», чтобы проверить состав архива.':'Сейчас нет зип-архива, ожидающего решения.');}}
-function renderTasks(tasks){const root=$('tasks');root.replaceChildren();if(!tasks||!tasks.length){root.textContent='Пока действий нет.';return}for(const t of tasks){const box=document.createElement('article');box.className='task';const h=document.createElement('h3');h.textContent=taskTitle(t)+' · '+taskLabel(t.status);box.appendChild(h);const meta=document.createElement('div');meta.className='muted';meta.textContent=t.created_at?'Добавлено: '+new Date(t.created_at).toLocaleString():'';box.appendChild(meta);const pre=document.createElement('pre');pre.textContent=taskDescription(t);box.appendChild(pre);const row=document.createElement('div');row.className='row';if(t.status==='needs_input'||t.status==='queued'){const yes=document.createElement('button');yes.textContent=t.task_type==='inspect_zip_artifact'?'Проверить состав архива':t.task_type==='stage_build'?'Распаковать в папку сборок':t.task_type==='install_build'?'Распаковать и запустить':t.task_type==='run_build'?'Собрать сборку и запустить':'Подтвердить это действие';yes.onclick=()=>decide(t.id,true,t);const no=document.createElement('button');no.textContent='Отклонить';no.className='danger';no.onclick=()=>decide(t.id,false,t);row.append(yes,no)}if(t.task_type==='inspect_zip_artifact'&&t.status==='completed'){const stage=document.createElement('button');stage.textContent='Распаковать в папку сборок';stage.onclick=()=>buildChoice('stage',t.id);const install=document.createElement('button');install.textContent='Распаковать и запустить';install.onclick=()=>buildChoice('install',t.id);const extract=document.createElement('button');extract.textContent='Распаковать в служебную папку';extract.className='secondary';extract.onclick=()=>proposeExtraction(t.id);row.append(stage,install,extract)}if(['completed','failed','rejected'].includes(t.status)){const detail=document.createElement('button');detail.textContent='Показать итог';detail.className='secondary';detail.onclick=()=>details(t.id);row.appendChild(detail)}box.appendChild(row);root.appendChild(box)}}
+function renderTasks(tasks){
+  const all=tasks||[];const n={wait:0,done:0,err:0};
+  for(const t of all){const g=taskGroup(t);if(n[g]!==undefined)n[g]++;}
+  for(const [k,id] of [['wait','cntWait'],['done','cntDone'],['err','cntErr']]){const el=$(id);if(el)el.textContent=n[k]?' · '+n[k]:'';}
+  for(const b of document.querySelectorAll('#actSeg button'))b.classList.toggle('on',b.dataset.f===actFilter);
+  const root=$('tasks');root.replaceChildren();
+  const list=all.filter(t=>actFilter==='all'||taskGroup(t)===actFilter);
+  if(!list.length){
+    const p=document.createElement('p');p.className='muted';p.style.padding='8px';
+    p.textContent=all.length?'В этой группе действий нет.':'Пока действий нет.';
+    root.appendChild(p);return;
+  }
+  for(const t of list){
+    const g=taskGroup(t);
+    const row=document.createElement('button');row.type='button';row.className='li';
+    const main=document.createElement('span');main.className='li-main';
+    const b=document.createElement('b');b.textContent=taskTitle(t);
+    const s=document.createElement('span');s.className='s';s.style.display='block';
+    s.textContent=t.created_at?new Date(t.created_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+    main.append(b,s);
+    const chip=document.createElement('span');
+    chip.className='chip '+({wait:'wait',done:'ok',err:'err'}[g]||'');
+    chip.textContent=taskLabel(t.status);
+    row.append(main,chip);
+    row.onclick=()=>{if(g==='wait')openConfirm(t);else details(t.id);};
+    root.appendChild(row);
+  }
+}
 function renderEvents(events){const root=$('events');const cnt=$('logCount');if(cnt)cnt.textContent='Событий: '+(events?events.length:0);root.replaceChildren();if(!events||!events.length){root.textContent='Пока нет событий.';return}for(const e of events.slice(0,25)){const card=document.createElement('article');card.className='task';const title=document.createElement('b');title.textContent=e.summary||e.event_type||'Событие';const meta=document.createElement('div');meta.className='muted';const time=e.created_at?new Date(e.created_at).toLocaleString():'';meta.textContent=time+' · задание '+safeText(e.task_id||'').slice(0,8)+' · '+safeText(e.from_status||'новое')+' → '+safeText(e.to_status||'');card.append(title,meta);root.appendChild(card)}}
-async function refresh(){if(!token||busy)return;busy=true;try{const results=await Promise.allSettled([api('status'),api('jobs_status')]);if(results[0].status==='rejected')throw results[0].reason;const d=results[0].value;device=d.device_id||device;sessionStorage.setItem('aw_device',device);$('conn').textContent='Связь установлена · компьютер '+(device||'неизвестен');$('conn').className='status good';paintDevice();paintMode(d.control?.mode||'stopped');paintState();lastTasks=d.tasks||[];renderTasks(d.tasks||[]);renderPending(d.tasks||[]);renderEvents(d.events||[]);loadChat();const jd=results[1].status==='fulfilled'?results[1].value:null;if(jd){renderJobs(jd);renderJobEvents(jd.events||[])}else $('jobs').textContent='Ошибка чтения планов: '+results[1].reason.message;handleVoiceNotifications(d,jd);}catch(e){$('conn').textContent='Ошибка связи: '+e.message;$('conn').className='status bad';paintConnBad(e.message);if((e.message||'').includes('Session'))logoutLocal()}finally{busy=false}}
+async function refresh(){if(!token||busy)return;busy=true;try{const results=await Promise.allSettled([api('status'),api('jobs_status')]);if(results[0].status==='rejected')throw results[0].reason;const d=results[0].value;device=d.device_id||device;sessionStorage.setItem('aw_device',device);paintDevice();paintMode(d.control?.mode||'stopped');paintState();lastTasks=d.tasks||[];renderTasks(d.tasks||[]);renderPending(d.tasks||[]);renderEvents(d.events||[]);loadChat();const jd=results[1].status==='fulfilled'?results[1].value:null;if(jd){renderJobs(jd);renderJobEvents(jd.events||[])}else $('jobs').textContent='Ошибка чтения планов: '+results[1].reason.message;handleVoiceNotifications(d,jd);}catch(e){paintConnBad(e.message);if((e.message||'').includes('Session'))logoutLocal()}finally{busy=false}}
 async function decide(id,yes,task){const action=task?taskTitle(task):'это действие';if(!confirm((yes?'Выполнить':'Отклонить')+' действие «'+action+'»?\n\n'+(task?taskDescription(task):'')))return;try{const r=await api(yes?'approve':'reject',{task_id:id});if(r.accepted!==true)throw new Error('Это действие уже изменилось или больше не ожидает подтверждения.');await refresh()}catch(e){alert(e.message)}}
 
 function renderPending(tasks){
-  const root=$('pendingTasks');if(!root)return;
-  const pending=(tasks||[]).filter(t=>t&&(t.status==='needs_input'||t.status==='queued')&&t.payload&&t.payload.source==='chat_deposit');
-  paintPendingCount(pending.length);
-  root.replaceChildren();
-  if(!pending.length){const p=document.createElement('p');p.className='muted';p.textContent='Нет заданий, ждущих подтверждения.';root.appendChild(p);return;}
-  for(const t of pending){
-    const box=document.createElement('article');box.className='task';
-    const hh=document.createElement('h3');hh.textContent=taskTitle(t)+' · '+taskLabel(t.status);box.appendChild(hh);
-    const meta=document.createElement('div');meta.className='muted';meta.textContent=t.created_at?'Добавлено: '+new Date(t.created_at).toLocaleString()+' · источник: чат ИИ через Supabase':'';box.appendChild(meta);
-    const pre=document.createElement('pre');pre.textContent=taskDescription(t);box.appendChild(pre);
-    const row=document.createElement('div');row.className='row';
-    const yes=document.createElement('button');yes.textContent=t.task_type==='inspect_zip_artifact'?'Проверить состав архива':t.task_type==='stage_build'?'Распаковать в папку сборок':t.task_type==='install_build'?'Распаковать и запустить':t.task_type==='run_build'?'Собрать сборку и запустить':'Подтвердить это действие';yes.onclick=()=>decide(t.id,true,t);
-    const no=document.createElement('button');no.textContent='Отклонить';no.className='danger';no.onclick=()=>decide(t.id,false,t);
-    row.append(yes,no);box.appendChild(row);root.appendChild(box);
-  }
+  pendingNow=(tasks||[]).filter(t=>t&&WAIT_STATUSES.includes(t.status));
+  paintPendingCount(pendingNow.length);
+  const cf=$('confirmSheet');
+  if(cf&&!cf.classList.contains('hide')&&!pendingNow.some(t=>t.id===cfTaskId))closeSheets();
 }
 let chatBusy=false;
 async function loadChat(){
@@ -209,13 +352,29 @@ async function loadChat(){
     root.replaceChildren();
     const msgs=j.messages||[];
     if(!msgs.length){const p=document.createElement('p');p.className='muted';p.textContent='Сообщений пока нет.';root.appendChild(p);return;}
+    const CLAMP=280;
     for(const m of msgs){
-      const box=document.createElement('article');box.className='task';
-      const hh=document.createElement('h3');hh.textContent=m.role==='ai'?'ИИ':'Вы';
-      const meta=document.createElement('div');meta.className='muted';meta.textContent=m.created_at?new Date(m.created_at).toLocaleString():'';
-      const pre=document.createElement('pre');pre.textContent=m.text||'';
-      box.append(hh,meta,pre);root.appendChild(box);
+      const isAi=m.role==='ai';
+      const box=document.createElement('div');box.className='msg '+(isAi?'ai':'me');
+      const who=document.createElement('div');who.className='who';
+      const w1=document.createElement('span');w1.textContent=isAi?'ИИ':'Вы';
+      const w2=document.createElement('span');
+      w2.textContent=m.created_at?new Date(m.created_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+      who.append(w1,w2);
+      const text=String(m.text||'');
+      const body=document.createElement('div');
+      body.textContent=text.length>CLAMP?text.slice(0,CLAMP).trimEnd()+'…':text;
+      box.append(who,body);
+      if(text.length>CLAMP){
+        const short=body.textContent;
+        const more=document.createElement('button');more.type='button';more.className='more';
+        more.textContent='▸ Показать полностью';
+        more.onclick=()=>{const open=more.dataset.open==='1';body.textContent=open?short:text;more.textContent=open?'▸ Показать полностью':'▴ Свернуть';more.dataset.open=open?'0':'1';};
+        box.appendChild(more);
+      }
+      root.appendChild(box);
     }
+    if(!chatScrolled){root.scrollTop=root.scrollHeight;chatScrolled=true;}
   }catch(e){}
   finally{chatBusy=false;}
 }
@@ -399,7 +558,7 @@ function isOwnPhrase(s){
     return heard.length>2?share>=0.7:share===1&&p.words.length===2;
   });
 }
-const PAGE_VERSION='2026-12-25.2';
+const PAGE_VERSION='2026-12-26.1';
 let soundTimer=0,soundBusy=false,soundLevel=null,soundMuted=false;
 // Задания, которые пульт создал сам: о них говорит свой блок, а не общие фразы уведомлений.
 const quietTaskIds=new Set();
@@ -916,42 +1075,89 @@ $('powerCancelBtn').onclick=()=>{closeAppMenu();pcRun('Отменяю выклю
   else stopPowerCountdown('Отменять нечего.');
   pcSay(r.message||'Отменил выключение.',true);await refresh();});};
 
-/* --- шапка: голос и связь, одинаково на всех вкладках --- */
+/* --- шапка: связь и голос (одинаково на всех вкладках) --- */
 function paintConnName(){
-  const n=$('connName'),st=$('connState'),dot=$('connDot');if(!n||!st||!dot)return;
-  if(!token){n.textContent='—';st.textContent='пульт не подключён';dot.className='dot off';return}
+  const n=$('connName'),st=$('connState'),dot=$('connDot'),tm=$('connTime');if(!n||!st||!dot)return;
+  if(!token){n.textContent='—';st.textContent='пульт не подключён';dot.className='dot off';if(tm)tm.textContent='';return}
   n.textContent=device||'неизвестен';
 }
 function paintState(){
   const dot=$('connDot'),st=$('connState'),tm=$('connTime');if(!dot||!st||!token)return;
-  const mode=lastMode||'stopped';
-  const words={running:'выполнение включено',paused:'пауза',stopped:'выполнение остановлено'}[mode]||mode;
   dot.className='dot';
-  st.textContent='связь с сервером есть · '+words;
-  if(tm)tm.textContent='обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  st.textContent=' · связь есть';
+  if(tm)tm.textContent=' · обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 }
 function paintConnBad(msg){
-  const dot=$('connDot'),st=$('connState');if(dot)dot.className='dot bad';if(st)st.textContent='связи нет: '+msg;
+  const dot=$('connDot'),st=$('connState'),tm=$('connTime');
+  if(dot)dot.className='dot bad';
+  if(st)st.textContent=' · связи нет';
+  if(tm)tm.textContent=' · '+String(msg||'ошибка').slice(0,80);
 }
 function paintHeaderVoice(){
   const sp=$('hdrSpeaker'),mi=$('hdrMic');if(!sp||!mi)return;
   const on=voiceOn&&hasSpeech&&!voiceBlocked;
   sp.classList.toggle('on',on);sp.classList.toggle('off',!on);
-  $('hdrSpeakerImg').src=on?'icons/Unmute_32x32_4.png':'icons/Mute_32x32_4.png';
+  $('hdrSpeakerImg').src=on?ICON.spkOn:ICON.spkOff;
   sp.setAttribute('aria-pressed',String(on));
   sp.title=on?'Голосовые оповещения: вкл':'Голосовые оповещения: выкл';
   const cmd=Boolean(micOn);
   mi.classList.toggle('on',cmd);mi.classList.toggle('off',!cmd);
+  $('hdrMicImg').src=ICON.mic;
   mi.setAttribute('aria-pressed',String(cmd));
   mi.title=cmd?'Голосовые команды: вкл':'Голосовые команды: выкл';
 }
 function paintPendingCount(n){
   const b=$('pendingBanner');if(b)b.classList.toggle('hide',!n);
-  const t=$('pendingBannerText');if(t)t.textContent='⚠ Ждёт подтверждения: '+n+' · открыть';
+  const t=$('pendingBannerText');if(t)t.textContent='⚠ Ждёт подтверждения: '+n;
   const bd=$('actBadge');if(bd){bd.textContent=n?String(n):'';bd.classList.toggle('hide',!n);}
 }
-if($('hdrSpeaker'))$('hdrSpeaker').onclick=()=>$('voiceToggle').click();
-if($('hdrMic'))$('hdrMic').onclick=()=>$('micBtn').click();
+function closeSheets(){
+  for(const id of SHEETS){const el=$(id);if(el)el.classList.add('hide');}
+  const d=$('dim');if(d)d.classList.add('hide');
+}
+function openSheet(id){
+  closeSheets();
+  const el=$(id);if(el)el.classList.remove('hide');
+  const d=$('dim');if(d)d.classList.remove('hide');
+}
+function taskGroup(t){
+  if(!t)return 'other';
+  if(WAIT_STATUSES.includes(t.status))return 'wait';
+  if(t.status==='completed')return 'done';
+  if(t.status==='failed')return 'err';
+  return 'other';
+}
+function confirmLabel(t){
+  return t.task_type==='inspect_zip_artifact'?'Проверить состав архива':
+    t.task_type==='stage_build'?'Распаковать в папку сборок':
+    t.task_type==='install_build'?'Распаковать и запустить':
+    t.task_type==='run_build'?'Собрать сборку и запустить':'Подтвердить это действие';
+}
+function openConfirm(t){
+  t=t||pendingNow[0];if(!t)return;
+  cfTaskId=t.id;
+  $('cfTitle').textContent=taskTitle(t);
+  $('cfMeta').textContent=(t.created_at?new Date(t.created_at).toLocaleString('ru-RU'):'')+' · '+taskLabel(t.status);
+  $('cfBody').textContent=taskDescription(t)||'';
+  $('cfYes').textContent=confirmLabel(t);
+  openSheet('confirmSheet');
+}
+function wireNewUi(){
+  $('menuBtn').onclick=()=>openSheet('menuSheet');
+  $('voiceMoreBtn').onclick=()=>openSheet('voiceSheet');
+  $('dim').onclick=closeSheets;
+  for(const id of ['cfClose','voiceClose','menuClose'])$(id).onclick=closeSheets;
+  $('pendingBanner').onclick=()=>openConfirm();
+  $('cfYes').onclick=()=>{const t=pendingNow.find(x=>x.id===cfTaskId);closeSheets();if(t)decide(t.id,true,t);};
+  $('cfNo').onclick=()=>{const t=pendingNow.find(x=>x.id===cfTaskId);closeSheets();if(t)decide(t.id,false,t);};
+  $('menuRefresh').onclick=()=>{closeSheets();refresh();};
+  $('voiceTestBtn').onclick=()=>{unblockVoice();speakForce('Голосовые уведомления работают.');};
+  $('hdrSpeaker').onclick=()=>$('voiceToggle').click();
+  $('hdrMic').onclick=()=>$('micBtn').click();
+  for(const b of document.querySelectorAll('#actSeg button'))b.onclick=()=>{actFilter=b.dataset.f;renderTasks(lastTasks);};
+  $('chatSend').onclick=()=>{chatScrolled=false;sendChat();};
+  paintHeaderVoice();paintConnName();
+}
 function showTab(name){
   const wanted=['pc','log','actions'].includes(name)?name:'chat';
   const cards=document.querySelectorAll('.tab-chat,.tab-actions,.tab-pc,.tab-log');
@@ -968,14 +1174,11 @@ function showTab(name){
   }else if(soundTimer){clearInterval(soundTimer);soundTimer=0;}
 }
 for(const b of document.querySelectorAll('#tabsBar button'))b.onclick=()=>showTab(b.dataset.tab);
-/*paintState: см. блок «шапка» выше*/
 
 showTab(sessionStorage.getItem('aw_tab')||'chat');
 const SOUND_BUTTONS=[['sndDown','delta',{delta:-10}],['sndUp','delta',{delta:10}],['sndMute','mute',{mute:true}],['sndMuteOff','mute',{mute:false}],['sndCheck','get',{}],['sndPlay','media',{media:'play_pause'}],['sndPrev','media',{media:'prev'}],['sndNext','media',{media:'next'}]];
 for(const [id,kind,extra] of SOUND_BUTTONS){const el=$(id);if(el)el.onclick=()=>soundApply(kind,extra);}
 if($('logRefresh'))$('logRefresh').onclick=()=>refresh();
-if($('chatSend'))$('chatSend').onclick=sendChat;
-if($('chatVoice'))$('chatVoice').onclick=()=>{const m=$('micBtn');if(m)m.click();};
 if($('shotScreen'))$('shotScreen').onclick=()=>shotDo('shot');
 if($('shotWindow'))$('shotWindow').onclick=()=>shotDo('window');
 if($('winList'))$('winList').onclick=windowsDo;
@@ -998,39 +1201,7 @@ paintVoice();setPaired(Boolean(token));if(token)refresh();setInterval(refresh,20
     }).catch(function(){});
   }catch(e){}
 })();
+wireNewUi();
 </script>
-<script>
-// PWA: регистрация service worker и кнопка установки (показывается только когда Chrome сам предложит установку).
-(function(){
-  try{
-    var deferredInstallPrompt=null;
-    var card=document.getElementById('installCard');
-    var btn=document.getElementById('installAppBtn');
-    var standalone=false;
-    try{ standalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true; }catch(e){}
-    window.addEventListener('beforeinstallprompt',function(e){
-      e.preventDefault();
-      deferredInstallPrompt=e;
-      if(!standalone && card)card.classList.remove('hide');
-    });
-    window.addEventListener('appinstalled',function(){
-      deferredInstallPrompt=null;
-      if(card)card.classList.add('hide');
-    });
-    if(btn)btn.onclick=function(){
-      if(!deferredInstallPrompt)return;
-      btn.disabled=true;
-      deferredInstallPrompt.prompt();
-      var p=deferredInstallPrompt.userChoice;
-      if(p&&p.then)p.then(function(){deferredInstallPrompt=null;if(card)card.classList.add('hide');btn.disabled=false;},function(){btn.disabled=false;});
-      else{deferredInstallPrompt=null;btn.disabled=false;}
-    };
-    if('serviceWorker' in navigator){
-      window.addEventListener('load',function(){
-        navigator.serviceWorker.register('sw.js').catch(function(){});
-      });
-    }
-  }catch(e){}
-})();
-</script>
-</body></html>
+</body>
+</html>
