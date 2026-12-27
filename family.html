@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-26.9"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
+<html lang="ru" data-version="2026-12-26.10"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--itembg:#fff;--text:#000;--muted:#404040;--accent:#000080;--bin:#fff;--bintext:#000;--bout:#000080;--outtext:#fff;--btnbg:#c0c0c0;--btntext:#000;--inbg:#fff;--intext:#000;--br:0px;--font:Tahoma,Verdana,sans-serif;--hdr:linear-gradient(90deg,#000080,#1084d0);--hdrtext:#fff;--edge:2px outset #dfdfdf;--inedge:2px inset #808080;--line:#808080;--pad:8px;--gap:8px;--fs:14px;--hh:40px;--av:30px}
@@ -115,6 +115,11 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 .st-wcec7.th-light{--bg:#111;--panel:#1d1d1d;--chat:#111;--itembg:#2b2b2b;--text:#f5f5f5;--muted:#9aa3ad;--accent:#000080;--bin:#2b2b2b;--bintext:#f5f5f5;--bout:#0078d7;--outtext:#fff;--btnbg:#1d1d1d;--btntext:#f5f5f5;--inbg:#2b2b2b;--intext:#f5f5f5;--br:0px;--font:Tahoma,Verdana,sans-serif;--hdr:#2b2b2b;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
 .st-wcec13.th-light{--bg:#111;--panel:#1d1d1d;--chat:#111;--itembg:#2b2b2b;--text:#f5f5f5;--muted:#9aa3ad;--accent:#000080;--bin:#2b2b2b;--bintext:#f5f5f5;--bout:#0078d7;--outtext:#fff;--btnbg:#1d1d1d;--btntext:#f5f5f5;--inbg:#2b2b2b;--intext:#f5f5f5;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#2b2b2b;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
 .st-wiotc.th-light{--bg:#fff;--panel:#f2f2f2;--chat:#fff;--itembg:#f2f2f2;--text:#111;--muted:#555;--accent:#000080;--bin:#f2f2f2;--bintext:#111;--bout:#0078d7;--outtext:#fff;--btnbg:#f2f2f2;--btntext:#111;--inbg:#f2f2f2;--intext:#111;--br:0px;--font:"Segoe UI",Tahoma,Arial,sans-serif;--hdr:#0078d7;--hdrtext:#fff;--edge:none;--inedge:1px solid rgba(128,128,128,.45);--line:rgba(128,128,128,.45)}
+.dd{position:relative;margin:4px 0;font-family:var(--font,inherit)}
+.dd-btn{width:100%;text-align:left;font:inherit;padding:6px 8px;background:var(--inbg,#fff);color:var(--intext,#111);border:1px solid var(--line,#999);border-radius:var(--br,0);cursor:pointer}
+.dd-list{position:absolute;left:0;right:0;top:100%;z-index:50;max-height:260px;overflow:auto;background:var(--panel,#fff);color:var(--text,#111);border:1px solid var(--line,#999);border-radius:var(--br,0);box-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.dd-item{padding:6px 8px;cursor:pointer;font:inherit}
+.dd-item:hover,.dd-item.on{background:var(--accent,#000080);color:var(--outtext,#fff)}
 </style></head><body class="st-w11 th-light dn-comfortable lay-bubbles flat">
 <div class="top"><button id="back" class="btn hide" type="button">‹ Назад</button><div id="title" class="t">Семейный чат</div><button id="peopleBtn" class="btn hide" type="button">Люди</button></div>
 <div id="err" class="err hide"></div>
@@ -161,6 +166,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
     <div class="sec">2. Разметка</div><div id="pLay"></div>
     <div id="pThWrap"><div class="sec">3. Тема</div><div id="pTh"></div></div>
     <div class="sec">4. Плотность</div><div id="pDn"></div>
+    <div class="row" style="margin-top:10px"><button id="pStd" class="btn" type="button" title="Вернуть стандартный вид: Windows 98 без настроек">Стандарт</button><button id="pMine" class="btn" type="button" title="Вернуться к зафиксированному виду «Мой»">Мой</button></div>
     <div class="row" style="margin-top:10px"><button id="pCustom" class="btn" type="button">Настроить этот вид…</button></div>
     <div class="row" style="margin-top:10px"><button id="pSave" class="btn pri" type="button">Сохранить вид</button><button id="pCancel" class="btn" type="button">Отмена</button></div>
   </div>
@@ -176,7 +182,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
     <div class="small">Шрифт</div><select id="cFont"></select>
     <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="cBev"> Объёмные кнопки</label>
     <div class="small">Набор иконок: прикрепить, голос, диктовка, отправить</div><select id="cIcons"></select>
-    <div class="row" style="margin-top:10px"><button id="cSave" class="btn pri" type="button">Сохранить</button><button id="cReset" class="btn" type="button">Сбросить к виду по умолчанию</button><button id="cBack" class="btn" type="button">Назад к выбору</button></div>
+    <div class="row" style="margin-top:10px"><button id="cSave" class="btn pri" type="button">Сохранить</button><button id="cFix" class="btn" type="button" title="Сохранить этот вид со всеми настройками как «Мой»">Зафиксировать как «Мой»</button><button id="cReset" class="btn" type="button">Сбросить к виду по умолчанию</button><button id="cBack" class="btn" type="button">Назад к выбору</button></div>
   </div>
 </div>
 
@@ -269,7 +275,7 @@ let STYLE = null, DRAFT = null, EDIT = null;
 function styleInfo(key) { return STYLE_LIST.find((x) => x.key === key) || STYLE_LIST.find((x) => x.key === 'w11'); }
 function legacyStyle(v) {
   // прежние A/B/C на сервере: A — колонки, B — пузыри, C — список
-  const st = { os: 'w11', lay: 'bubbles', th: 'light', dn: 'comfortable' };
+  const st = { os: 'w98', lay: 'bubbles', th: 'light', dn: 'comfortable' };
   if (v === 'A') { st.os = 'w98'; st.lay = 'columns'; }
   if (v === 'C') st.lay = 'list';
   return st;
@@ -301,7 +307,7 @@ function renderIcons(set) {
   $('icDict').innerHTML = icon('dict', set); $('icSend').innerHTML = icon('send', set);
 }
 function applyStyle(s) {
-  const info = styleInfo(s.os), th = info.dark ? s.th : 'light', all = loadCustom(), c = all[info.key] || {};
+  const info = styleInfo(s.os), th = info.dark ? s.th : 'light', all = loadCustom(), c = s.useDefault ? {} : (all[info.key] || {});
   const bevel = c.bev !== undefined ? c.bev : info.bevel;
   document.body.className = ['st-' + info.key, 'th-' + th, 'dn-' + s.dn, 'lay-' + s.lay, bevel ? 'bev' : 'flat'].join(' ');
   ALLVARS.forEach((v) => document.body.style.removeProperty(v));
@@ -435,7 +441,7 @@ function renderGrid() {
     const card = el('div', 'tcard' + (st.key === DRAFT.os ? ' on' : ''));
     card.innerHTML = miniHtml(st, DRAFT.lay, st.dark && DRAFT.th === 'dark' ? 'dark' : 'light');
     card.appendChild(el('div', 'tn', st.label));
-    card.onclick = () => { DRAFT.os = st.key; refreshPick(); };
+    card.onclick = () => { DRAFT.os = st.key; DRAFT.useDefault = false; refreshPick(); };
     box.appendChild(card);
   }
 }
@@ -451,6 +457,7 @@ function showPick() {
   renderRadios($('pLay'), 'pLay', LAY_LIST, 'lay');
   renderRadios($('pDn'), 'pDn', DN_LIST, 'dn');
   refreshPick();
+  $('pMine').disabled = !localStorage.getItem('fam_fixed');
   $('pCancel').classList.toggle('hide', !(me && me.ui_variant));
   show('vPick'); fail('');
 }
@@ -491,9 +498,31 @@ function previewEdit() {
   $('cPrev').innerHTML = miniHtmlC(EDIT.key, styleInfo(EDIT.key).icons, DRAFT.lay, EDIT.th, { vars: EDIT.vars, rad: EDIT.rad, font: EDIT.font, icons: EDIT.icons });
   $('cPrev').firstChild.classList.add('big');
 }
+function ddSync(sel) {
+  if (!sel._dd) {
+    sel.style.display = 'none';
+    const w = el('div', 'dd'); const b = el('button', 'dd-btn'); b.type = 'button';
+    const l = el('div', 'dd-list hide');
+    w.appendChild(b); w.appendChild(l); sel.parentNode.insertBefore(w, sel.nextSibling);
+    b.onclick = (e) => { e.stopPropagation(); document.querySelectorAll('.dd-list').forEach((x) => { if (x !== l) x.classList.add('hide'); }); l.classList.toggle('hide'); };
+    document.addEventListener('click', () => l.classList.add('hide'));
+    sel._dd = { w, b, l };
+  }
+  const { w, b, l } = sel._dd;
+  w.className = 'dd st-' + DRAFT.os + ' th-' + (DRAFT.th || 'light');
+  l.textContent = '';
+  for (const o of sel.options) {
+    const it = el('div', 'dd-item' + (o.selected ? ' on' : ''), o.textContent);
+    it.onclick = (e) => { e.stopPropagation(); sel.value = o.value; l.classList.add('hide'); ddSync(sel); sel.dispatchEvent(new Event('change')); };
+    l.appendChild(it);
+  }
+  const cur = sel.options[sel.selectedIndex];
+  b.textContent = cur ? cur.textContent : '';
+}
 function fillSelect(sel, list, val) {
   sel.textContent = '';
   for (const [v, label] of list) { const o = document.createElement('option'); o.value = v; o.textContent = label; o.selected = v === val; sel.appendChild(o); }
+  ddSync(sel);
 }
 function openCustom() {
   const key = DRAFT.os, info = styleInfo(key), th = info.dark ? DRAFT.th : 'light';
@@ -531,8 +560,22 @@ $('cSave').onclick = () => {
   if (!Object.keys(diff).length && !entry.rad && !entry.font && entry.bev === undefined && entry.icons === 'auto') delete all[EDIT.key];
   else all[EDIT.key] = entry;
   saveCustomAll(all);
-  DRAFT.os = EDIT.key;
+  DRAFT.os = EDIT.key; DRAFT.useDefault = false;
   show('vPick'); refreshPick(); fail('');
+};
+function fixedStyle() { try { return JSON.parse(localStorage.getItem('fam_fixed') || 'null'); } catch (e) { return null; } }
+$('pStd').onclick = () => { DRAFT = Object.assign({}, DRAFT, { os: 'w98', th: 'light', useDefault: true }); saveStyle(); };
+$('pMine').onclick = () => {
+  const f = fixedStyle(); if (!f) return;
+  const all = loadCustom();
+  if (f.custom && Object.keys(f.custom).length) all[f.os] = f.custom; else delete all[f.os];
+  saveCustomAll(all);
+  DRAFT = Object.assign({}, DRAFT, { os: f.os, lay: f.lay, th: f.th, dn: f.dn, useDefault: false });
+  saveStyle();
+};
+$('cFix').onclick = () => {
+  $('cSave').click();
+  localStorage.setItem('fam_fixed', JSON.stringify({ os: EDIT.key, lay: DRAFT.lay, th: EDIT.th, dn: DRAFT.dn, custom: loadCustom()[EDIT.key] || {} }));
 };
 $('cReset').onclick = () => { const all = loadCustom(); delete all[EDIT.key]; saveCustomAll(all); DRAFT.os = EDIT.key; openCustom(); };
 $('cBack').onclick = () => { show('vPick'); refreshPick(); };
