@@ -55,6 +55,7 @@ input[type=color]{width:56px;height:34px;padding:0;border:1px solid var(--line)}
 body.lay-list{padding-bottom:52px}
 body.lay-list .msgs{height:calc(var(--vh) - 290px)}
 body.lay-list, body.lay-columns{padding-bottom:70px}
+.tray{margin:0 8px 6px;padding:6px;background:var(--panel);border:var(--edge);border-radius:var(--br)}
 body.lay-list .item{padding:calc(var(--pad)*1.4) 10px}
 body.lay-list .item::before{content:"";width:var(--av);height:var(--av);border-radius:50%;background:var(--accent);flex:none}
 body.lay-columns .msgs{height:calc(var(--vh) - 290px)}
@@ -207,10 +208,15 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
   <div id="renBox" class="row hide" style="margin:0 8px 6px;gap:6px"><input id="renIn" maxlength="40" placeholder="Название для себя (пусто — вернуть исходное)" style="flex:1;min-width:0"><button id="renOk" class="btn" type="button">Сохранить</button><button id="renCancel" class="btn" type="button">Отмена</button></div>
   <div class="row" style="margin:0 8px 6px"><button id="more" class="btn hide" type="button" style="width:100%">Загрузить более ранние</button></div>
   <div id="msgs" class="msgs"></div>
+  <div id="tray" class="tray hide">
+    <div class="row"><b id="trayTxt"></b><button id="trayClear" class="btn" type="button">Очистить</button></div>
+    <div id="trayList" class="row" style="margin-top:6px"></div>
+    <div class="small" style="margin-top:4px">Выбрано файлов: нажмите «Отправить» (справа внизу), чтобы отправить все сразу.</div>
+  </div>
   <div class="row" style="margin:8px">
-    <label class="btn ic" style="cursor:pointer" title="Прикрепить файл"><span id="icAttach"></span><input id="fileIn" type="file" class="hide"></label>
-    <label class="btn ic" style="cursor:pointer" title="Фото из галереи"><span id="icPhoto"></span><input id="photoIn" type="file" accept="image/*" class="hide"></label>
-    <label class="btn ic" style="cursor:pointer" title="Снять фото камерой"><span id="icCam"></span><input id="camIn" type="file" accept="image/*" capture="environment" class="hide"></label>
+    <label class="btn ic" style="cursor:pointer" title="Прикрепить файлы"><span id="icAttach"></span><input id="fileIn" type="file" multiple class="hide"></label>
+    <label class="btn ic" style="cursor:pointer" title="Фото из галереи (можно выбрать несколько)"><span id="icPhoto"></span><input id="photoIn" type="file" accept="image/*" multiple class="hide"></label>
+    <label class="btn ic" style="cursor:pointer" title="Снять фото камерой (добавится в список)"><span id="icCam"></span><input id="camIn" type="file" accept="image/*" capture="environment" class="hide"></label>
     <button id="voiceBtn" class="btn ic" type="button" title="Голосовое сообщение (до 5 минут)"><span id="icVoice"></span></button>
     <button id="dictBtn" class="btn ic" type="button" title="Диктовка текста"><span id="icDict"></span></button>
     <textarea id="msgIn" rows="2" placeholder="Сообщение"></textarea>
@@ -639,6 +645,7 @@ async function loadThreads() {
 async function openThread(t) {
   cur = t; lastId = 0; firstId = 0;
   cancelRename();
+  clearPending();
   $('chatTitle').textContent = t.title;
   $('msgs').textContent = '';
   show('vChat');
@@ -768,24 +775,72 @@ $('renCancel').onclick = () => cancelRename();
 $('renIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveRename(); } if (e.key === 'Escape') cancelRename(); });
 
 // загрузка любого файла (и голосового) в Google Drive через сервер
+const UPLOAD = 'https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/family-upload';
+// Файл отправляется на наш сервер, сервер кладёт его в Google Drive и пишет сообщение.
+// Прямой PUT в Google из браузера не работает (ответ Google без разрешения CORS).
 async function sendFile(f, isVoice) {
-  if (!f || !cur) return;
+  if (!f || !cur) return false;
   fail(''); busy('Загрузка: ' + f.name + ' (' + fmtSize(f.size) + ')…');
   try {
-    const s = await api('file_start', { thread_id: cur.id, name: f.name, size: f.size, mime: f.type || 'application/octet-stream' });
-    let up;
-    try { up = await fetch(s.upload_url, { method: 'PUT', headers: { 'Content-Type': f.type || 'application/octet-stream' }, body: f }); }
-    catch (e) { throw new Error('Не удалось отправить файл в Google Drive (шаг 2 из 3). Проверьте интернет и попробуйте ещё раз.'); }
-    if (!up.ok) throw new Error('Загрузка в хранилище не прошла: ' + up.status);
-    const j = await up.json();
-    const r = await api('file_complete', { thread_id: cur.id, drive_file_id: j.id, name: f.name, size: f.size, mime: f.type });
+    let r;
+    const q = '?thread_id=' + encodeURIComponent(cur.id) + '&name=' + encodeURIComponent(f.name);
+    try { r = await fetch(UPLOAD + q, { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream', Authorization: 'Bearer ' + token }, body: f }); }
+    catch (e) { throw new Error('Нет связи с сервером при отправке файла. Проверьте интернет и попробуйте ещё раз.'); }
+    let j = {};
+    try { j = await r.json(); } catch (e) { j = {}; }
+    if (r.status === 401) throw new Error('Нет доступа. Войдите заново.');
+    if (!r.ok || !j.message) throw new Error(j.error || ('Файл не отправлен (ошибка ' + r.status + ').'));
     const box = $('msgs');
-    box.appendChild(bubble(r.message));
-    lastId = Math.max(lastId, r.message.id);
+    box.appendChild(bubble(j.message));
+    lastId = Math.max(lastId, j.message.id);
     box.scrollTop = box.scrollHeight;
-  } catch (e) { fail(e.message); }
+    return true;
+  } catch (e) { fail(e.message); return false; }
   finally { busy(''); }
 }
+
+// Лоток выбранных файлов: выбрать несколько, посмотреть, затем «Отправить»
+let PENDING = [];
+function addPending(files) {
+  for (const f of files) { if (f) PENDING.push({ file: f, url: f.type && f.type.startsWith('image/') ? URL.createObjectURL(f) : '' }); }
+  renderTray();
+}
+function clearPending() {
+  for (const p of PENDING) { if (p.url) URL.revokeObjectURL(p.url); }
+  PENDING = []; renderTray();
+}
+function renderTray() {
+  const t = $('tray');
+  t.classList.toggle('hide', !PENDING.length);
+  $('sendBtn').title = PENDING.length ? 'Отправить выбранные файлы (' + PENDING.length + ')' : 'Отправить';
+  $('trayTxt').textContent = 'Выбрано: ' + PENDING.length;
+  const list = $('trayList'); list.textContent = '';
+  PENDING.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn'; b.title = 'Нажмите, чтобы убрать из списка';
+    b.style.cssText = 'padding:2px;width:64px;height:64px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden';
+    if (p.url) { const im = document.createElement('img'); im.src = p.url; im.alt = ''; im.style.cssText = 'max-width:60px;max-height:60px'; b.appendChild(im); }
+    else { const sp = document.createElement('span'); sp.textContent = p.file.name.slice(0, 8); sp.style.fontSize = '11px'; b.appendChild(sp); }
+    b.onclick = () => { if (p.url) URL.revokeObjectURL(p.url); PENDING.splice(i, 1); renderTray(); };
+    list.appendChild(b);
+  });
+}
+async function sendPending() {
+  if (!PENDING.length || !cur) return;
+  const list = PENDING.slice();
+  PENDING = []; renderTray();
+  for (let i = 0; i < list.length; i++) {
+    const ok = await sendFile(list[i].file, false);
+    if (ok) { if (list[i].url) URL.revokeObjectURL(list[i].url); }
+    else {
+      // при ошибке оставляем неотправленные файлы в лотке
+      PENDING = list.slice(i); renderTray();
+      fail((fail_text_now() || 'Ошибка') + ' Не отправлено файлов: ' + PENDING.length + '. Нажмите «Отправить», чтобы повторить.');
+      return;
+    }
+  }
+}
+function fail_text_now() { return $('err').textContent; }
 
 function pickMime() {
   const list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
@@ -1049,12 +1104,13 @@ $('pickBtn').onclick = () => showPick();
 $('pushBtn').onclick = () => enablePush();
 $('newDirect').onclick = () => showPeople();
 $('more').onclick = () => loadOlder();
-$('sendBtn').onclick = () => sendMsg();
+$('sendBtn').onclick = () => { if (PENDING.length) sendPending(); else sendMsg(); };
+$('trayClear').onclick = () => clearPending();
 $('voiceBtn').onclick = () => toggleVoice();
 $('msgIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } });
-$('fileIn').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; sendFile(f, false); };
-$('photoIn').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; sendFile(f, false); };
-$('camIn').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; sendFile(f, false); };
+$('fileIn').onchange = (e) => { const fs = Array.from(e.target.files || []); e.target.value = ''; addPending(fs); };
+$('photoIn').onchange = (e) => { const fs = Array.from(e.target.files || []); e.target.value = ''; addPending(fs); };
+$('camIn').onchange = (e) => { const fs = Array.from(e.target.files || []); e.target.value = ''; addPending(fs); };
 $('addBtn').onclick = () => addMember();
 document.querySelectorAll('#nav button').forEach((b) => {
   b.onclick = () => {
