@@ -35,6 +35,13 @@ input[type=color]{width:56px;height:34px;padding:0;border:1px solid var(--line)}
 .bub{margin:var(--gap) 0;padding:calc(var(--pad)*.8) calc(var(--pad)*1.3);background:var(--bin);color:var(--bintext);max-width:86%;word-wrap:break-word;white-space:pre-wrap;border-radius:var(--br)}
 .bub.me{background:var(--bout);color:var(--outtext);margin-left:auto}
 .bub .who{font-size:.8em;color:var(--accent);font-weight:700}
+.thumb{display:block;padding:2px;border:1px solid var(--line);background:var(--chat);cursor:pointer;margin:4px 0;border-radius:var(--br);max-width:100%}
+.thumb img{display:block;max-width:180px;max-height:180px;width:auto;height:auto;min-width:60px;min-height:60px;background:var(--line);object-fit:contain}
+.ftile{display:flex;align-items:center;gap:8px;margin:4px 0;padding:6px;border:1px solid var(--line);background:var(--chat);color:var(--text);cursor:pointer;border-radius:var(--br);width:100%;max-width:240px;text-align:left}
+.ftile .ext{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 4px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;border-radius:var(--br);flex:none}
+.ftile .fm{display:flex;flex-direction:column;min-width:0}
+.ftile .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9em}
+.ftile .fs{font-size:.75em;color:var(--muted)}
 .bub.me .who{color:var(--outtext)}
 .bub .tm{font-size:.75em;color:var(--muted);margin-top:2px}
 .bub.me .tm{color:var(--outtext);opacity:.8}
@@ -675,16 +682,83 @@ function setTick(node, st) {
   node.title = TK_LABEL[st] || '';
 }
 
+// Миниатюры файлов в чате. Файл берётся с сервера (с входом) и кэшируется на экране.
+const THUMB = {};
+function thumbBlob(f) {
+  if (THUMB[f.id]) return Promise.resolve(THUMB[f.id]);
+  return api('file_get', { drive_file_id: f.id }, true, true)
+    .then((r) => r.blob())
+    .then((b) => { const u = URL.createObjectURL(b); THUMB[f.id] = u; return u; });
+}
+function imageThumb(f) {
+  const wrap = el('button', 'thumb');
+  wrap.type = 'button';
+  wrap.title = f.name + (f.size ? ' (' + fmtSize(f.size) + ')' : '') + ' — нажмите, чтобы открыть';
+  const img = document.createElement('img');
+  img.alt = f.name;
+  img.onerror = () => { wrap.replaceWith(fileTile(f)); };
+  wrap.appendChild(img);
+  const load = () => thumbBlob(f).then((u) => { img.src = u; }).catch(() => { wrap.replaceWith(fileTile(f)); });
+  wrap.onclick = () => thumbBlob(f).then((u) => openViewer(u, f.name)).catch((e) => fail(e.message));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((ents) => { if (ents.some((e) => e.isIntersecting)) { io.disconnect(); load(); } });
+    io.observe(wrap);
+  } else load();
+  return wrap;
+}
+function fileTile(f) {
+  const b = el('button', 'ftile');
+  b.type = 'button';
+  const ext = (String(f.name || '').split('.').pop() || '').slice(0, 4).toUpperCase();
+  b.appendChild(el('span', 'ext', ext || 'FILE'));
+  const meta = el('span', 'fm');
+  meta.appendChild(el('span', 'fn', f.name));
+  meta.appendChild(el('span', 'fs', fmtSize(f.size) || ' '));
+  b.appendChild(meta);
+  b.title = 'Нажмите, чтобы скачать';
+  b.onclick = () => downloadFile(f);
+  return b;
+}
+function openViewer(url, name) {
+  let v = document.getElementById('viewer');
+  if (!v) {
+    v = el('div');
+    v.id = 'viewer';
+    v.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:12px;box-sizing:border-box';
+    const top = el('div');
+    top.style.cssText = 'width:100%;display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:8px';
+    const nm = el('span', '', ''); nm.id = 'viewerName'; nm.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px';
+    const x = el('button', 'btn', 'Закрыть');
+    x.type = 'button';
+    x.onclick = () => { v.remove(); };
+    top.appendChild(nm); top.appendChild(x);
+    const im = document.createElement('img');
+    im.id = 'viewerImg';
+    im.style.cssText = 'max-width:100%;max-height:calc(100% - 60px);object-fit:contain';
+    v.appendChild(top); v.appendChild(im);
+    v.addEventListener('click', (e) => { if (e.target === v) v.remove(); });
+    document.body.appendChild(v);
+  }
+  $('viewerImg').src = url;
+  $('viewerName').textContent = name || '';
+}
+
 function bubble(m) {
   const d = el('div', 'bub' + (m.mine ? ' me' : ''));
   d.dataset.id = m.id;
   d.appendChild(el('div', 'who', m.sender));
   if (m.file) {
-    const isAudio = String(m.file.mime || '').startsWith('audio/');
-    const b = el('button', 'lnk', isAudio ? '▶ Голосовое' : '📎 ' + m.file.name + (m.file.size ? ' (' + fmtSize(m.file.size) + ')' : ''));
-    b.type = 'button';
-    b.onclick = () => (isAudio ? playVoice(m.file, b) : downloadFile(m.file));
-    d.appendChild(b);
+    const f = m.file, mime = String(f.mime || '');
+    if (mime.startsWith('audio/')) {
+      const b = el('button', 'lnk', '▶ Голосовое');
+      b.type = 'button';
+      b.onclick = () => playVoice(f, b);
+      d.appendChild(b);
+    } else if (mime.startsWith('image/')) {
+      d.appendChild(imageThumb(f));
+    } else {
+      d.appendChild(fileTile(f));
+    }
   } else {
     d.appendChild(el('div', '', m.body));
   }
