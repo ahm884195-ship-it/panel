@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-26.10"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
+<html lang="ru" data-version="2026-12-27.1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--itembg:#fff;--text:#000;--muted:#404040;--accent:#000080;--bin:#fff;--bintext:#000;--bout:#000080;--outtext:#fff;--btnbg:#c0c0c0;--btntext:#000;--inbg:#fff;--intext:#000;--br:0px;--font:Tahoma,Verdana,sans-serif;--hdr:linear-gradient(90deg,#000080,#1084d0);--hdrtext:#fff;--edge:2px outset #dfdfdf;--inedge:2px inset #808080;--line:#808080;--pad:8px;--gap:8px;--fs:14px;--hh:40px;--av:30px}
@@ -36,6 +36,10 @@ input[type=color]{width:56px;height:34px;padding:0;border:1px solid var(--line)}
 .bub.me .who{color:var(--outtext)}
 .bub .tm{font-size:.75em;color:var(--muted);margin-top:2px}
 .bub.me .tm{color:var(--outtext);opacity:.8}
+.tk{display:inline-flex;align-items:center;margin-left:5px;vertical-align:middle;line-height:0}
+.tk svg{display:block}
+.tk.fail{color:#d93025;font-weight:700;line-height:1;font-size:13px}
+.tk.pending{opacity:.7}
 .lnk{color:var(--accent);text-decoration:underline;background:none;border:none;padding:0;text-align:left;cursor:pointer}
 .bub.me .lnk{color:var(--outtext)}
 .err{color:#b3261e;margin:6px 8px;font-weight:700;word-wrap:break-word}
@@ -196,7 +200,8 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 
 <!-- переписка -->
 <div id="vChat" class="hide">
-  <div class="sec" id="chatTitle" style="margin-top:6px"></div>
+  <div class="sec" style="margin-top:6px;display:flex;align-items:center;gap:8px"><span id="chatTitle" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button id="renBtn" class="btn" type="button" title="Название чата видно только вам">Переименовать</button></div>
+  <div id="renBox" class="row hide" style="margin:0 8px 6px;gap:6px"><input id="renIn" maxlength="40" placeholder="Название для себя (пусто — вернуть исходное)" style="flex:1;min-width:0"><button id="renOk" class="btn" type="button">Сохранить</button><button id="renCancel" class="btn" type="button">Отмена</button></div>
   <div class="row" style="margin:0 8px 6px"><button id="more" class="btn hide" type="button" style="width:100%">Загрузить более ранние</button></div>
   <div id="msgs" class="msgs"></div>
   <div class="row" style="margin:8px">
@@ -239,7 +244,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 const API = 'https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/family-chat';
 const LS_TOKEN = 'fam_token';
 let token = localStorage.getItem(LS_TOKEN) || '';
-let me = null, cur = null, lastId = 0, firstId = 0, hasMoreOld = false, VAPID = '';
+let me = null, cur = null, lastId = 0, firstId = 0, hasMoreOld = false, VAPID = '', pingT = null;
 let pendT = 0, listT = 0, chatT = 0, rec = null, recChunks = [], recT = 0, recI = 0, recStream = null;
 const MAX_VOICE_MS = 300000;
 const $ = (id) => document.getElementById(id);
@@ -404,6 +409,8 @@ function enterList() {
   refreshPushButton();
   clearInterval(listT);
   listT = setInterval(() => { if (!$('vList').classList.contains('hide')) loadThreads(); }, 15000);
+  api('ping').catch(() => {});
+  if (!pingT) pingT = setInterval(() => { if (me) api('ping').catch(() => {}); }, 15000);
 }
 
 function renderRadios(box, name, list, field) {
@@ -623,12 +630,34 @@ async function loadThreads() {
 
 async function openThread(t) {
   cur = t; lastId = 0; firstId = 0;
+  cancelRename();
   $('chatTitle').textContent = t.title;
   $('msgs').textContent = '';
   show('vChat');
   await loadLatest(true);
   clearInterval(chatT);
   chatT = setInterval(() => { if (cur && !$('vChat').classList.contains('hide')) loadLatest(false); }, 6000);
+}
+
+// Галочки как в WhatsApp: часы — не отправлено; ✓ — сохранено; ✓✓ — доставлено; ✓✓ синие — прочитано
+const TK_LABEL = { pending: 'Отправляется', sent: 'Отправлено', delivered: 'Доставлено', read: 'Прочитано', fail: 'Не отправлено' };
+function tickHtml(st) {
+  if (st === 'pending') return '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.6V8.2l2.4 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  if (st === 'fail') return '!';
+  const c = st === 'read' ? '#53bdeb' : 'currentColor';
+  const op = st === 'read' ? '1' : '.6';
+  const p1 = '<path d="M1 5.6 4.4 9 10.6 2.2" fill="none" stroke="' + c + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+  const p2 = '<path d="M5.4 5.6 8.8 9 15 2.2" fill="none" stroke="' + c + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+  if (st === 'sent') return '<svg viewBox="0 0 12 11" width="13" height="11" aria-hidden="true" style="opacity:' + op + '">' + p1 + '</svg>';
+  return '<svg viewBox="0 0 16 11" width="17" height="11" aria-hidden="true" style="opacity:' + op + '">' + p1 + p2 + '</svg>';
+}
+function setTick(node, st) {
+  if (!node) return;
+  st = st || 'sent';
+  node.dataset.st = st;
+  node.className = 'tk ' + (st === 'pending' ? 'pending' : st === 'fail' ? 'fail' : '');
+  node.innerHTML = tickHtml(st);
+  node.title = TK_LABEL[st] || '';
 }
 
 function bubble(m) {
@@ -644,7 +673,9 @@ function bubble(m) {
   } else {
     d.appendChild(el('div', '', m.body));
   }
-  d.appendChild(el('div', 'tm', fmtTime(m.created_at)));
+  const tm = el('div', 'tm', fmtTime(m.created_at));
+  if (m.mine) { const tk = el('span', ''); tk.dataset.tick = '1'; setTick(tk, m.status || 'sent'); tm.appendChild(tk); }
+  d.appendChild(tm);
   return d;
 }
 
@@ -655,8 +686,14 @@ async function loadLatest(initial) {
     const r = await api('messages', { thread_id: cur.id, limit: 30 });
     if (!cur || cur.id !== threadAtStart) return;
     const box = $('msgs');
-    const fresh = r.messages.filter((m) => m.id > lastId);
+    for (const m of r.messages) {
+      if (!m.mine) continue;
+      const b = box.querySelector('.bub[data-id="' + m.id + '"]');
+      if (b) { const tk = b.querySelector('[data-tick]'); if (tk && tk.dataset.st !== m.status) setTick(tk, m.status); }
+    }
+    const fresh = r.messages.filter((m) => m.id > lastId && !box.querySelector('.bub[data-id="' + m.id + '"]'));
     for (const m of fresh) { box.appendChild(bubble(m)); lastId = Math.max(lastId, m.id); }
+    if (!document.hidden) api('read', { thread_id: threadAtStart }).catch(() => {});
     if (initial) { firstId = r.messages.length ? r.messages[0].id : 0; hasMoreOld = r.has_more; $('more').classList.toggle('hide', !hasMoreOld); box.scrollTop = box.scrollHeight; }
     else if (fresh.length) { box.scrollTop = box.scrollHeight; }
   } catch (e) { fail(e.message); }
@@ -683,14 +720,44 @@ async function sendMsg() {
   if (!v || !cur) return;
   $('msgIn').value = '';
   fail('');
+  const box = $('msgs');
+  const node = bubble({ id: 'p' + Date.now(), body: v, created_at: new Date().toISOString(), sender: me.name_latin, mine: true, status: 'pending' });
+  box.appendChild(node);
+  box.scrollTop = box.scrollHeight;
+  const threadAtStart = cur.id;
   try {
-    const r = await api('send', { thread_id: cur.id, body: v });
-    const box = $('msgs');
-    box.appendChild(bubble(r.message));
+    const r = await api('send', { thread_id: threadAtStart, body: v });
+    const dup = box.querySelector('.bub[data-id="' + r.message.id + '"]');
+    if (dup) { node.remove(); }
+    else {
+      node.dataset.id = r.message.id;
+      setTick(node.querySelector('[data-tick]'), r.message.status || 'sent');
+    }
     lastId = Math.max(lastId, r.message.id);
-    box.scrollTop = box.scrollHeight;
-  } catch (e) { fail(e.message); $('msgIn').value = v; }
+  } catch (e) {
+    node.remove(); fail(e.message); $('msgIn').value = v;
+  }
 }
+
+// Переименование чата: видно только тому, кто его переименовал
+function startRename() { if (!cur) return; $('renIn').value = cur.title || ''; $('renBox').classList.remove('hide'); $('renIn').focus(); }
+function cancelRename() { $('renBox').classList.add('hide'); }
+async function saveRename() {
+  if (!cur) return;
+  const tid = cur.id;
+  try {
+    await api('set_title', { thread_id: tid, title: $('renIn').value });
+    const list = await api('threads');
+    const t = list.threads.find((x) => x.id === tid);
+    if (t && cur && cur.id === tid) { cur = t; $('chatTitle').textContent = t.title; }
+    cancelRename();
+    loadThreads();
+  } catch (e) { fail(e.message); }
+}
+$('renBtn').onclick = () => startRename();
+$('renOk').onclick = () => saveRename();
+$('renCancel').onclick = () => cancelRename();
+$('renIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveRename(); } if (e.key === 'Escape') cancelRename(); });
 
 // загрузка любого файла (и голосового) в Google Drive через сервер
 async function sendFile(f, isVoice) {
