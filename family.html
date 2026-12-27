@@ -42,6 +42,10 @@ input[type=color]{width:56px;height:34px;padding:0;border:1px solid var(--line)}
 .ftile .fm{display:flex;flex-direction:column;min-width:0}
 .ftile .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9em}
 .ftile .fs{font-size:.75em;color:var(--muted)}
+.sgroup{margin:6px 0;align-self:start;height:auto}
+.sgroup>summary{cursor:pointer;padding:6px 8px;font-weight:700;background:var(--panel);border:var(--edge);user-select:none}
+.pen{width:36px;min-width:36px;margin-left:6px;padding:4px 0}
+.renrow{width:100%;padding:6px 8px;gap:6px;background:var(--itembg);border-bottom:1px solid var(--line)}
 .bub.me .who{color:var(--outtext)}
 .bub .tm{font-size:.75em;color:var(--muted);margin-top:2px}
 .bub.me .tm{color:var(--outtext);opacity:.8}
@@ -204,8 +208,9 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 <!-- список чатов -->
 <div id="vList" class="hide">
   <div class="sec">Чаты</div>
-  <div class="box"><button id="pushBtn" class="btn" type="button">Включить уведомления</button><div id="pushNote" class="small" style="margin-top:6px"></div></div>
   <div id="threadList"></div>
+  <div class="box row" id="pushRow" style="justify-content:space-between"><span id="pushState" class="small"></span><button id="pushBtn" class="btn" type="button">Изменить</button></div>
+  <div id="pushNote" class="small" style="margin:0 8px 6px"></div>
   <div class="box"><button id="newDirect" class="btn pri" type="button">Личный чат с участником…</button></div>
 </div>
 
@@ -462,15 +467,45 @@ function miniHtmlC(key, icons, lay, th, c) {
     '<div class="mf"><span class="ic">' + icon('attach', iset) + '</span><i></i><span class="ic">' + icon('dict', iset) + '</span><span class="ic">' + icon('send', iset) + '</span></div></div>';
 }
 function miniHtml(st, lay, th) { return miniHtmlC(st.key, st.icons, lay, th, loadCustom()[st.key]); }
+// Группы оформлений (раскрывающиеся списки). Порядок и состав утверждены владельцем.
+const GROUP_OF = {
+  'Windows 1.0': 'Windows 1.0–3.0', 'Windows 2.0': 'Windows 1.0–3.0', 'Windows 2.1 (/286, /386)': 'Windows 1.0–3.0', 'Windows 3.0': 'Windows 1.0–3.0',
+  'Windows 98': 'Windows 98–XP', 'Windows Millennium Edition (ME)': 'Windows 98–XP', 'Windows 2000': 'Windows 98–XP', 'Windows XP': 'Windows 98–XP',
+  'Windows Vista': 'Windows Vista–11', 'Windows 7': 'Windows Vista–11', 'Windows 8': 'Windows Vista–11', 'Windows 8.1': 'Windows Vista–11', 'Windows 10': 'Windows Vista–11', 'Windows 11': 'Windows Vista–11',
+  'Windows Mobile': 'Windows Phone и мобильные', 'Windows Phone 7': 'Windows Phone и мобильные', 'Windows Phone 8': 'Windows Phone и мобильные', 'Windows 10 Mobile': 'Windows Phone и мобильные',
+  'Windows Embedded Compact 7': 'Windows встраиваемые и серверные', 'Windows Embedded Compact 2013': 'Windows встраиваемые и серверные', 'Windows IoT Core': 'Windows встраиваемые и серверные', 'Windows Server 2012 R2': 'Windows встраиваемые и серверные',
+  'macOS': 'macOS, iOS, Android, Linux', 'iOS / iPadOS': 'macOS, iOS, Android, Linux', 'Android (Material 3)': 'macOS, iOS, Android, Linux', 'Linux (GNOME)': 'macOS, iOS, Android, Linux',
+  'Минимал': 'Минимал, Карточки, Градиент', 'Карточки': 'Минимал, Карточки, Градиент', 'Градиент': 'Минимал, Карточки, Градиент',
+};
+const GROUP_ORDER = ['Windows 1.0–3.0', 'Windows 98–XP', 'Windows Vista–11', 'Windows Phone и мобильные', 'Windows встраиваемые и серверные', 'macOS, iOS, Android, Linux', 'Минимал, Карточки, Градиент'];
+const OPEN_GROUPS = new Set();
 function renderGrid() {
   const box = $('pGrid');
   box.textContent = '';
-  for (const st of STYLE_LIST) {
-    const card = el('div', 'tcard' + (st.key === DRAFT.os ? ' on' : ''));
-    card.innerHTML = miniHtml(st, DRAFT.lay, st.dark && DRAFT.th === 'dark' ? 'dark' : 'light');
-    card.appendChild(el('div', 'tn', st.label));
-    card.onclick = () => { DRAFT.os = st.key; DRAFT.useDefault = false; refreshPick(); };
-    box.appendChild(card);
+  const byGroup = {};
+  for (const st of STYLE_LIST) { const g = GROUP_OF[st.label] || st.group || 'Прочее'; (byGroup[g] = byGroup[g] || []).push(st); }
+  const names = GROUP_ORDER.filter((g) => byGroup[g]).concat(Object.keys(byGroup).filter((g) => !GROUP_ORDER.includes(g)));
+  for (const name of names) {
+    const list = byGroup[name];
+    const det = document.createElement('details');
+    det.className = 'sgroup';
+    const hasSel = list.some((st) => st.key === DRAFT.os);
+    det.open = OPEN_GROUPS.has(name) || hasSel;
+    det.addEventListener('toggle', () => { if (det.open) OPEN_GROUPS.add(name); else OPEN_GROUPS.delete(name); });
+    const sm = document.createElement('summary');
+    sm.textContent = name + ' (' + list.length + ')';
+    det.appendChild(sm);
+    const grid = el('div', 'tgrid');
+    grid.style.marginTop = '6px';
+    for (const st of list) {
+      const card = el('div', 'tcard' + (st.key === DRAFT.os ? ' on' : ''));
+      card.innerHTML = miniHtml(st, DRAFT.lay, st.dark && DRAFT.th === 'dark' ? 'dark' : 'light');
+      card.appendChild(el('div', 'tn', st.label));
+      card.onclick = () => { DRAFT.os = st.key; DRAFT.useDefault = false; refreshPick(); };
+      grid.appendChild(card);
+    }
+    det.appendChild(grid);
+    box.appendChild(det);
   }
 }
 function renderTheme() {
@@ -508,10 +543,15 @@ function cancelPick() {
 function toHex(v) {
   if (!v) return null;
   v = String(v).trim();
+  let m = v.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i);
+  if (m) return ('#' + m[1] + m[1] + m[2] + m[2] + m[3] + m[3]).toLowerCase();
   if (/^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase();
-  const m = v.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-  if (!m) return null;
-  return '#' + [m[1], m[2], m[3]].map((n) => ('0' + (+n).toString(16)).slice(-2)).join('');
+  m = v.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+  if (m) return '#' + [m[1], m[2], m[3]].map((n) => ('0' + (+n).toString(16)).slice(-2)).join('');
+  // градиент и прочее: берём первый цвет
+  m = v.match(/#(?:[0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-f])/i);
+  if (m) return toHex(m[0]);
+  return null;
 }
 function probeDefaults(key, th) {
   const probe = el('div', 'mini st-' + key + ' th-' + th);
@@ -643,10 +683,44 @@ function item(title, sub, onclick) {
 async function loadThreads() {
   try {
     const r = await api('threads');
-    const box = $('threadList');
-    box.textContent = '';
-    for (const t of r.threads) box.appendChild(item(t.title, t.kind === 'group' ? 'Общий чат семьи' : 'Личный чат', () => openThread(t)));
+    renderThreadList(r.threads);
+    refreshPushButton();
   } catch (e) { fail(e.message); }
+}
+let THREADS_CACHE = [];
+function renderThreadList(threads) {
+  THREADS_CACHE = threads.slice();
+  const box = $('threadList');
+  box.textContent = '';
+  for (const t of threads) {
+    const row = item(t.title, t.kind === 'group' ? 'Общий чат семьи' : 'Личный чат', () => openThread(t));
+    const pen = el('button', 'btn ic pen', '✎');
+    pen.type = 'button';
+    pen.title = 'Переименовать (видно только вам)';
+    pen.setAttribute('aria-label', 'Переименовать');
+    pen.onclick = (e) => { e.stopPropagation(); startListRename(t, row); };
+    row.appendChild(pen);
+    box.appendChild(row);
+  }
+}
+// Переименование прямо в списке чатов: строка превращается в поле ввода
+function startListRename(t, row) {
+  fail('');
+  const box = el('div', 'row renrow');
+  const inp = document.createElement('input');
+  inp.maxLength = 40;
+  inp.value = t.title || '';
+  inp.placeholder = 'Название для себя (пусто — вернуть исходное)';
+  inp.style.cssText = 'flex:1;min-width:0';
+  const ok = el('button', 'btn pri', 'Сохранить'); ok.type = 'button';
+  const no = el('button', 'btn', 'Отмена'); no.type = 'button';
+  box.appendChild(inp); box.appendChild(ok); box.appendChild(no);
+  row.replaceWith(box);
+  inp.focus(); inp.select();
+  const save = async () => { const done = await saveTitle(t.id, inp.value); if (!done) inp.focus(); };
+  ok.onclick = save;
+  no.onclick = () => loadThreads();
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') loadThreads(); });
 }
 
 async function openThread(t) {
@@ -831,17 +905,28 @@ async function sendMsg() {
 // Переименование чата: видно только тому, кто его переименовал
 function startRename() { if (!cur) return; $('renIn').value = cur.title || ''; $('renBox').classList.remove('hide'); $('renIn').focus(); }
 function cancelRename() { $('renBox').classList.add('hide'); }
-async function saveRename() {
-  if (!cur) return;
-  const tid = cur.id;
+// Общее сохранение названия (из списка и из чата). Название меняется сразу, потом подтверждает сервер.
+async function saveTitle(tid, value) {
+  const raw = String(value || '').replace(/\s+/g, ' ').trim();
+  fail('');
+  if (cur && cur.id === tid && raw) { cur.title = raw; $('chatTitle').textContent = raw; }
+  // список обновляем сразу, сервер подтверждает после
+  if (THREADS_CACHE.length) renderThreadList(THREADS_CACHE.map((x) => x.id === tid ? Object.assign({}, x, { title: raw || x.title }) : x));
+  busy('Сохраняем название…');
   try {
-    await api('set_title', { thread_id: tid, title: $('renIn').value });
+    await api('set_title', { thread_id: tid, title: raw });
     const list = await api('threads');
+    renderThreadList(list.threads);
     const t = list.threads.find((x) => x.id === tid);
     if (t && cur && cur.id === tid) { cur = t; $('chatTitle').textContent = t.title; }
     cancelRename();
-    loadThreads();
-  } catch (e) { fail(e.message); }
+    return true;
+  } catch (e) { fail(e.message); loadThreads(); return false; }
+  finally { busy(''); }
+}
+async function saveRename() {
+  if (!cur) return;
+  await saveTitle(cur.id, $('renIn').value);
 }
 $('renBtn').onclick = () => startRename();
 $('renOk').onclick = () => saveRename();
@@ -869,7 +954,7 @@ async function sendFile(f, isVoice) {
     lastId = Math.max(lastId, j.message.id);
     box.scrollTop = box.scrollHeight;
     return true;
-  } catch (e) { fail(e.message); return false; }
+  } catch (e) { fail(e.message); loadThreads(); return false; }
   finally { busy(''); }
 }
 
@@ -995,20 +1080,34 @@ function b64ToU8(s) {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
+let PUSH_ON = false;
 async function refreshPushButton() {
-  const btn = $('pushBtn'), note = $('pushNote');
+  const btn = $('pushBtn'), note = $('pushNote'), st = $('pushState');
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-    btn.disabled = true;
+    btn.disabled = true; st.textContent = 'Уведомления: недоступны';
     note.textContent = 'Этот браузер не поддерживает уведомления. На iPhone откройте страницу через «Поделиться → На экран «Домой»».';
     return;
   }
+  PUSH_ON = false;
+  st.textContent = 'Уведомления: выключены';
+  btn.disabled = false; note.textContent = '';
   try {
     const reg = await navigator.serviceWorker.getRegistration('family-push/');
     const sub = reg ? await reg.pushManager.getSubscription() : null;
-    if (sub) { btn.textContent = 'Уведомления включены'; btn.disabled = true; note.textContent = ''; }
-    else { btn.textContent = 'Включить уведомления'; btn.disabled = false; note.textContent = ''; }
-  } catch (e) { note.textContent = ''; }
+    PUSH_ON = !!sub;
+    st.textContent = 'Уведомления: ' + (sub ? 'включены' : 'выключены');
+  } catch (e) { /* без service worker (например, file://) остаётся «выключены» */ }
 }
+async function disablePush() {
+  fail('');
+  try {
+    const reg = await navigator.serviceWorker.getRegistration('family-push/');
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (sub) { const ep = sub.endpoint; await sub.unsubscribe(); await api('push_unsubscribe', { endpoint: ep }); }
+    refreshPushButton();
+  } catch (e) { fail('Уведомления: ' + e.message); }
+}
+function togglePush() { return PUSH_ON ? disablePush() : enablePush(); }
 
 async function enablePush() {
   fail('');
@@ -1175,7 +1274,7 @@ $('back').onclick = () => {
 };
 $('peopleBtn').onclick = () => showPeople();
 $('pickBtn').onclick = () => showPick();
-$('pushBtn').onclick = () => enablePush();
+$('pushBtn').onclick = () => togglePush();
 $('newDirect').onclick = () => showPeople();
 $('more').onclick = () => loadOlder();
 $('sendBtn').onclick = () => { if (PENDING.length) sendPending(); else sendMsg(); };
