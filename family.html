@@ -225,7 +225,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 
 <!-- переписка -->
 <div id="vChat" class="hide">
-  <div class="sec" style="margin-top:6px;display:flex;align-items:center;gap:8px"><span id="chatTitle" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
+  <div class="sec" style="margin-top:6px;display:flex;align-items:center;gap:8px"><span id="chatTitle" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button id="callBtn" class="btn ic" type="button" title="Позвонить"><span id="icCall"></span></button><button id="vidBtn" class="btn ic" type="button" title="Видеозвонок"><span id="icVideo"></span></button></div>
   <div class="row" style="margin:0 8px 6px"><button id="more" class="btn hide" type="button" style="width:100%">Загрузить более ранние</button></div>
   <div id="msgs" class="msgs"></div>
   <div id="tray" class="tray hide">
@@ -238,7 +238,6 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
     <label class="btn ic" style="cursor:pointer" title="Фото из галереи (можно выбрать несколько)"><span id="icPhoto"></span><input id="photoIn" type="file" accept="image/*" multiple class="hide"></label>
     <label class="btn ic" style="cursor:pointer" title="Снять фото камерой (добавится в список)"><span id="icCam"></span><input id="camIn" type="file" accept="image/*" capture="environment" class="hide"></label>
     <button id="voiceBtn" class="btn ic" type="button" title="Голосовое сообщение (до 5 минут)"><span id="icVoice"></span></button>
-    <button id="dictBtn" class="btn ic" type="button" title="Диктовка текста"><span id="icDict"></span></button>
     <textarea id="msgIn" rows="2" placeholder="Сообщение"></textarea>
     <button id="sendBtn" class="btn pri ic" type="button" title="Отправить"><span id="icSend"></span></button>
   </div>
@@ -295,7 +294,7 @@ const SLOTS = [['Фон страницы', '--bg'], ['Шапка (фон)', '--h
 const ALLVARS = SLOTS.map((x) => x[1]).concat(['--br', '--font']);
 const RADII = [['', 'По виду'], ['0px', 'Прямые'], ['4px', 'Мелкое'], ['8px', 'Среднее'], ['14px', 'Крупное'], ['20px', 'Круглое']];
 const FONTS = [['', 'По виду'], ['Tahoma,Verdana,sans-serif', 'Tahoma'], ['"Segoe UI",Tahoma,Arial,sans-serif', 'Segoe UI'], ['Arial,sans-serif', 'Arial'], ['Georgia,serif', 'Georgia'], ['"Courier New",monospace', 'Моноширинный']];
-const ICON_SETS = [['auto', 'По виду'], ['classic', 'Классика (Windows 3–98)'], ['luna', 'Luna (XP)'], ['aero', 'Aero (Vista, 7)'], ['fluent', 'Fluent (8–11)'], ['metro', 'Metro (Phone)'], ['mac', 'macOS'], ['ios', 'iOS'], ['material', 'Material (Android)'], ['gnome', 'GNOME (Linux)'], ['minimal', 'Минимал'], ['cards', 'Карточки'], ['gradient', 'Градиент'], ['win98', 'Windows 98'], ['win2k', 'Windows 2000'], ['winxp', 'Windows XP']];
+const ICON_SETS = [['win98', 'Windows 98'], ['win2k', 'Windows 2000'], ['winxp', 'Windows XP'], ['auto', 'По виду'], ['aero', 'Aero (Vista, 7)'], ['fluent', 'Fluent (8–11)'], ['metro', 'Metro (Phone)'], ['mac', 'macOS'], ['ios', 'iOS'], ['material', 'Material (Android)'], ['gnome', 'GNOME (Linux)'], ['minimal', 'Минимал'], ['cards', 'Карточки'], ['gradient', 'Градиент'], ['classic', 'Классика (Windows 3–98)'], ['luna', 'Luna (XP)']];
 const GLYPH = { photo: 'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6', camera: 'M4 8h3l2-3h6l2 3h3v11H4z M12 11a3 3 0 100 6 3 3 0 000-6z', attach: 'M16.5 6.5l-8.2 8.2a2.5 2.5 0 003.5 3.5l8.5-8.5a4 4 0 00-5.7-5.7L5.6 11.6a5.5 5.5 0 007.8 7.8l6.7-6.7', voice: 'M12 2a3 3 0 00-3 3v6a3 3 0 006 0V5a3 3 0 00-3-3z M5 11a7 7 0 0014 0 M12 18v4', dict: 'M4 9v6 M8 6v12 M12 3v18 M16 7v10 M20 10v4', send: 'M3 11l18-8-8 18-2-8-8-2z' };
 const ISET = {
   classic: { s: '#000', w: 2, cap: 'square', bg: 'none', shape: 'none' },
@@ -340,6 +339,7 @@ function pngIcon(name, set) {
 }
 function icon(name, set) {
   if (PNG_SETS[set]) return pngIcon(name, set);
+  if (!GLYPH[name]) return '<span class="icTxt">' + PNG_TXT[name] + '</span>';
   const o = ISET[set] || ISET.fluent;
   const col = o.bg === 'accent' ? 'currentColor' : o.bg;
   let defs = '', bg = '';
@@ -354,7 +354,8 @@ function renderIcons(set) {
   LAST_ISET = set;
   $('icAttach').innerHTML = icon('attach', set); $('icVoice').innerHTML = icon('voice', set);
   $('icPhoto').innerHTML = icon('photo', set); $('icCam').innerHTML = icon('camera', set);
-  $('icDict').innerHTML = icon('dict', set); $('icSend').innerHTML = icon('send', set);
+  $('icSend').innerHTML = icon('send', set);
+  $('icCall').innerHTML = icon('call', set); $('icVideo').innerHTML = icon('video', set);
 }
 function applyStyle(s) {
   const info = styleInfo(s.os), th = info.dark ? s.th : 'light', all = loadCustom(), c = s.useDefault ? {} : (all[info.key] || {});
@@ -485,7 +486,7 @@ function miniHtmlC(key, icons, lay, th, c) {
     : '<div class="mi">Всем привет!</div><div class="mo">Я буду к обеду</div><div class="mi">Голосовое · 0:12</div>';
   const tab = lay === 'list' ? '<div class="mt"><span class="on">Чаты</span><span>Люди</span><span>Вид</span></div>' : '';
   return '<div class="mini st-' + key + ' th-' + th + '" style="' + escAttr(parts.join(';')) + '"><div class="mh">Семья</div><div class="mb">' + body + '</div>' + tab +
-    '<div class="mf"><span class="ic">' + icon('attach', iset) + '</span><i></i><span class="ic">' + icon('dict', iset) + '</span><span class="ic">' + icon('send', iset) + '</span></div></div>';
+    '<div class="mf"><span class="ic">' + icon('attach', iset) + '</span><i></i><span class="ic">' + icon('send', iset) + '</span></div></div>';
 }
 function miniHtml(st, lay, th) { return miniHtmlC(st.key, st.icons, lay, th, loadCustom()[st.key]); }
 // Группы оформлений (раскрывающиеся списки). Порядок и состав утверждены владельцем.
@@ -541,6 +542,8 @@ function fillIcons() {
   const c = loadCustom()[DRAFT.os] || {};
   fillSelect(sel, ICON_SETS, c.icons || 'auto');
 }
+$('callBtn').onclick = () => fail('Звонки пока не работают.');
+$('vidBtn').onclick = () => fail('Видеозвонки пока не работают.');
 $('pIcons').onchange = () => {
   const all = loadCustom(), key = DRAFT.os, e = all[key] || {};
   e.icons = $('pIcons').value; all[key] = e; saveCustomAll(all);
@@ -680,23 +683,6 @@ $('pSave').onclick = saveStyle;
 $('pCancel').onclick = cancelPick;
 
 // диктовка: распознавание речи, если браузер его поддерживает
-const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-let dictRec = null, dictOn = false;
-$('dictBtn').onclick = () => {
-  if (!SpeechRec) { fail('Диктовка не поддерживается этим браузером. Используйте микрофон на клавиатуре телефона.'); return; }
-  if (dictOn) { if (dictRec) dictRec.stop(); return; }
-  dictRec = new SpeechRec();
-  dictRec.lang = 'ru-RU'; dictRec.interimResults = false; dictRec.continuous = false;
-  dictRec.onresult = (e) => {
-    const t = Array.from(e.results).map((r) => r[0].transcript).join(' ').trim();
-    if (t) $('msgIn').value = ($('msgIn').value ? $('msgIn').value + ' ' : '') + t;
-  };
-  dictRec.onerror = (e) => fail('Диктовка: ' + (e.error || 'ошибка'));
-  dictRec.onend = () => { dictOn = false; $('dictBtn').classList.remove('on'); };
-  dictOn = true; $('dictBtn').classList.add('on');
-  try { dictRec.start(); } catch (e) { dictOn = false; $('dictBtn').classList.remove('on'); }
-};
-if (!SpeechRec) $('dictBtn').title = 'Диктовка недоступна в этом браузере';
 
 
 function item(title, sub, onclick) {
