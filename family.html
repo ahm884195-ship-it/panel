@@ -226,6 +226,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 <!-- переписка -->
 <div id="vChat" class="hide">
   <div class="sec" style="margin-top:6px;display:flex;align-items:center;gap:8px"><span id="chatTitle" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button id="callBtn" class="btn ic" type="button" title="Позвонить"><span id="icCall"></span></button><button id="vidBtn" class="btn ic" type="button" title="Видеозвонок"><span id="icVideo"></span></button></div>
+  <div id="chatStatus" class="small hide" style="margin:0 8px 4px"></div>
   <div class="row" style="margin:0 8px 6px"><button id="more" class="btn hide" type="button" style="width:100%">Загрузить более ранние</button></div>
   <div id="msgs" class="msgs"></div>
   <div id="tray" class="tray hide">
@@ -747,6 +748,42 @@ async function openThread(t) {
   await loadLatest(true);
   clearInterval(chatT);
   chatT = setInterval(() => { if (cur && !$('vChat').classList.contains('hide')) loadLatest(false); }, 6000);
+  startChatStatus();
+}
+// ---- статус: в сети / был(а) — по часовому поясу устройства пользователя ----
+const ONLINE_MS = 2 * 60 * 1000;
+let PRESENCE = { at: 0, map: {} }, statusT = null;
+async function loadPresence(force) {
+  if (!force && Date.now() - PRESENCE.at < 20000) return PRESENCE.map;
+  const r = await api('members');
+  const map = {};
+  for (const m of r.members) if (m.last_seen_at) map[m.id] = m.last_seen_at;
+  PRESENCE = { at: Date.now(), map };
+  return map;
+}
+function seenText(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), now = new Date();
+  if (now - d < ONLINE_MS) return 'в сети';
+  const yest = new Date(now); yest.setDate(now.getDate() - 1);
+  const day = (x) => x.toLocaleDateString('en-CA');
+  const hm = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  if (day(d) === day(now)) return 'был(а) сегодня в ' + hm;
+  if (day(d) === day(yest)) return 'был(а) вчера в ' + hm;
+  return 'был(а) ' + d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ' в ' + hm;
+}
+async function refreshChatStatus() {
+  const box = $('chatStatus');
+  if (!cur || cur.kind !== 'direct' || !cur.peer_id) { box.textContent = ''; box.classList.add('hide'); return; }
+  try {
+    const txt = seenText((await loadPresence()) [cur.peer_id]);
+    box.textContent = txt; box.classList.toggle('hide', !txt);
+  } catch (e) { box.textContent = ''; box.classList.add('hide'); }
+}
+function startChatStatus() {
+  clearInterval(statusT);
+  refreshChatStatus();
+  statusT = setInterval(() => { if (cur && !$('vChat').classList.contains('hide')) refreshChatStatus(); }, 30000);
 }
 
 // Галочки как в WhatsApp: часы — не отправлено; ✓ — сохранено; ✓✓ — доставлено; ✓✓ синие — прочитано
@@ -1234,6 +1271,8 @@ async function loadPeople() {
       let sub = isMe ? '' : 'Личный чат';
       if (me.is_owner && !m.is_owner) sub = accessText(m.access) + (devs ? ' · устройства: ' + devs : '');
       else if (me.is_owner && devs) sub = 'Устройства: ' + devs;
+      const seen = isMe ? '' : seenText(m.last_seen_at);
+      if (seen) sub = sub ? sub + ' · ' + seen : seen;
       const row = item(title, sub, isMe ? null : () => openDirect(m.id));
       if (me.is_owner && !isMe && !m.is_owner) {
         const bar = el('div', 'row');
