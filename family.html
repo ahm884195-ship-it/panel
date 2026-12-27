@@ -43,6 +43,11 @@ input[type=color]{width:56px;height:34px;padding:0;border:1px solid var(--line)}
 .ftile .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9em}
 .ftile .fs{font-size:.75em;color:var(--muted)}
 .sgroup{margin:6px 0;align-self:start;height:auto}
+.vp{display:flex;align-items:center;gap:8px;min-width:190px}
+.vp .vpb{width:40px;min-width:40px;padding:4px 0}
+#voiceBtn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#voiceBtn.recording{background:#c00000;color:#fff}
+.bub.pend{opacity:.65}
 .sgroup>summary{cursor:pointer;padding:6px 8px;font-weight:700;background:var(--panel);border:var(--edge);user-select:none}
 .pen{width:36px;min-width:36px;margin-left:6px;padding:4px 0}
 .renrow{width:100%;padding:6px 8px;gap:6px;background:var(--itembg);border-bottom:1px solid var(--line)}
@@ -185,6 +190,9 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
     <div class="sec">2. Разметка</div><div id="pLay"></div>
     <div id="pThWrap"><div class="sec">3. Тема</div><div id="pTh"></div></div>
     <div class="sec">4. Плотность</div><div id="pDn"></div>
+    <div class="sec">5. Иконки в окне чата</div>
+    <div class="small">Кнопки: прикрепить, фото, камера, голос, диктовка, отправить. «По виду» — набор, который подходит выбранному оформлению.</div>
+    <select id="pIcons" style="width:100%;margin-top:4px"></select>
     <div class="row" style="margin-top:10px"><button id="pStd" class="btn" type="button" title="Вернуть стандартный вид: Windows 98 без настроек">Стандарт</button><button id="pMine" class="btn" type="button" title="Вернуться к зафиксированному виду «Мой»">Мой</button></div>
     <div class="row" style="margin-top:10px"><button id="pCustom" class="btn" type="button">Настроить этот вид…</button></div>
     <div class="row" style="margin-top:10px"><button id="pSave" class="btn pri" type="button">Сохранить вид</button><button id="pCancel" class="btn" type="button">Отмена</button></div>
@@ -200,7 +208,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
     <div class="small">Скругление углов</div><select id="cRad"></select>
     <div class="small">Шрифт</div><select id="cFont"></select>
     <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="cBev"> Объёмные кнопки</label>
-    <div class="small">Набор иконок: прикрепить, голос, диктовка, отправить</div><select id="cIcons"></select>
+    
     <div class="row" style="margin-top:10px"><button id="cSave" class="btn pri" type="button">Сохранить</button><button id="cFix" class="btn" type="button" title="Сохранить этот вид со всеми настройками как «Мой»">Зафиксировать как «Мой»</button><button id="cReset" class="btn" type="button">Сбросить к виду по умолчанию</button><button id="cBack" class="btn" type="button">Назад к выбору</button></div>
   </div>
 </div>
@@ -216,8 +224,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 
 <!-- переписка -->
 <div id="vChat" class="hide">
-  <div class="sec" style="margin-top:6px;display:flex;align-items:center;gap:8px"><span id="chatTitle" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button id="renBtn" class="btn" type="button" title="Название чата видно только вам">Переименовать</button></div>
-  <div id="renBox" class="row hide" style="margin:0 8px 6px;gap:6px"><input id="renIn" maxlength="40" placeholder="Название для себя (пусто — вернуть исходное)" style="flex:1;min-width:0"><button id="renOk" class="btn" type="button">Сохранить</button><button id="renCancel" class="btn" type="button">Отмена</button></div>
+  <div class="sec" style="margin-top:6px;display:flex;align-items:center;gap:8px"><span id="chatTitle" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
   <div class="row" style="margin:0 8px 6px"><button id="more" class="btn hide" type="button" style="width:100%">Загрузить более ранние</button></div>
   <div id="msgs" class="msgs"></div>
   <div id="tray" class="tray hide">
@@ -270,6 +277,10 @@ let token = localStorage.getItem(LS_TOKEN) || '';
 let me = null, cur = null, lastId = 0, firstId = 0, hasMoreOld = false, VAPID = '', pingT = null;
 let pendT = 0, listT = 0, chatT = 0, rec = null, recChunks = [], recT = 0, recI = 0, recStream = null;
 const MAX_VOICE_MS = 300000;
+const HOLD_MIN_MS = 700, HOLD_CANCEL_PX = 90, VOICE_PREFETCH_MAX = 15;
+let holdDown = false, holdStart = 0, holdX = 0, holdCancel = false, recStarting = false, recDrop = false, LAST_ISET = 'classic';
+const VOICE_CACHE = new Map(), VOICE_QUEUED = new Set();
+let VOICE_Q = Promise.resolve();
 const $ = (id) => document.getElementById(id);
 const SCREENS = ['vSetup', 'vConnect', 'vPending', 'vPick', 'vCustom', 'vList', 'vChat', 'vPeople'];
 const STYLE_LIST = [{"key": "macos", "label": "macOS", "group": "Оформления ОС", "dark": true, "bevel": false, "icons": "mac"}, {"key": "ios", "label": "iOS / iPadOS", "group": "Оформления ОС", "dark": true, "bevel": false, "icons": "ios"}, {"key": "android", "label": "Android (Material 3)", "group": "Оформления ОС", "dark": true, "bevel": false, "icons": "material"}, {"key": "linux", "label": "Linux (GNOME)", "group": "Оформления ОС", "dark": true, "bevel": false, "icons": "gnome"}, {"key": "minimal", "label": "Минимал", "group": "Свои оформления", "dark": true, "bevel": false, "icons": "minimal"}, {"key": "cards", "label": "Карточки", "group": "Свои оформления", "dark": true, "bevel": false, "icons": "cards"}, {"key": "gradient", "label": "Градиент", "group": "Свои оформления", "dark": true, "bevel": false, "icons": "gradient"}, {"key": "w1", "label": "Windows 1.0", "group": "Windows: настольные", "dark": false, "bevel": false, "icons": "classic"}, {"key": "w20", "label": "Windows 2.0", "group": "Windows: настольные", "dark": false, "bevel": true, "icons": "classic"}, {"key": "w21", "label": "Windows 2.1 (/286, /386)", "group": "Windows: настольные", "dark": false, "bevel": true, "icons": "classic"}, {"key": "w30", "label": "Windows 3.0", "group": "Windows: настольные", "dark": false, "bevel": true, "icons": "classic"}, {"key": "w98", "label": "Windows 98", "group": "Windows: настольные", "dark": false, "bevel": true, "icons": "classic"}, {"key": "wme", "label": "Windows Millennium Edition (ME)", "group": "Windows: настольные", "dark": false, "bevel": true, "icons": "classic"}, {"key": "w2000", "label": "Windows 2000", "group": "Windows: настольные", "dark": false, "bevel": false, "icons": "classic"}, {"key": "wxp", "label": "Windows XP", "group": "Windows: настольные", "dark": false, "bevel": false, "icons": "luna"}, {"key": "wvista", "label": "Windows Vista", "group": "Windows: настольные", "dark": false, "bevel": false, "icons": "aero"}, {"key": "w7", "label": "Windows 7", "group": "Windows: настольные", "dark": false, "bevel": false, "icons": "aero"}, {"key": "w8", "label": "Windows 8", "group": "Windows: настольные", "dark": false, "bevel": false, "icons": "fluent"}, {"key": "w81", "label": "Windows 8.1", "group": "Windows: настольные", "dark": false, "bevel": false, "icons": "fluent"}, {"key": "w10", "label": "Windows 10", "group": "Windows: настольные", "dark": false, "bevel": false, "icons": "fluent"}, {"key": "w11", "label": "Windows 11", "group": "Windows: настольные", "dark": false, "bevel": false, "icons": "fluent"}, {"key": "ws12r2", "label": "Windows Server 2012 R2", "group": "Windows: серверные", "dark": false, "bevel": false, "icons": "fluent"}, {"key": "wmob", "label": "Windows Mobile", "group": "Windows: мобильные", "dark": false, "bevel": false, "icons": "metro"}, {"key": "wp7", "label": "Windows Phone 7", "group": "Windows: мобильные", "dark": false, "bevel": false, "icons": "metro"}, {"key": "wp8", "label": "Windows Phone 8", "group": "Windows: мобильные", "dark": false, "bevel": false, "icons": "metro"}, {"key": "w10m", "label": "Windows 10 Mobile", "group": "Windows: мобильные", "dark": false, "bevel": false, "icons": "metro"}, {"key": "wcec7", "label": "Windows Embedded Compact 7", "group": "Windows: встраиваемые", "dark": false, "bevel": false, "icons": "classic"}, {"key": "wcec13", "label": "Windows Embedded Compact 2013", "group": "Windows: встраиваемые", "dark": false, "bevel": false, "icons": "classic"}, {"key": "wiotc", "label": "Windows IoT Core", "group": "Windows: встраиваемые", "dark": false, "bevel": false, "icons": "fluent"}];
@@ -331,6 +342,7 @@ function icon(name, set) {
     '<path d="' + GLYPH[name] + '" fill="none" stroke="' + o.s + '" stroke-width="' + o.w + '" stroke-linecap="' + o.cap + '" stroke-linejoin="round"/></svg>';
 }
 function renderIcons(set) {
+  LAST_ISET = set;
   $('icAttach').innerHTML = icon('attach', set); $('icVoice').innerHTML = icon('voice', set);
   $('icPhoto').innerHTML = icon('photo', set); $('icCam').innerHTML = icon('camera', set);
   $('icDict').innerHTML = icon('dict', set); $('icSend').innerHTML = icon('send', set);
@@ -514,7 +526,17 @@ function renderTheme() {
   if (!info.dark) DRAFT.th = 'light';
   renderRadios($('pTh'), 'pTh', [['light', 'Светлая'], ['dark', 'Тёмная']], 'th');
 }
-function refreshPick() { renderGrid(); renderTheme(); applyStyle(DRAFT); }
+function refreshPick() { renderGrid(); renderTheme(); applyStyle(DRAFT); fillIcons(); }
+function fillIcons() {
+  const sel = $('pIcons'); if (!sel || !DRAFT) return;
+  const c = loadCustom()[DRAFT.os] || {};
+  fillSelect(sel, ICON_SETS, c.icons || 'auto');
+}
+$('pIcons').onchange = () => {
+  const all = loadCustom(), key = DRAFT.os, e = all[key] || {};
+  e.icons = $('pIcons').value; all[key] = e; saveCustomAll(all);
+  refreshPick();
+};
 function showPick() {
   DRAFT = Object.assign({}, STYLE || loadStyle(me && me.ui_variant));
   renderRadios($('pLay'), 'pLay', LAY_LIST, 'lay');
@@ -611,7 +633,6 @@ function openCustom() {
   }
   fillSelect($('cRad'), RADII, EDIT.rad);
   fillSelect($('cFont'), FONTS, EDIT.font);
-  fillSelect($('cIcons'), ICON_SETS, EDIT.icons);
   $('cBev').checked = !!EDIT.bev;
   previewEdit();
   show('vCustom'); fail('');
@@ -619,7 +640,6 @@ function openCustom() {
 $('pCustom').onclick = openCustom;
 $('cRad').onchange = () => { EDIT.rad = $('cRad').value; previewEdit(); };
 $('cFont').onchange = () => { EDIT.font = $('cFont').value; previewEdit(); };
-$('cIcons').onchange = () => { EDIT.icons = $('cIcons').value; previewEdit(); };
 $('cBev').onchange = () => { EDIT.bev = $('cBev').checked; previewEdit(); };
 $('cSave').onclick = () => {
   const all = loadCustom(), info = styleInfo(EDIT.key), diff = {};
@@ -725,7 +745,6 @@ function startListRename(t, row) {
 
 async function openThread(t) {
   cur = t; lastId = 0; firstId = 0;
-  cancelRename();
   clearPending();
   $('chatTitle').textContent = t.title;
   $('msgs').textContent = '';
@@ -824,10 +843,8 @@ function bubble(m) {
   if (m.file) {
     const f = m.file, mime = String(f.mime || '');
     if (mime.startsWith('audio/')) {
-      const b = el('button', 'lnk', '▶ Голосовое');
-      b.type = 'button';
-      b.onclick = () => playVoice(f, b);
-      d.appendChild(b);
+      prefetchVoice(f);
+      d.appendChild(voicePlayer(f));
     } else if (mime.startsWith('image/')) {
       d.appendChild(imageThumb(f));
     } else {
@@ -903,8 +920,6 @@ async function sendMsg() {
 }
 
 // Переименование чата: видно только тому, кто его переименовал
-function startRename() { if (!cur) return; $('renIn').value = cur.title || ''; $('renBox').classList.remove('hide'); $('renIn').focus(); }
-function cancelRename() { $('renBox').classList.add('hide'); }
 // Общее сохранение названия (из списка и из чата). Название меняется сразу, потом подтверждает сервер.
 async function saveTitle(tid, value) {
   const raw = String(value || '').replace(/\s+/g, ' ').trim();
@@ -919,39 +934,37 @@ async function saveTitle(tid, value) {
     renderThreadList(list.threads);
     const t = list.threads.find((x) => x.id === tid);
     if (t && cur && cur.id === tid) { cur = t; $('chatTitle').textContent = t.title; }
-    cancelRename();
     return true;
   } catch (e) { fail(e.message); loadThreads(); return false; }
   finally { busy(''); }
 }
-async function saveRename() {
-  if (!cur) return;
-  await saveTitle(cur.id, $('renIn').value);
-}
-$('renBtn').onclick = () => startRename();
-$('renOk').onclick = () => saveRename();
-$('renCancel').onclick = () => cancelRename();
-$('renIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveRename(); } if (e.key === 'Escape') cancelRename(); });
 
 // загрузка любого файла (и голосового) в Google Drive через сервер
 const UPLOAD = 'https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/family-upload';
 // Файл отправляется на наш сервер, сервер кладёт его в Google Drive и пишет сообщение.
 // Прямой PUT в Google из браузера не работает (ответ Google без разрешения CORS).
-async function sendFile(f, isVoice) {
+// Загрузка одного файла на сервер (через family-upload). Возвращает сообщение.
+async function uploadFile(f, tid) {
+  const q = '?thread_id=' + encodeURIComponent(tid) + '&name=' + encodeURIComponent(f.name);
+  let r;
+  try { r = await fetch(UPLOAD + q, { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream', Authorization: 'Bearer ' + token }, body: f }); }
+  catch (e) { throw new Error('Нет связи с сервером при отправке файла. Проверьте интернет и попробуйте ещё раз.'); }
+  let j = {};
+  try { j = await r.json(); } catch (e) { j = {}; }
+  if (r.status === 401) throw new Error('Нет доступа. Войдите заново.');
+  if (!r.ok || !j.message) throw new Error(j.error || ('Файл не отправлен (ошибка ' + r.status + ').'));
+  return j.message;
+}
+async function sendFile(f) {
   if (!f || !cur) return false;
   fail(''); busy('Загрузка: ' + f.name + ' (' + fmtSize(f.size) + ')…');
+  const tid = cur.id;
   try {
-    let r;
-    const q = '?thread_id=' + encodeURIComponent(cur.id) + '&name=' + encodeURIComponent(f.name);
-    try { r = await fetch(UPLOAD + q, { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream', Authorization: 'Bearer ' + token }, body: f }); }
-    catch (e) { throw new Error('Нет связи с сервером при отправке файла. Проверьте интернет и попробуйте ещё раз.'); }
-    let j = {};
-    try { j = await r.json(); } catch (e) { j = {}; }
-    if (r.status === 401) throw new Error('Нет доступа. Войдите заново.');
-    if (!r.ok || !j.message) throw new Error(j.error || ('Файл не отправлен (ошибка ' + r.status + ').'));
+    const m = await uploadFile(f, tid);
+    if (!cur || cur.id !== tid) return true;
     const box = $('msgs');
-    box.appendChild(bubble(j.message));
-    lastId = Math.max(lastId, j.message.id);
+    box.appendChild(bubble(m));
+    lastId = Math.max(lastId, m.id);
     box.scrollTop = box.scrollHeight;
     return true;
   } catch (e) { fail(e.message); loadThreads(); return false; }
@@ -1009,53 +1022,125 @@ function pickMime() {
 
 function setVoiceBtn(on) {
   const b = $('voiceBtn');
-  b.textContent = on ? '■' : '🎙';
-  b.style.color = on ? '#800000' : '';
+  b.classList.toggle('recording', !!on);
+  b.title = on ? 'Отпустите, чтобы отправить' : 'Голосовое: удерживайте кнопку, чтобы записать';
+  $('icVoice').innerHTML = on ? '<b>●</b>' : icon('voice', LAST_ISET);
 }
+function fmtSec(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
-async function toggleVoice() {
-  if (rec) { rec.stop(); return; }
+// Голосовое как в WhatsApp: удерживаете кнопку — пишете, отпускаете — отправляется.
+// Влево от кнопки — отмена. Короткое нажатие (меньше 0,7 с) ничего не отправляет.
+let PRESS_SEQ = 0;
+async function startRec() {
+  if (rec) return;
+  const pid = ++PRESS_SEQ;
+  const pressAt = holdStart;
   fail('');
   if (!cur) return;
   if (!navigator.mediaDevices || !window.MediaRecorder) { fail('Запись голоса этим браузером не поддерживается'); return; }
-  try { recStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch (e) { fail('Нет доступа к микрофону. Разрешите его в настройках браузера.'); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { if (pid === PRESS_SEQ) fail('Нет доступа к микрофону. Разрешите его в настройках браузера.'); return; }
+  // устаревший запрос (уже было новое нажатие) — тихо сбрасываем поток
+  if (pid !== PRESS_SEQ || rec) { stream.getTracks().forEach((t) => t.stop()); return; }
+  if (!holdDown) { stream.getTracks().forEach((t) => t.stop()); fail('Удерживайте кнопку, чтобы записать голосовое'); return; }
+  recStream = stream;
   const mime = pickMime();
-  rec = new MediaRecorder(recStream, mime ? { mimeType: mime } : undefined);
-  recChunks = [];
-  rec.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
   const started = Date.now();
-  rec.onstop = async () => {
+  rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+  recChunks = [];
+  recDrop = false;
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
+  rec.onstop = () => {
     clearTimeout(recT); clearInterval(recI);
+    const dur = Date.now() - started, held = Date.now() - pressAt;
     if (recStream) recStream.getTracks().forEach((t) => t.stop());
     const type = (rec && rec.mimeType) || mime || 'audio/webm';
     const blob = new Blob(recChunks, { type });
-    rec = null; recStream = null; setVoiceBtn(false); busy('');
+    const drop = recDrop;
+    rec = null; recStream = null; recDrop = false; setVoiceBtn(false); busy('');
+    if (drop) { fail(held < HOLD_MIN_MS ? 'Удерживайте кнопку, чтобы записать голосовое' : 'Запись отменена'); return; }
     if (blob.size < 1) { fail('Пустая запись'); return; }
     const ext = type.includes('mp4') ? 'm4a' : 'webm';
-    await sendFile(new File([blob], 'voice-' + Date.now() + '.' + ext, { type }), true);
+    sendVoice(new File([blob], 'voice-' + Date.now() + '.' + ext, { type }), blob, dur);
   };
   rec.start(1000);
   setVoiceBtn(true);
-  recI = setInterval(() => {
-    const s = Math.floor((Date.now() - started) / 1000);
-    busy('Запись: ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' (максимум 5:00). Нажмите ■, чтобы отправить.');
-  }, 500);
-  recT = setTimeout(() => { if (rec) rec.stop(); }, MAX_VOICE_MS);
+  const tick = () => {
+    const s = (Date.now() - started) / 1000;
+    busy('Запись ' + fmtSec(s) + (holdCancel ? ' · отпустите — отмена' : ' · отпустите — отправить · влево — отмена'));
+  };
+  tick();
+  recI = setInterval(tick, 500);
+  recT = setTimeout(() => { if (rec) stopRec(false); }, MAX_VOICE_MS);
+}
+function stopRec(drop) { if (!rec) return; recDrop = !!drop; try { rec.stop(); } catch (e) { rec = null; setVoiceBtn(false); busy(''); } }
+function endHold(cancel) {
+  if (!holdDown) return;
+  holdDown = false;
+  const held = Date.now() - holdStart;
+  if (rec) stopRec(cancel || held < HOLD_MIN_MS);
 }
 
-async function playVoice(f, btn) {
-  fail(''); busy('Загружаем голосовое…');
+// Отправленное голосовое сразу видно в чате; файл уходит на сервер
+async function sendVoice(file, blob, dur) {
+  if (!cur) return;
+  const tid = cur.id, box = $('msgs');
+  const tmp = el('div', 'bub me pend');
+  const lab = el('div', 'small', 'Отправка голосового… ' + fmtSec(dur / 1000));
+  tmp.appendChild(lab);
+  box.appendChild(tmp); box.scrollTop = box.scrollHeight;
   try {
-    const r = await api('file_get', { drive_file_id: f.id }, true, true);
-    const b = await r.blob();
-    const a = document.createElement('audio');
-    a.controls = true;
-    a.src = URL.createObjectURL(b);
-    btn.replaceWith(a);
-    a.play().catch(() => {});
-  } catch (e) { fail(e.message); }
-  finally { busy(''); }
+    const m = await uploadFile(file, tid);
+    VOICE_CACHE.set(m.file.id, blob);
+    if (!cur || cur.id !== tid) return;
+    if (!box.querySelector('[data-id="' + m.id + '"]')) tmp.replaceWith(bubble(m)); else tmp.remove();
+    lastId = Math.max(lastId, m.id);
+    box.scrollTop = box.scrollHeight;
+  } catch (e) {
+    lab.textContent = 'Не отправлено: ' + e.message + ' ';
+    const again = el('button', 'lnk', 'Повторить'); again.type = 'button';
+    again.onclick = () => { tmp.remove(); sendVoice(file, blob, dur); };
+    lab.appendChild(again);
+  }
+}
+
+// Кеш голосовых: повторное прослушивание мгновенно, соседние сообщения грузятся заранее
+function voiceBlob(f) {
+  if (VOICE_CACHE.has(f.id)) return Promise.resolve(VOICE_CACHE.get(f.id));
+  return api('file_get', { drive_file_id: f.id }, true, true).then((r) => r.blob()).then((b) => { VOICE_CACHE.set(f.id, b); return b; });
+}
+function prefetchVoice(f) {
+  if (VOICE_CACHE.has(f.id) || VOICE_QUEUED.has(f.id) || VOICE_QUEUED.size >= VOICE_PREFETCH_MAX) return;
+  VOICE_QUEUED.add(f.id);
+  VOICE_Q = VOICE_Q.then(() => voiceBlob(f)).catch(() => {});
+}
+function voicePlayer(f) {
+  const wrap = el('div', 'vp');
+  const b = el('button', 'btn ic vpb', '▶'); b.type = 'button'; b.title = 'Слушать';
+  const lab = el('span', 'small', 'Голосовое');
+  const a = document.createElement('audio');
+  a.preload = 'none'; a.style.display = 'none';
+  let loading = false;
+  const playing = (p) => { b.textContent = p ? '❚❚' : '▶'; b.title = p ? 'Пауза' : 'Слушать'; };
+  a.onplay = () => playing(true);
+  a.onpause = () => playing(false);
+  a.onended = () => { playing(false); a.currentTime = 0; };
+  a.onloadedmetadata = () => { if (isFinite(a.duration)) lab.textContent = fmtSec(a.duration); };
+  const start = () => a.play().catch(() => { lab.textContent = 'Нажмите ▶ ещё раз'; });
+  b.onclick = () => {
+    if (a.src) { if (a.paused) start(); else a.pause(); return; }
+    const cached = VOICE_CACHE.get(f.id);
+    if (cached) { a.src = URL.createObjectURL(cached); start(); return; }
+    if (loading) return;
+    loading = true; lab.textContent = 'Загрузка…';
+    voiceBlob(f)
+      .then((bl) => { a.src = URL.createObjectURL(bl); return a.play(); })
+      .catch((e) => { if (e && e.name !== 'NotAllowedError') fail(e.message || 'Голосовое не загрузилось'); lab.textContent = 'Нажмите ▶ ещё раз'; })
+      .finally(() => { loading = false; });
+  };
+  wrap.appendChild(b); wrap.appendChild(lab); wrap.appendChild(a);
+  return wrap;
 }
 
 async function downloadFile(f) {
@@ -1279,7 +1364,20 @@ $('newDirect').onclick = () => showPeople();
 $('more').onclick = () => loadOlder();
 $('sendBtn').onclick = () => { if (PENDING.length) sendPending(); else sendMsg(); };
 $('trayClear').onclick = () => clearPending();
-$('voiceBtn').onclick = () => toggleVoice();
+const vb = $('voiceBtn');
+vb.addEventListener('pointerdown', (e) => {
+  if (e.button > 0) return;
+  e.preventDefault();
+  try { vb.setPointerCapture(e.pointerId); } catch (_) {}
+  holdDown = true; holdStart = Date.now(); holdX = e.clientX; holdCancel = false;
+  startRec();
+});
+vb.addEventListener('pointermove', (e) => { if (holdDown) holdCancel = holdX - e.clientX > HOLD_CANCEL_PX; });
+vb.addEventListener('pointerup', () => endHold(holdCancel));
+vb.addEventListener('pointercancel', () => endHold(true));
+vb.addEventListener('contextmenu', (e) => e.preventDefault());
+vb.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); if (!holdDown) { holdDown = true; holdStart = Date.now(); holdCancel = false; startRec(); } } });
+vb.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); endHold(false); } });
 $('msgIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } });
 $('fileIn').onchange = (e) => { const fs = Array.from(e.target.files || []); e.target.value = ''; addPending(fs); };
 $('photoIn').onchange = (e) => { const fs = Array.from(e.target.files || []); e.target.value = ''; addPending(fs); };
