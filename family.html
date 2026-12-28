@@ -11,6 +11,7 @@ html,body{margin:0;background:var(--bg)}
 body{font:var(--fs) var(--font);color:var(--text);max-width:520px;margin:0 auto;min-height:var(--vh)}
 button,input,textarea,select{font:var(--fs) var(--font)}
 .top{background:var(--hdr);color:var(--hdrtext);padding:6px 8px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;min-height:50px}
+.brand{font-family:Consolas,"Lucida Console","Courier New",monospace;letter-spacing:.08em;font-weight:700}
 .top .t{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .btn{background:var(--btnbg);color:var(--btntext);border:1px solid var(--line);border-radius:var(--br);padding:6px 10px;min-height:38px;cursor:pointer;white-space:nowrap}
 .btn:active{border-color:var(--text)}
@@ -146,7 +147,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 .dd-item{padding:6px 8px;cursor:pointer;font:inherit}
 .dd-item:hover,.dd-item.on{background:var(--accent,#000080);color:var(--outtext,#fff)}
 </style></head><body class="st-w11 th-light dn-comfortable lay-bubbles flat">
-<div class="top"><button id="back" class="btn hide" type="button">‹ Назад</button><div id="title" class="t">Семейный чат</div><button id="peopleBtn" class="btn hide" type="button">Люди</button></div>
+<div class="top"><button id="back" class="btn hide" type="button">‹ Назад</button><div id="title" class="t"><span class="brand">PC CHAT</span></div><button id="peopleBtn" class="btn hide" type="button">Люди</button></div>
 <div id="err" class="err hide"></div>
 <div id="busy" class="busy hide"></div>
 
@@ -448,7 +449,7 @@ function schedulePending() {
 }
 
 function enterMain() {
-  $('title').textContent = 'Семейный чат · ' + me.name_latin;
+  $('title').innerHTML = '<span class="brand">PC CHAT</span>'; $('title').append(' · ' + me.name_latin);
   $('peopleBtn').textContent = me.is_owner ? 'Люди и заявки' : 'Люди';
   fail('');
   STYLE = loadStyle(me.ui_variant); applyStyle(STYLE);
