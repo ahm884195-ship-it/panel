@@ -176,7 +176,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 .wp-dim{display:flex;align-items:center;gap:8px}
 .wp-dim input{flex:1}
 </style></head><body class="st-w11 th-light dn-comfortable lay-bubbles flat">
-<div class="top"><button id="back" class="btn hide" type="button">‹ Назад</button><div id="title" class="t"><span class="brand">PC CHAT</span></div><button id="peopleBtn" class="btn hide" type="button">Люди</button></div>
+<div class="top"><button id="back" class="btn hide" type="button">‹ Назад</button><div id="title" class="t"><span class="brand">PC CHAT</span></div><button id="wpBtn" class="btn hide" type="button" title="Обои этого чата" style="font-size:11px;padding:2px 7px;min-height:28px;opacity:.85">Обои</button><button id="peopleBtn" class="btn hide" type="button">Люди</button></div>
 <div id="err" class="err hide"></div>
 <div id="busy" class="busy hide"></div>
 
@@ -257,7 +257,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 <div id="vChat" class="hide">
   <div class="sec" style="margin-top:6px;display:flex;align-items:center;gap:8px"><span id="chatTitle" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button id="callBtn" class="btn ic" type="button" title="Позвонить"><span id="icCall"></span></button><button id="vidBtn" class="btn ic" type="button" title="Видеозвонок"><span id="icVideo"></span></button></div>
   <div id="chatStatus" class="small hide" style="margin:0 8px 4px"></div>
-  <div class="row" style="margin:0 8px 6px"><button id="more" class="btn hide" type="button" style="width:100%">Загрузить более ранние</button><button id="wpBtn" class="btn" type="button" title="Обои этого чата" style="font-size:12px;padding:4px 8px;flex-shrink:0">Обои</button></div>
+  <div class="row" style="margin:0 8px 6px"><button id="more" class="btn hide" type="button" style="width:100%">Загрузить более ранние</button></div>
   <div id="msgs" class="msgs"></div>
   <div id="tray" class="tray hide">
     <div class="row"><b id="trayTxt"></b><button id="trayClear" class="btn" type="button">Очистить</button></div>
@@ -306,6 +306,24 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
   <button type="button" data-go="pick">Вид</button>
 </nav>
 
+<div id="wpModal" class="wp-modal hide">
+  <div class="wp-box">
+    <div class="wp-head"><span>Обои этого чата</span><span class="sp"></span><button id="wpClose" class="btn" type="button" style="min-height:28px;padding:2px 8px">✕</button></div>
+    <div class="wp-tabs">
+      <button class="wp-tab on" data-t="all" type="button">Все</button>
+      <button class="wp-tab" data-t="std" type="button">Стандартные</button>
+      <button class="wp-tab" data-t="win" type="button">Windows</button>
+      <button class="wp-tab" data-t="other" type="button">Игры и ОС</button>
+    </div>
+    <div id="wpBody" class="wp-body"></div>
+    <div class="wp-foot">
+      <div class="wp-dim"><span>Затемнение:</span><input id="wpDim" type="range" min="0" max="60" value="0"><span id="wpDimV">0%</span></div>
+      <div class="row" style="justify-content:space-between">
+        <label class="btn" style="cursor:pointer;min-height:30px;padding:4px 8px;font-size:11.5px">Своё фото<input id="wpFile" type="file" accept="image/*" class="hide"></label>
+        <button id="wpReset" class="btn" type="button" style="min-height:30px;padding:4px 8px;font-size:11.5px">Сбросить</button>
+      </div>
+    </div>
+  </div>
 <script>
 const API = 'https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/family-chat';
 const LS_TOKEN = 'fam_token';
@@ -404,6 +422,7 @@ function applyStyle(s) {
   renderIcons(c.icons && c.icons !== 'auto' ? c.icons : info.icons);
 }
 function show(v) {
+  if ($('wpBtn')) $('wpBtn').classList.toggle('hide', v !== 'vChat');
   for (const id of SCREENS) if (id !== 'vList') $(id).classList.toggle('hide', id !== v);
   const wideCols = !!me && document.body.classList.contains('lay-columns') && window.matchMedia('(min-width:760px)').matches;
   $('vList').classList.toggle('hide', v !== 'vList' && !wideCols);
@@ -1676,7 +1695,9 @@ function renderWpModal() {
       c.onclick = () => {
         if (!cur) return;
         const next = { id: it.id, dim: Number($('wpDim').value || 0) };
-        saveChatWp(cur.id, next); applyChatWp(cur.id); renderWpModal();
+        saveChatWp(cur.id, next); applyChatWp(cur.id);
+        body.querySelectorAll('.wp-card.on').forEach((x) => x.classList.remove('on'));
+        c.classList.add('on');
       };
       grid.appendChild(c);
     });
@@ -1718,23 +1739,5 @@ $('wpFile').onchange = (e) => {
 };
 </script>
 
-<div id="wpModal" class="wp-modal hide">
-  <div class="wp-box">
-    <div class="wp-head"><span>Обои этого чата</span><span class="sp"></span><button id="wpClose" class="btn" type="button" style="min-height:28px;padding:2px 8px">✕</button></div>
-    <div class="wp-tabs">
-      <button class="wp-tab on" data-t="all" type="button">Все</button>
-      <button class="wp-tab" data-t="std" type="button">Стандартные</button>
-      <button class="wp-tab" data-t="win" type="button">Windows</button>
-      <button class="wp-tab" data-t="other" type="button">Игры и ОС</button>
-    </div>
-    <div id="wpBody" class="wp-body"></div>
-    <div class="wp-foot">
-      <div class="wp-dim"><span>Затемнение:</span><input id="wpDim" type="range" min="0" max="60" value="0"><span id="wpDimV">0%</span></div>
-      <div class="row" style="justify-content:space-between">
-        <label class="btn" style="cursor:pointer;min-height:30px;padding:4px 8px;font-size:11.5px">Своё фото<input id="wpFile" type="file" accept="image/*" class="hide"></label>
-        <button id="wpReset" class="btn" type="button" style="min-height:30px;padding:4px 8px;font-size:11.5px">Сбросить</button>
-      </div>
-    </div>
-  </div>
 </div>
 </body></html>
