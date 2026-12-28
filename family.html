@@ -1179,17 +1179,37 @@ function voicePlayer(f) {
   body.appendChild(prog); body.appendChild(meta);
   const a = document.createElement('audio');
   a.preload = 'none'; a.style.display = 'none';
-  let loading = false;
+  let loading = false, rafId = 0, durFix = false;
   const playing = (p) => { if (PNG_SETS[LAST_ISET] && PNG_SETS[LAST_ISET].listen) b.innerHTML = p ? '❚❚' : pngIcon('listen', LAST_ISET); else b.textContent = p ? '❚❚' : '▶'; b.title = p ? 'Пауза' : 'Слушать'; };
   const upd = () => {
     curLab.textContent = fmtSec(a.currentTime || 0);
-    if (isFinite(a.duration) && a.duration > 0) fill.style.width = Math.min(100, (a.currentTime / a.duration) * 100) + '%';
+    if (isFinite(a.duration) && a.duration > 0) {
+      lab.textContent = fmtSec(a.duration);
+      fill.style.width = Math.min(100, (a.currentTime / a.duration) * 100) + '%';
+    }
   };
-  a.onplay = () => { if (ACTIVE_VOICE && ACTIVE_VOICE !== a) { try { ACTIVE_VOICE.pause(); } catch (_) {} } ACTIVE_VOICE = a; playing(true); };
-  a.onpause = () => { if (ACTIVE_VOICE === a) ACTIVE_VOICE = null; playing(false); };
+  const stopRaf = () => { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } };
+  const loop = () => { upd(); if (!a.paused && !a.ended) rafId = requestAnimationFrame(loop); else rafId = 0; };
+  a.ondurationchange = () => {
+    if (durFix && isFinite(a.duration) && a.duration > 0) {
+      durFix = false;
+      try { a.currentTime = 0; } catch (_) {}
+      a.play().catch(() => { lab.textContent = 'Нажмите ▶ ещё раз'; });
+    }
+    upd();
+  };
+  a.onplay = () => { if (ACTIVE_VOICE && ACTIVE_VOICE !== a) { try { ACTIVE_VOICE.pause(); } catch (_) {} } ACTIVE_VOICE = a; playing(true); stopRaf(); rafId = requestAnimationFrame(loop); };
+  a.onpause = () => { if (ACTIVE_VOICE === a) ACTIVE_VOICE = null; stopRaf(); playing(false); upd(); };
   a.ontimeupdate = upd;
-  a.onended = () => { if (ACTIVE_VOICE === a) ACTIVE_VOICE = null; playing(false); a.currentTime = 0; fill.style.width = '0%'; curLab.textContent = '0:00'; };
-  a.onloadedmetadata = () => { if (isFinite(a.duration)) lab.textContent = fmtSec(a.duration); upd(); };
+  a.onended = () => { if (durFix) return; if (ACTIVE_VOICE === a) ACTIVE_VOICE = null; stopRaf(); playing(false); a.currentTime = 0; fill.style.width = '0%'; curLab.textContent = '0:00'; };
+  a.onloadedmetadata = () => {
+    if (!isFinite(a.duration)) {
+      durFix = true;
+      try { a.pause(); a.currentTime = 1e101; } catch (_) { durFix = false; }
+      return;
+    }
+    upd();
+  };
   prog.onclick = (e) => {
     if (!isFinite(a.duration) || a.duration <= 0) return;
     const rect = prog.getBoundingClientRect();
