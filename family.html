@@ -1118,7 +1118,7 @@ async function sendFile(f) {
   box.appendChild(tmp);
   box.scrollTop = box.scrollHeight;
   try {
-    const m = await uploadFile(f, tid);
+    const m = await uploadFile(f, tid, caption);
     if (tmpUrl) URL.revokeObjectURL(tmpUrl);
     if (!cur || cur.id !== tid) { tmp.remove(); return true; }
     if (!box.querySelector('.bub[data-id="' + m.id + '"]')) tmp.replaceWith(bubble(m));
@@ -1162,9 +1162,11 @@ function renderTray() {
 async function sendPending() {
   if (!PENDING.length || !cur) return;
   const list = PENDING.slice();
+  const cap = $('msgIn').value.trim();
+  if (cap) $('msgIn').value = '';
   PENDING = []; renderTray();
   for (let i = 0; i < list.length; i++) {
-    const ok = await sendFile(list[i].file, false);
+    const ok = await sendFile(list[i].file, i === 0 ? cap : '');
     if (ok) { if (list[i].url) URL.revokeObjectURL(list[i].url); }
     else {
       // при ошибке оставляем неотправленные файлы в лотке
