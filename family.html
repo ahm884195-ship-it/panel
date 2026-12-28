@@ -995,13 +995,45 @@ async function loadOlder() {
   } catch (e) { fail(e.message); }
 }
 
+// Офлайн-очередь текстовых сообщений (хранится в localStorage до появления интернета)
+const LS_OUTBOX = 'fam_outbox';
+function loadOutbox() { try { return JSON.parse(localStorage.getItem(LS_OUTBOX) || '[]'); } catch (e) { return []; } }
+function saveOutbox(list) { try { localStorage.setItem(LS_OUTBOX, JSON.stringify(list)); } catch (e) {} }
+let FLUSHING_OUTBOX = false;
+async function flushOutbox() {
+  if (FLUSHING_OUTBOX || !token) return;
+  const list = loadOutbox();
+  if (!list.length) return;
+  FLUSHING_OUTBOX = true;
+  const rest = [];
+  for (const item of list) {
+    try {
+      const r = await api('send', { thread_id: item.thread_id, body: item.body });
+      const node = document.querySelector('.bub[data-id="' + item.tmpId + '"]');
+      if (node) {
+        const dup = document.querySelector('.bub[data-id="' + r.message.id + '"]');
+        if (dup) node.remove();
+        else { node.dataset.id = r.message.id; setTick(node.querySelector('[data-tick]'), r.message.status || 'sent'); }
+      }
+      lastId = Math.max(lastId, r.message.id);
+    } catch (e) {
+      rest.push(item);
+    }
+  }
+  saveOutbox(rest);
+  FLUSHING_OUTBOX = false;
+}
+window.addEventListener('online', () => { flushOutbox(); });
+setInterval(() => { if (navigator.onLine) flushOutbox(); }, 8000);
+
 async function sendMsg() {
   const v = $('msgIn').value.trim();
   if (!v || !cur) return;
   $('msgIn').value = '';
   fail('');
   const box = $('msgs');
-  const node = bubble({ id: 'p' + Date.now(), body: v, created_at: new Date().toISOString(), sender: me.name_latin, mine: true, status: 'pending' });
+  const tmpId = 'p' + Date.now();
+  const node = bubble({ id: tmpId, body: v, created_at: new Date().toISOString(), sender: me.name_latin, mine: true, status: 'pending' });
   box.appendChild(node);
   box.scrollTop = box.scrollHeight;
   const threadAtStart = cur.id;
@@ -1015,7 +1047,10 @@ async function sendMsg() {
     }
     lastId = Math.max(lastId, r.message.id);
   } catch (e) {
-    node.remove(); fail(e.message); $('msgIn').value = v;
+    // Нет интернета: оставляем сообщение в чате с микрочасиками и ставим в очередь
+    const ob = loadOutbox();
+    ob.push({ tmpId, thread_id: threadAtStart, body: v, created_at: new Date().toISOString() });
+    saveOutbox(ob);
   }
 }
 
