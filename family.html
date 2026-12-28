@@ -12,6 +12,15 @@ body{font:var(--fs) var(--font);color:var(--text);max-width:520px;margin:0 auto;
 button,input,textarea,select{font:var(--fs) var(--font)}
 .top{background:var(--hdr);color:var(--hdrtext);padding:6px 8px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;min-height:50px}
 .brand{font-family:"Lucida Console","Courier New",monospace;font-size:17px;font-weight:900;letter-spacing:.1em;-webkit-font-smoothing:none;font-smooth:never}
+.rec-pill{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:#fff1f1;border:1px solid #e5a3a1;border-radius:var(--br,4px);padding:4px 8px;font-size:12px;color:#8b1c19}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:#d93025;animation:recPulse 1s infinite ease-in-out;flex-shrink:0}
+.rec-hint{margin-left:auto;font-size:11px;color:#a94442;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes recPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+.vp{display:flex;align-items:center;gap:8px;min-width:170px}
+.vp-wrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.vp-prog{width:100%;height:6px;border-radius:99px;background:rgba(29,98,168,.22);overflow:hidden;cursor:pointer}
+.vp-fill{height:100%;width:0%;background:var(--accent,#1d62a8);border-radius:99px}
+.vp-meta{display:flex;justify-content:space-between;font-size:11px;opacity:.85}
 .top .t{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .btn{background:var(--btnbg);color:var(--btntext);border:1px solid var(--line);border-radius:var(--br);padding:6px 10px;min-height:38px;cursor:pointer;white-space:nowrap}
 .btn:active{border-color:var(--text)}
@@ -241,6 +250,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
       <label class="btn ic" style="cursor:pointer" title="Фото из галереи (можно выбрать несколько)"><span id="icPhoto"></span><input id="photoIn" type="file" accept="image/*" multiple class="hide"></label>
       <label class="btn ic" style="cursor:pointer" title="Снять фото камерой (добавится в список)"><span id="icCam"></span><input id="camIn" type="file" accept="image/*" capture="environment" class="hide"></label>
       <button id="voiceBtn" class="btn ic" type="button" title="Голосовое сообщение (до 5 минут)"><span id="icVoice"></span></button>
+      <div id="recPill" class="rec-pill hide"><span class="rec-dot"></span><b id="recTimer">0:00</b><span id="recHint" class="rec-hint">← влево — отмена</span></div>
     </div>
     <div class="row" style="flex-wrap:nowrap">
       <textarea id="msgIn" rows="2" placeholder="Сообщение" style="flex:1;min-width:0"></textarea>
@@ -1095,7 +1105,7 @@ async function startRec() {
     const type = (rec && rec.mimeType) || mime || 'audio/webm';
     const blob = new Blob(recChunks, { type });
     const drop = recDrop;
-    rec = null; recStream = null; recDrop = false; setVoiceBtn(false); busy('');
+    rec = null; recStream = null; recDrop = false; setVoiceBtn(false); busy(''); $('recPill').classList.add('hide');
     if (drop) { fail(held < HOLD_MIN_MS ? 'Удерживайте кнопку, чтобы записать голосовое' : 'Запись отменена'); return; }
     if (blob.size < 1) { fail('Пустая запись'); return; }
     const ext = type.includes('mp4') ? 'm4a' : 'webm';
@@ -1103,15 +1113,17 @@ async function startRec() {
   };
   rec.start(1000);
   setVoiceBtn(true);
+  $('recPill').classList.remove('hide');
   const tick = () => {
     const s = (Date.now() - started) / 1000;
-    busy('Запись ' + fmtSec(s) + (holdCancel ? ' · отпустите — отмена' : ' · отпустите — отправить · влево — отмена'));
+    $('recTimer').textContent = fmtSec(s);
+    $('recHint').textContent = holdCancel ? 'отпустите — отмена' : '← влево — отмена';
   };
   tick();
   recI = setInterval(tick, 500);
   recT = setTimeout(() => { if (rec) stopRec(false); }, MAX_VOICE_MS);
 }
-function stopRec(drop) { if (!rec) return; recDrop = !!drop; try { rec.stop(); } catch (e) { rec = null; setVoiceBtn(false); busy(''); } }
+function stopRec(drop) { if (!rec) return; recDrop = !!drop; try { rec.stop(); } catch (e) { rec = null; setVoiceBtn(false); busy(''); $('recPill').classList.add('hide'); } }
 function endHold(cancel) {
   if (!holdDown) return;
   holdDown = false;
@@ -1152,18 +1164,38 @@ function prefetchVoice(f) {
   VOICE_QUEUED.add(f.id);
   VOICE_Q = VOICE_Q.then(() => voiceBlob(f)).catch(() => {});
 }
+let ACTIVE_VOICE = null;
 function voicePlayer(f) {
   const wrap = el('div', 'vp');
   const b = el('button', 'btn ic vpb', '▶'); b.type = 'button'; b.title = 'Слушать'; if (PNG_SETS[LAST_ISET] && PNG_SETS[LAST_ISET].listen) b.innerHTML = pngIcon('listen', LAST_ISET);
-  const lab = el('span', 'small', 'Голосовое');
+  const body = el('div', 'vp-wrap');
+  const prog = el('div', 'vp-prog');
+  const fill = el('div', 'vp-fill');
+  prog.appendChild(fill);
+  const meta = el('div', 'vp-meta');
+  const curLab = el('span', '', '0:00');
+  const lab = el('span', '', 'Голосовое');
+  meta.appendChild(curLab); meta.appendChild(lab);
+  body.appendChild(prog); body.appendChild(meta);
   const a = document.createElement('audio');
   a.preload = 'none'; a.style.display = 'none';
   let loading = false;
   const playing = (p) => { if (PNG_SETS[LAST_ISET] && PNG_SETS[LAST_ISET].listen) b.innerHTML = p ? '❚❚' : pngIcon('listen', LAST_ISET); else b.textContent = p ? '❚❚' : '▶'; b.title = p ? 'Пауза' : 'Слушать'; };
-  a.onplay = () => playing(true);
-  a.onpause = () => playing(false);
-  a.onended = () => { playing(false); a.currentTime = 0; };
-  a.onloadedmetadata = () => { if (isFinite(a.duration)) lab.textContent = fmtSec(a.duration); };
+  const upd = () => {
+    curLab.textContent = fmtSec(a.currentTime || 0);
+    if (isFinite(a.duration) && a.duration > 0) fill.style.width = Math.min(100, (a.currentTime / a.duration) * 100) + '%';
+  };
+  a.onplay = () => { if (ACTIVE_VOICE && ACTIVE_VOICE !== a) { try { ACTIVE_VOICE.pause(); } catch (_) {} } ACTIVE_VOICE = a; playing(true); };
+  a.onpause = () => { if (ACTIVE_VOICE === a) ACTIVE_VOICE = null; playing(false); };
+  a.ontimeupdate = upd;
+  a.onended = () => { if (ACTIVE_VOICE === a) ACTIVE_VOICE = null; playing(false); a.currentTime = 0; fill.style.width = '0%'; curLab.textContent = '0:00'; };
+  a.onloadedmetadata = () => { if (isFinite(a.duration)) lab.textContent = fmtSec(a.duration); upd(); };
+  prog.onclick = (e) => {
+    if (!isFinite(a.duration) || a.duration <= 0) return;
+    const rect = prog.getBoundingClientRect();
+    const frac = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    a.currentTime = frac * a.duration; upd();
+  };
   const start = () => a.play().catch(() => { lab.textContent = 'Нажмите ▶ ещё раз'; });
   b.onclick = () => {
     if (a.src) { if (a.paused) start(); else a.pause(); return; }
@@ -1176,7 +1208,7 @@ function voicePlayer(f) {
       .catch((e) => { if (e && e.name !== 'NotAllowedError') fail(e.message || 'Голосовое не загрузилось'); lab.textContent = 'Нажмите ▶ ещё раз'; })
       .finally(() => { loading = false; });
   };
-  wrap.appendChild(b); wrap.appendChild(lab); wrap.appendChild(a);
+  wrap.appendChild(b); wrap.appendChild(body); wrap.appendChild(a);
   return wrap;
 }
 
