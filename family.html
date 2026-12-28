@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-28.9"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
+<html lang="ru" data-version="2026-12-28.10"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--itembg:#fff;--text:#000;--muted:#404040;--accent:#000080;--bin:#fff;--bintext:#000;--bout:#000080;--outtext:#fff;--btnbg:#c0c0c0;--btntext:#000;--inbg:#fff;--intext:#000;--br:0px;--font:Tahoma,Verdana,sans-serif;--hdr:linear-gradient(90deg,#000080,#1084d0);--hdrtext:#fff;--edge:2px outset #dfdfdf;--inedge:2px inset #808080;--line:#808080;--pad:8px;--gap:8px;--fs:14px;--hh:40px;--av:30px}
@@ -171,8 +171,11 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 .wp-tab{font-size:11px;padding:4px 8px;border:1px solid var(--line,#7f9db9);border-radius:4px;background:var(--btnbg,#fff);color:var(--btntext,#111);cursor:pointer}
 .wp-tab.on{background:var(--accent,#1d62a8);color:#fff;border-color:var(--accent,#1d62a8)}
 .bub{position:relative}
-.msg-del{background:none;border:none;color:inherit;opacity:.45;cursor:pointer;font-size:1em;line-height:1;padding:0 2px 0 6px;vertical-align:middle}
-.msg-del:hover,.msg-del:active{opacity:1;color:#c00}
+.bub.msg-sel{outline:2px solid #2563eb;outline-offset:1px}
+.msg-sel-bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;border-radius:10px;padding:8px 12px;display:flex;gap:12px;align-items:center;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:100}
+.msg-sel-bar button{border:none;border-radius:6px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer}
+.msg-sel-bar .msb-del{background:#dc2626;color:#fff}
+.msg-sel-bar .msb-cancel{background:rgba(255,255,255,.15);color:#fff}
 .wp-body{padding:10px 12px;overflow-y:auto;flex:1}
 .wp-sec{font-size:12px;font-weight:700;margin:10px 0 6px;opacity:.85}
 .wp-sec:first-child{margin-top:0}
@@ -819,6 +822,32 @@ function startListRename(t, row) {
 
 function loadHiddenMsgs() { try { return JSON.parse(localStorage.getItem('fam_hidden_msgs') || '{}'); } catch (e) { return {}; } }
 function saveHiddenMsgs(m) { try { localStorage.setItem('fam_hidden_msgs', JSON.stringify(m || {})); } catch (e) {} }
+let SEL_MSG_BAR = null, SEL_MSG_NODE = null;
+function clearMsgSelect() {
+  if (SEL_MSG_NODE) { SEL_MSG_NODE.classList.remove('msg-sel'); SEL_MSG_NODE = null; }
+  if (SEL_MSG_BAR) { SEL_MSG_BAR.remove(); SEL_MSG_BAR = null; }
+}
+function bindMsgSelect(node, onDelete) {
+  node.addEventListener('click', (e) => {
+    if (e.target.closest('a,button,audio,video,input')) return;
+    if (SEL_MSG_NODE === node) { clearMsgSelect(); return; }
+    clearMsgSelect();
+    SEL_MSG_NODE = node;
+    node.classList.add('msg-sel');
+    const bar = el('div', 'msg-sel-bar');
+    bar.appendChild(el('span', '', 'Сообщение'));
+    const btnDel = el('button', 'msb-del', '🗑 Удалить');
+    btnDel.type = 'button';
+    btnDel.onclick = (ev) => { ev.stopPropagation(); onDelete(); clearMsgSelect(); };
+    const btnCan = el('button', 'msb-cancel', 'Отмена');
+    btnCan.type = 'button';
+    btnCan.onclick = (ev) => { ev.stopPropagation(); clearMsgSelect(); };
+    bar.appendChild(btnDel);
+    bar.appendChild(btnCan);
+    document.body.appendChild(bar);
+    SEL_MSG_BAR = bar;
+  });
+}
 function loadMsgsCache(tid) { try { return JSON.parse(localStorage.getItem('fam_msgs_' + tid) || '[]'); } catch (e) { return []; } }
 function saveMsgsCache(tid, list) {
   try { localStorage.setItem('fam_msgs_' + tid, JSON.stringify((list || []).slice(-60))); } catch (e) {}
@@ -982,17 +1011,13 @@ function bubble(m) {
   }
   const tm = el('div', 'tm', fmtTime(m.created_at));
   if (m.mine) { const tk = el('span', ''); tk.dataset.tick = '1'; setTick(tk, m.status || 'sent'); tm.appendChild(tk); }
-  const del = el('button', 'msg-del', '×');
-  del.type = 'button'; del.title = 'Удалить сообщение';
-  del.onclick = () => {
-    if (!confirm('Удалить это сообщение?')) return;
+  d.appendChild(tm);
+  bindMsgSelect(d, () => {
     const h = loadHiddenMsgs();
     h[String(d.dataset.id || m.id)] = 1;
     saveHiddenMsgs(h);
     d.remove();
-  };
-  tm.appendChild(del);
-  d.appendChild(tm);
+  });
   return d;
 }
 
@@ -1008,18 +1033,13 @@ function renderAiBubble(item, idx) {
   }
   b.appendChild(el('div', 'who', item.role === 'user' ? (me ? me.name_latin : 'Вы') : ('ИИ · ' + (item.model || 'gpt-oss-120b'))));
   b.appendChild(el('div', '', item.content));
-  const tm = el('div', 'tm', fmtTime(item.ts || new Date().toISOString()));
-  const del = el('button', 'msg-del', '×');
-  del.type = 'button'; del.title = 'Удалить сообщение';
-  del.onclick = () => {
-    if (!confirm('Удалить это сообщение?')) return;
+  b.appendChild(el('div', 'tm', fmtTime(item.ts || new Date().toISOString())));
+  bindMsgSelect(b, () => {
     const h = loadAiChat();
     const pos = h.findIndex((x) => x.ts === item.ts && x.content === item.content && x.role === item.role);
     if (pos >= 0) { h.splice(pos, 1); saveAiChat(h); }
     b.remove();
-  };
-  tm.appendChild(del);
-  b.appendChild(tm);
+  });
   return b;
 }
 function openAiChat() {
