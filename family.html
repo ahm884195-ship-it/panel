@@ -156,7 +156,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 .dd-item{padding:6px 8px;cursor:pointer;font:inherit}
 .dd-item:hover,.dd-item.on{background:var(--accent,#000080);color:var(--outtext,#fff)}
 
-#msgs.wp-on{background-attachment:local}
+#msgs.wp-on{background-attachment:scroll}
 .wp-modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.48);display:flex;align-items:center;justify-content:center;padding:12px}
 .wp-box{background:var(--panel,#f0f4f9);color:var(--text,#111);border:1px solid var(--line,#7f9db9);border-radius:8px;max-width:460px;width:100%;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.35)}
 .wp-head{padding:8px 12px;border-bottom:1px solid var(--line,#b5c7dc);display:flex;align-items:center;gap:8px;font-weight:700}
@@ -1698,6 +1698,7 @@ function renderWpModal() {
         saveChatWp(cur.id, next); applyChatWp(cur.id);
         body.querySelectorAll('.wp-card.on').forEach((x) => x.classList.remove('on'));
         c.classList.add('on');
+        $('wpModal').classList.add('hide');
       };
       grid.appendChild(c);
     });
