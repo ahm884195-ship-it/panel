@@ -224,7 +224,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
     <div class="sec">5. Иконки в окне чата</div>
     <div class="small">Кнопки: прикрепить, фото, камера, голос, диктовка, отправить. «По виду» — набор, который подходит выбранному оформлению.</div>
     <select id="pIcons" style="width:100%;margin-top:4px"></select>
-    <div class="row" style="margin-top:10px"><button id="pStd" class="btn" type="button" title="Вернуть стандартный вид: Windows 98 без настроек">Стандарт</button><button id="pMine" class="btn" type="button" title="Вернуться к зафиксированному виду «Мой»">Мой</button></div>
+    <div class="row" style="margin-top:10px"><button id="pStd" class="btn" type="button" title="Вернуть стандартный вид: Windows 98 без настроек">Стандарт</button><button id="pMine" class="btn" type="button" title="Вернуться к зафиксированному виду «Мой»">Мой</button><button id="pResetAll" class="btn" type="button" title="Сбросить все темы, цвета, раскладку и обои к заводским значениям">Сбросить всё</button></div>
     <div class="row" style="margin-top:10px"><button id="pCustom" class="btn" type="button">Настроить этот вид…</button></div>
     <div class="row" style="margin-top:10px"><button id="pSave" class="btn pri" type="button">Сохранить вид</button><button id="pCancel" class="btn" type="button">Отмена</button></div>
   </div>
@@ -720,6 +720,20 @@ $('cSave').onclick = () => {
 };
 function fixedStyle() { try { return JSON.parse(localStorage.getItem('fam_fixed') || 'null'); } catch (e) { return null; } }
 $('pStd').onclick = () => { DRAFT = Object.assign({}, DRAFT, { os: 'w98', th: 'light', useDefault: true }); saveStyle(); };
+$('pResetAll').onclick = () => {
+  localStorage.removeItem('fam_custom');
+  localStorage.removeItem('fam_fixed');
+  localStorage.removeItem('fam_style');
+  const wpKeys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('fam_wp_')) wpKeys.push(k);
+  }
+  wpKeys.forEach((k) => localStorage.removeItem(k));
+  DRAFT = { os: 'w98', th: 'light', lay: 'bubbles', dn: 'comfortable', useDefault: true };
+  if (typeof applyChatWp === 'function' && cur) applyChatWp(cur.id);
+  saveStyle();
+};
 $('pMine').onclick = () => {
   const f = fixedStyle(); if (!f) return;
   const all = loadCustom();
@@ -1043,18 +1057,45 @@ async function uploadFile(f, tid) {
 }
 async function sendFile(f) {
   if (!f || !cur) return false;
-  fail(''); busy('Загрузка: ' + f.name + ' (' + fmtSize(f.size) + ')…');
+  fail('');
   const tid = cur.id;
+  const box = $('msgs');
+  const tmp = el('div', 'bub me pend');
+  const isImg = f.type && f.type.startsWith('image/');
+  const isVid = f.type && f.type.startsWith('video/');
+  const tmpUrl = (isImg || isVid) ? URL.createObjectURL(f) : '';
+  if (isImg && tmpUrl) {
+    const im = document.createElement('img');
+    im.src = tmpUrl; im.alt = f.name;
+    im.style.cssText = 'max-width:220px;max-height:220px;border-radius:6px;display:block;margin-bottom:4px';
+    tmp.appendChild(im);
+  } else if (isVid && tmpUrl) {
+    const vd = document.createElement('video');
+    vd.src = tmpUrl; vd.muted = true; vd.preload = 'metadata';
+    vd.style.cssText = 'max-width:220px;max-height:220px;border-radius:6px;display:block;margin-bottom:4px';
+    tmp.appendChild(vd);
+  } else {
+    tmp.appendChild(el('div', 'small', f.name + ' (' + fmtSize(f.size) + ')'));
+  }
+  const meta = el('div', 'meta');
+  meta.innerHTML = '<span>' + fmtTime(new Date().toISOString()) + '</span> ' + tickHtml('pending');
+  tmp.appendChild(meta);
+  box.appendChild(tmp);
+  box.scrollTop = box.scrollHeight;
   try {
     const m = await uploadFile(f, tid);
-    if (!cur || cur.id !== tid) return true;
-    const box = $('msgs');
-    box.appendChild(bubble(m));
+    if (tmpUrl) URL.revokeObjectURL(tmpUrl);
+    if (!cur || cur.id !== tid) { tmp.remove(); return true; }
+    if (!box.querySelector('.bub[data-id="' + m.id + '"]')) tmp.replaceWith(bubble(m));
+    else tmp.remove();
     lastId = Math.max(lastId, m.id);
     box.scrollTop = box.scrollHeight;
     return true;
-  } catch (e) { fail(e.message); loadThreads(); return false; }
-  finally { busy(''); }
+  } catch (e) {
+    if (tmpUrl) URL.revokeObjectURL(tmpUrl);
+    tmp.remove();
+    fail(e.message); loadThreads(); return false;
+  }
 }
 
 // Лоток выбранных файлов: выбрать несколько, посмотреть, затем «Отправить»
