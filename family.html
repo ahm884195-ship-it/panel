@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-28.2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
+<html lang="ru" data-version="2026-12-28.4"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--itembg:#fff;--text:#000;--muted:#404040;--accent:#000080;--bin:#fff;--bintext:#000;--bout:#000080;--outtext:#fff;--btnbg:#c0c0c0;--btntext:#000;--inbg:#fff;--intext:#000;--br:0px;--font:Tahoma,Verdana,sans-serif;--hdr:linear-gradient(90deg,#000080,#1084d0);--hdrtext:#fff;--edge:2px outset #dfdfdf;--inedge:2px inset #808080;--line:#808080;--pad:8px;--gap:8px;--fs:14px;--hh:40px;--av:30px}
@@ -255,8 +255,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 
 <!-- переписка -->
 <div id="vChat" class="hide">
-  <div class="sec" style="margin-top:6px;display:flex;align-items:center;gap:8px"><span id="chatTitle" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button id="callBtn" class="btn ic" type="button" title="Позвонить"><span id="icCall"></span></button><button id="vidBtn" class="btn ic" type="button" title="Видеозвонок"><span id="icVideo"></span></button></div>
-  <div id="chatStatus" class="small hide" style="margin:0 8px 4px"></div>
+  <div class="sec" style="margin-top:6px;display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;overflow:hidden"><span id="chatTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1"></span><span id="chatStatus" class="small hide" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;font-weight:400;opacity:.75"></span></div><button id="callBtn" class="btn ic" type="button" title="Позвонить"><span id="icCall"></span></button><button id="vidBtn" class="btn ic" type="button" title="Видеозвонок"><span id="icVideo"></span></button></div>
   <div class="row" style="margin:0 8px 6px"><button id="more" class="btn hide" type="button" style="width:100%">Загрузить более ранние</button></div>
   <div id="msgs" class="msgs"></div>
   <div id="tray" class="tray hide">
@@ -302,7 +301,6 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 
 <nav id="nav" class="nav hide">
   <button type="button" data-go="list">Чаты</button>
-  <button type="button" data-go="people">Люди</button>
   <button type="button" data-go="pick">Вид</button>
 </nav>
 
@@ -428,7 +426,7 @@ function show(v) {
   $('vList').classList.toggle('hide', v !== 'vList' && !wideCols);
   $('back').classList.toggle('hide', !(v === 'vChat' || v === 'vPeople' || v === 'vPick'));
   $('peopleBtn').classList.toggle('hide', !(me && v === 'vList'));
-  const navOn = !!me && (document.body.classList.contains('lay-list') || document.body.classList.contains('lay-columns')) && ['vList', 'vChat', 'vPeople', 'vPick'].includes(v);
+  const navOn = !!me && ['vList', 'vChat', 'vPeople', 'vPick'].includes(v);
   $('nav').classList.toggle('hide', !navOn);
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.go === (v === 'vList' ? 'list' : v === 'vPeople' ? 'people' : v === 'vPick' ? 'pick' : '')));
 }
@@ -807,12 +805,23 @@ function startListRename(t, row) {
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') loadThreads(); });
 }
 
+function loadMsgsCache(tid) { try { return JSON.parse(localStorage.getItem('fam_msgs_' + tid) || '[]'); } catch (e) { return []; } }
+function saveMsgsCache(tid, list) {
+  try { localStorage.setItem('fam_msgs_' + tid, JSON.stringify((list || []).slice(-60))); } catch (e) {}
+}
 async function openThread(t) {
   cur = t; lastId = 0; firstId = 0;
   clearPending();
   $('chatTitle').textContent = t.title;
-  $('msgs').textContent = '';
+  const box = $('msgs');
+  box.textContent = '';
+  const cached = loadMsgsCache(t.id);
+  if (cached.length) {
+    for (const m of cached) { box.appendChild(bubble(m)); lastId = Math.max(lastId, Number(m.id) || 0); }
+    firstId = cached[0].id || 0;
+  }
   show('vChat');
+  if (cached.length) box.scrollTop = box.scrollHeight;
   await loadLatest(true);
   clearInterval(chatT);
   chatT = setInterval(() => { if (cur && !$('vChat').classList.contains('hide')) loadLatest(false); }, 6000);
@@ -973,6 +982,7 @@ async function loadLatest(initial) {
     }
     const fresh = r.messages.filter((m) => m.id > lastId && !box.querySelector('.bub[data-id="' + m.id + '"]'));
     for (const m of fresh) { box.appendChild(bubble(m)); lastId = Math.max(lastId, m.id); }
+    saveMsgsCache(threadAtStart, r.messages);
     if (!document.hidden) api('read', { thread_id: threadAtStart }).catch(() => {});
     if (initial) { firstId = r.messages.length ? r.messages[0].id : 0; hasMoreOld = r.has_more; $('more').classList.toggle('hide', !hasMoreOld); box.scrollTop = box.scrollHeight; }
     else if (fresh.length) { box.scrollTop = box.scrollHeight; }
@@ -1384,12 +1394,14 @@ async function refreshPushButton() {
   }
   PUSH_ON = false;
   st.textContent = 'Уведомления: выключены';
+  btn.textContent = 'Включить';
   btn.disabled = false; note.textContent = '';
   try {
     const reg = await navigator.serviceWorker.getRegistration('family-push/');
     const sub = reg ? await reg.pushManager.getSubscription() : null;
     PUSH_ON = !!sub;
     st.textContent = 'Уведомления: ' + (sub ? 'включены' : 'выключены');
+    btn.textContent = sub ? 'Выключить' : 'Включить';
   } catch (e) { /* без service worker (например, file://) остаётся «выключены» */ }
 }
 async function disablePush() {
