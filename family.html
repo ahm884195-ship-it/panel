@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-28.1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
+<html lang="ru" data-version="2026-12-28.2"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--itembg:#fff;--text:#000;--muted:#404040;--accent:#000080;--bin:#fff;--bintext:#000;--bout:#000080;--outtext:#fff;--btnbg:#c0c0c0;--btntext:#000;--inbg:#fff;--intext:#000;--br:0px;--font:Tahoma,Verdana,sans-serif;--hdr:linear-gradient(90deg,#000080,#1084d0);--hdrtext:#fff;--edge:2px outset #dfdfdf;--inedge:2px inset #808080;--line:#808080;--pad:8px;--gap:8px;--fs:14px;--hh:40px;--av:30px}
@@ -1079,8 +1079,8 @@ const UPLOAD = 'https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/family-upl
 // Файл отправляется на наш сервер, сервер кладёт его в Google Drive и пишет сообщение.
 // Прямой PUT в Google из браузера не работает (ответ Google без разрешения CORS).
 // Загрузка одного файла на сервер (через family-upload). Возвращает сообщение.
-async function uploadFile(f, tid) {
-  const q = '?thread_id=' + encodeURIComponent(tid) + '&name=' + encodeURIComponent(f.name);
+async function uploadFile(f, tid, caption) {
+  const q = '?thread_id=' + encodeURIComponent(tid) + '&name=' + encodeURIComponent(f.name) + (caption ? '&caption=' + encodeURIComponent(caption) : '');
   let r;
   try { r = await fetch(UPLOAD + q, { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream', Authorization: 'Bearer ' + token }, body: f }); }
   catch (e) { throw new Error('Нет связи с сервером при отправке файла. Проверьте интернет и попробуйте ещё раз.'); }
@@ -1090,7 +1090,7 @@ async function uploadFile(f, tid) {
   if (!r.ok || !j.message) throw new Error(j.error || ('Файл не отправлен (ошибка ' + r.status + ').'));
   return j.message;
 }
-async function sendFile(f) {
+async function sendFile(f, caption) {
   if (!f || !cur) return false;
   fail('');
   const tid = cur.id;
@@ -1111,6 +1111,9 @@ async function sendFile(f) {
     tmp.appendChild(vd);
   } else {
     tmp.appendChild(el('div', 'small', f.name + ' (' + fmtSize(f.size) + ')'));
+  }
+  if (caption) {
+    tmp.appendChild(el('div', 'txt', caption));
   }
   const meta = el('div', 'meta');
   meta.innerHTML = '<span>' + fmtTime(new Date().toISOString()) + '</span> ' + tickHtml('pending');
