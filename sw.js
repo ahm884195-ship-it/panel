@@ -23,6 +23,7 @@ self.addEventListener('fetch', function (event) {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.indexOf('family') !== -1) return;
   event.respondWith((async function () {
     try {
       const fresh = await fetch(req, { cache: 'no-store' });
