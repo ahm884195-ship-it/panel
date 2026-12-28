@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-28.8"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
+<html lang="ru" data-version="2026-12-28.9"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--itembg:#fff;--text:#000;--muted:#404040;--accent:#000080;--bin:#fff;--bintext:#000;--bout:#000080;--outtext:#fff;--btnbg:#c0c0c0;--btntext:#000;--inbg:#fff;--intext:#000;--br:0px;--font:Tahoma,Verdana,sans-serif;--hdr:linear-gradient(90deg,#000080,#1084d0);--hdrtext:#fff;--edge:2px outset #dfdfdf;--inedge:2px inset #808080;--line:#808080;--pad:8px;--gap:8px;--fs:14px;--hh:40px;--av:30px}
@@ -77,12 +77,12 @@ input[type=color]{width:56px;height:34px;padding:0;border:1px solid var(--line)}
 .small{font-size:.85em;color:var(--muted)}
 .pick{display:block;width:100%;text-align:left;margin-bottom:8px}
 .nav{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;display:flex;background:var(--panel);border-top:var(--edge);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
-body.has-nav #vChat,body.has-nav #vList,body.has-nav #vPeople,body.has-nav #vPick{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
+body.has-nav #vChat,body.has-nav #vList,body.has-nav #vPeople,body.has-nav #vPick{padding-bottom:calc(38px + env(safe-area-inset-bottom))}
 body.in-chat{height:var(--vh);height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 body.in-chat .top{flex-shrink:0}
 body.in-chat #vChat{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 body.in-chat #vChat .msgs{flex:1;min-height:0;height:auto!important;overflow-y:auto;-webkit-overflow-scrolling:touch}
-body.in-chat #vChat .sec,body.in-chat #vChat .tray,body.in-chat #vChat .send{flex-shrink:0}
+body.in-chat #vChat .sec,body.in-chat #vChat .tray,body.in-chat #vChat .send{flex-shrink:0;margin-bottom:0}
 .nav button{flex:1;padding:10px 0;background:var(--panel);border:none;font-size:.9em;color:var(--muted)}
 .nav button.on{color:var(--accent);font-weight:700}
 body.lay-list{padding-bottom:52px}
