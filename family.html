@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-28.5"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
+<html lang="ru" data-version="2026-12-28.6"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--itembg:#fff;--text:#000;--muted:#404040;--accent:#000080;--bin:#fff;--bintext:#000;--bout:#000080;--outtext:#fff;--btnbg:#c0c0c0;--btntext:#000;--inbg:#fff;--intext:#000;--br:0px;--font:Tahoma,Verdana,sans-serif;--hdr:linear-gradient(90deg,#000080,#1084d0);--hdrtext:#fff;--edge:2px outset #dfdfdf;--inedge:2px inset #808080;--line:#808080;--pad:8px;--gap:8px;--fs:14px;--hh:40px;--av:30px}
@@ -776,6 +776,7 @@ function renderThreadList(threads) {
   THREADS_CACHE = threads.slice();
   const box = $('threadList');
   box.textContent = '';
+  box.appendChild(item('🤖 ИИ-помощник', 'Личный чат с ИИ (gpt-oss-120b)', () => openAiChat()));
   for (const t of threads) {
     const row = item(t.title, t.kind === 'group' ? 'Общий чат семьи' : 'Личный чат', () => openThread(t));
     const pen = el('button', 'btn ic pen', '✎');
@@ -970,8 +971,87 @@ function bubble(m) {
   return d;
 }
 
+const AI_URL = 'https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/family-ai';
+function loadAiChat() { try { return JSON.parse(localStorage.getItem('fam_ai_chat') || '[]'); } catch (e) { return []; } }
+function saveAiChat(list) { try { localStorage.setItem('fam_ai_chat', JSON.stringify((list || []).slice(-60))); } catch (e) {} }
+function renderAiBubble(item) {
+  const b = el('div', 'bub ' + (item.role === 'user' ? 'me' : 'them'));
+  if (item.role === 'notice') {
+    b.style.cssText = 'max-width:95%;align-self:center;background:#fff3cd;color:#664d03;border:1px solid #ffecb5;font-size:.82em;text-align:center';
+    b.textContent = item.content;
+    return b;
+  }
+  b.appendChild(el('div', 'who', item.role === 'user' ? (me ? me.name_latin : 'Вы') : ('ИИ · ' + (item.model || 'gpt-oss-120b'))));
+  b.appendChild(el('div', '', item.content));
+  b.appendChild(el('div', 'tm', fmtTime(item.ts || new Date().toISOString())));
+  return b;
+}
+function openAiChat() {
+  cur = { id: '__ai__', title: '🤖 ИИ-помощник', kind: 'ai' };
+  lastId = 0; firstId = 0;
+  clearPending();
+  clearInterval(chatT);
+  if (statusT) { clearInterval(statusT); statusT = null; }
+  $('chatTitle').textContent = '🤖 ИИ-помощник';
+  const st = $('chatStatus');
+  st.textContent = 'онлайн';
+  st.classList.remove('hide');
+  $('more').classList.add('hide');
+  const box = $('msgs');
+  box.textContent = '';
+  const hist = loadAiChat();
+  if (!hist.length) {
+    box.appendChild(renderAiBubble({ role: 'notice', content: 'Личный чат с ИИ (основная модель: openai/gpt-oss-120b, запасная: qwen/qwen3.8-27b). Переписку видите только вы.' }));
+  } else {
+    for (const h of hist) box.appendChild(renderAiBubble(h));
+  }
+  show('vChat');
+  box.scrollTop = box.scrollHeight;
+}
+async function sendAiMsg(v) {
+  const box = $('msgs');
+  const hist = loadAiChat();
+  const userMsg = { role: 'user', content: v, ts: new Date().toISOString() };
+  hist.push(userMsg);
+  saveAiChat(hist);
+  box.appendChild(renderAiBubble(userMsg));
+  const wait = el('div', 'bub them', 'Думаю…');
+  box.appendChild(wait);
+  box.scrollTop = box.scrollHeight;
+  try {
+    const apiMsgs = hist.filter((x) => x.role === 'user' || x.role === 'assistant').map((x) => ({ role: x.role, content: x.content }));
+    const r = await fetch(AI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: apiMsgs }) });
+    const j = await r.json().catch(() => ({}));
+    wait.remove();
+    if (!r.ok || j.error) {
+      const errN = { role: 'notice', content: 'Ошибка ИИ: ' + (j.error || r.status) };
+      hist.push(errN); saveAiChat(hist);
+      box.appendChild(renderAiBubble(errN));
+    } else {
+      if (j.notice) {
+        const nt = { role: 'notice', content: j.notice };
+        hist.push(nt); saveAiChat(hist);
+        box.appendChild(renderAiBubble(nt));
+      }
+      if (j.warning) {
+        const wn = { role: 'notice', content: j.warning };
+        hist.push(wn); saveAiChat(hist);
+        box.appendChild(renderAiBubble(wn));
+      }
+      const aiMsg = { role: 'assistant', content: j.reply || '(пустой ответ)', model: j.model || 'openai/gpt-oss-120b', ts: new Date().toISOString() };
+      hist.push(aiMsg); saveAiChat(hist);
+      box.appendChild(renderAiBubble(aiMsg));
+    }
+  } catch (e) {
+    wait.remove();
+    const errN = { role: 'notice', content: 'Нет связи с сервером ИИ. Проверьте интернет.' };
+    hist.push(errN); saveAiChat(hist);
+    box.appendChild(renderAiBubble(errN));
+  }
+  box.scrollTop = box.scrollHeight;
+}
 async function loadLatest(initial) {
-  if (!cur) return;
+  if (!cur || cur.id === '__ai__') return;
   const threadAtStart = cur.id;
   try {
     const r = await api('messages', { thread_id: cur.id, limit: 30 });
@@ -1043,6 +1123,7 @@ async function sendMsg() {
   if (!v || !cur) return;
   $('msgIn').value = '';
   fail('');
+  if (cur.id === '__ai__') { await sendAiMsg(v); return; }
   const box = $('msgs');
   const tmpId = 'p' + Date.now();
   const node = bubble({ id: tmpId, body: v, created_at: new Date().toISOString(), sender: me.name_latin, mine: true, status: 'pending' });
