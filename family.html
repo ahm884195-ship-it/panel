@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-version="2026-12-28.7"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
+<html lang="ru" data-version="2026-12-28.8"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142748"><link rel="manifest" href="family.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Семья"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Семейный чат</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#c0c0c0;--panel:#c0c0c0;--chat:#fff;--itembg:#fff;--text:#000;--muted:#404040;--accent:#000080;--bin:#fff;--bintext:#000;--bout:#000080;--outtext:#fff;--btnbg:#c0c0c0;--btntext:#000;--inbg:#fff;--intext:#000;--br:0px;--font:Tahoma,Verdana,sans-serif;--hdr:linear-gradient(90deg,#000080,#1084d0);--hdrtext:#fff;--edge:2px outset #dfdfdf;--inedge:2px inset #808080;--line:#808080;--pad:8px;--gap:8px;--fs:14px;--hh:40px;--av:30px}
@@ -170,6 +170,9 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 .wp-tabs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px 0}
 .wp-tab{font-size:11px;padding:4px 8px;border:1px solid var(--line,#7f9db9);border-radius:4px;background:var(--btnbg,#fff);color:var(--btntext,#111);cursor:pointer}
 .wp-tab.on{background:var(--accent,#1d62a8);color:#fff;border-color:var(--accent,#1d62a8)}
+.bub{position:relative}
+.msg-del{background:none;border:none;color:inherit;opacity:.45;cursor:pointer;font-size:1em;line-height:1;padding:0 2px 0 6px;vertical-align:middle}
+.msg-del:hover,.msg-del:active{opacity:1;color:#c00}
 .wp-body{padding:10px 12px;overflow-y:auto;flex:1}
 .wp-sec{font-size:12px;font-weight:700;margin:10px 0 6px;opacity:.85}
 .wp-sec:first-child{margin-top:0}
@@ -261,7 +264,7 @@ body.flat.lay-list .item,body.flat.lay-columns .item{border-radius:var(--br)}
 
 <!-- переписка -->
 <div id="vChat" class="hide">
-  <div class="sec" style="margin-top:6px;display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;overflow:hidden"><span id="chatTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1"></span><span id="chatStatus" class="small hide" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;font-weight:400;opacity:.75"></span></div><button id="callBtn" class="btn ic" type="button" title="Позвонить"><span id="icCall"></span></button><button id="vidBtn" class="btn ic" type="button" title="Видеозвонок"><span id="icVideo"></span></button></div>
+  <div class="sec" style="margin-top:6px;display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;overflow:hidden"><span id="chatTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1"></span><span id="chatStatus" class="small hide" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;font-weight:400;opacity:.75"></span></div><button id="aiClearBtn" class="btn hide" type="button" title="Очистить чат с ИИ">Очистить</button><button id="callBtn" class="btn ic" type="button" title="Позвонить"><span id="icCall"></span></button><button id="vidBtn" class="btn ic" type="button" title="Видеозвонок"><span id="icVideo"></span></button></div>
   <div class="row" style="margin:0 8px 6px"><button id="more" class="btn hide" type="button" style="width:100%">Загрузить более ранние</button></div>
   <div id="msgs" class="msgs"></div>
   <div id="tray" class="tray hide">
@@ -814,6 +817,8 @@ function startListRename(t, row) {
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') loadThreads(); });
 }
 
+function loadHiddenMsgs() { try { return JSON.parse(localStorage.getItem('fam_hidden_msgs') || '{}'); } catch (e) { return {}; } }
+function saveHiddenMsgs(m) { try { localStorage.setItem('fam_hidden_msgs', JSON.stringify(m || {})); } catch (e) {} }
 function loadMsgsCache(tid) { try { return JSON.parse(localStorage.getItem('fam_msgs_' + tid) || '[]'); } catch (e) { return []; } }
 function saveMsgsCache(tid, list) {
   try { localStorage.setItem('fam_msgs_' + tid, JSON.stringify((list || []).slice(-60))); } catch (e) {}
@@ -821,12 +826,16 @@ function saveMsgsCache(tid, list) {
 async function openThread(t) {
   cur = t; lastId = 0; firstId = 0;
   clearPending();
+  $('aiClearBtn').classList.add('hide');
+  $('callBtn').classList.remove('hide');
+  $('vidBtn').classList.remove('hide');
   $('chatTitle').textContent = t.title;
   const box = $('msgs');
   box.textContent = '';
+  const hidden = loadHiddenMsgs();
   const cached = loadMsgsCache(t.id);
   if (cached.length) {
-    for (const m of cached) { box.appendChild(bubble(m)); lastId = Math.max(lastId, Number(m.id) || 0); }
+    for (const m of cached) { if (!hidden[String(m.id)]) box.appendChild(bubble(m)); lastId = Math.max(lastId, Number(m.id) || 0); }
     firstId = cached[0].id || 0;
   }
   show('vChat');
@@ -973,6 +982,16 @@ function bubble(m) {
   }
   const tm = el('div', 'tm', fmtTime(m.created_at));
   if (m.mine) { const tk = el('span', ''); tk.dataset.tick = '1'; setTick(tk, m.status || 'sent'); tm.appendChild(tk); }
+  const del = el('button', 'msg-del', '×');
+  del.type = 'button'; del.title = 'Удалить сообщение';
+  del.onclick = () => {
+    if (!confirm('Удалить это сообщение?')) return;
+    const h = loadHiddenMsgs();
+    h[String(d.dataset.id || m.id)] = 1;
+    saveHiddenMsgs(h);
+    d.remove();
+  };
+  tm.appendChild(del);
   d.appendChild(tm);
   return d;
 }
@@ -980,7 +999,7 @@ function bubble(m) {
 const AI_URL = 'https://xiipxxbqfrfpkwyksesh.supabase.co/functions/v1/family-ai';
 function loadAiChat() { try { return JSON.parse(localStorage.getItem('fam_ai_chat') || '[]'); } catch (e) { return []; } }
 function saveAiChat(list) { try { localStorage.setItem('fam_ai_chat', JSON.stringify((list || []).slice(-60))); } catch (e) {} }
-function renderAiBubble(item) {
+function renderAiBubble(item, idx) {
   const b = el('div', 'bub ' + (item.role === 'user' ? 'me' : 'them'));
   if (item.role === 'notice') {
     b.style.cssText = 'max-width:95%;align-self:center;background:#fff3cd;color:#664d03;border:1px solid #ffecb5;font-size:.82em;text-align:center';
@@ -989,7 +1008,18 @@ function renderAiBubble(item) {
   }
   b.appendChild(el('div', 'who', item.role === 'user' ? (me ? me.name_latin : 'Вы') : ('ИИ · ' + (item.model || 'gpt-oss-120b'))));
   b.appendChild(el('div', '', item.content));
-  b.appendChild(el('div', 'tm', fmtTime(item.ts || new Date().toISOString())));
+  const tm = el('div', 'tm', fmtTime(item.ts || new Date().toISOString()));
+  const del = el('button', 'msg-del', '×');
+  del.type = 'button'; del.title = 'Удалить сообщение';
+  del.onclick = () => {
+    if (!confirm('Удалить это сообщение?')) return;
+    const h = loadAiChat();
+    const pos = h.findIndex((x) => x.ts === item.ts && x.content === item.content && x.role === item.role);
+    if (pos >= 0) { h.splice(pos, 1); saveAiChat(h); }
+    b.remove();
+  };
+  tm.appendChild(del);
+  b.appendChild(tm);
   return b;
 }
 function openAiChat() {
@@ -998,6 +1028,14 @@ function openAiChat() {
   clearPending();
   clearInterval(chatT);
   if (statusT) { clearInterval(statusT); statusT = null; }
+  $('aiClearBtn').classList.remove('hide');
+  $('callBtn').classList.add('hide');
+  $('vidBtn').classList.add('hide');
+  $('aiClearBtn').onclick = () => {
+    if (!confirm('Очистить всю переписку с ИИ?')) return;
+    saveAiChat([]);
+    openAiChat();
+  };
   $('chatTitle').textContent = '🤖 ИИ-помощник';
   const st = $('chatStatus');
   st.textContent = 'онлайн';
@@ -1068,7 +1106,8 @@ async function loadLatest(initial) {
       const b = box.querySelector('.bub[data-id="' + m.id + '"]');
       if (b) { const tk = b.querySelector('[data-tick]'); if (tk && tk.dataset.st !== m.status) setTick(tk, m.status); }
     }
-    const fresh = r.messages.filter((m) => m.id > lastId && !box.querySelector('.bub[data-id="' + m.id + '"]'));
+    const hidden = loadHiddenMsgs();
+    const fresh = r.messages.filter((m) => m.id > lastId && !hidden[String(m.id)] && !box.querySelector('.bub[data-id="' + m.id + '"]'));
     for (const m of fresh) { box.appendChild(bubble(m)); lastId = Math.max(lastId, m.id); }
     saveMsgsCache(threadAtStart, r.messages);
     if (!document.hidden) api('read', { thread_id: threadAtStart }).catch(() => {});
